@@ -22,6 +22,10 @@ import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/config'
 import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/config'
 import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/config'
 import { ContactBlock } from '@/blocks/ContactBlock/config'
+import { FounderBlock } from '@/blocks/FounderBlock/config'
+import { TimelineBlock } from '@/blocks/TimelineBlock/config'
+import { StatsBlock } from '@/blocks/StatsBlock/config'
+import { CategoriesBlock } from '@/blocks/CategoriesBlock/config'
 import { hero } from '@/fields/hero'
 import { slugField } from 'payload'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
@@ -120,6 +124,10 @@ export const Pages: CollectionConfig = {
                 SplitPromoBlock,
                 ClientLogosBlock,
                 ContactBlock,
+                FounderBlock,
+                TimelineBlock,
+                StatsBlock,
+                CategoriesBlock,
               ],
               required: true,
             },

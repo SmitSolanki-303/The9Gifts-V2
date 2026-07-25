@@ -1,9 +1,7 @@
 import { Button } from '@/components/ui/button'
 import type { Media } from '@/payload-types'
-import configPromise from '@payload-config'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getPayload } from 'payload'
 import React from 'react'
 
 type Props = {
@@ -23,18 +21,6 @@ export const EcomHeroBlock: React.FC<Props> = async ({
   secondaryCta,
   image,
 }) => {
-  // Fetch global landing config for categories
-  let categories: any[] = []
-  try {
-    const payload = await getPayload({ config: configPromise })
-    const landingConfig = await payload.findGlobal({ slug: 'landing-config' })
-    if (landingConfig?.categories) {
-      categories = landingConfig.categories
-    }
-  } catch (err) {
-    // ignore
-  }
-
   const imageUrl = typeof image === 'object' && image?.url ? image.url : image
 
   return (
@@ -101,39 +87,6 @@ export const EcomHeroBlock: React.FC<Props> = async ({
           )}
         </div>
       </div>
-
-      {categories.length > 0 && (
-        <div className="container mt-12 overflow-x-auto pb-4">
-          <div className="flex justify-start md:justify-center gap-6 min-w-max px-4">
-            {categories.map((cat: any, idx: number) => {
-              const catImg =
-                typeof cat.image === 'object' && cat.image?.url ? cat.image.url : cat.image
-              return (
-                <Link
-                  key={cat.name || idx}
-                  href={cat.href || '#'}
-                  className="group flex flex-col items-center gap-3"
-                >
-                  <div className="relative flex h-20 w-20 md:h-28 md:w-28 items-center justify-center rounded-full border-[3px] border-border bg-muted overflow-hidden shadow-sm transition-all duration-300 group-hover:border-primary group-hover:shadow-md group-hover:scale-105">
-                    {catImg && (
-                      <Image
-                        src={catImg}
-                        alt={cat.name}
-                        fill
-                        sizes="112px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                    )}
-                  </div>
-                  <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-                    {cat.name}
-                  </span>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
     </section>
   )
 }

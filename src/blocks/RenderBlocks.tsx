@@ -18,6 +18,10 @@ import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/Componen
 import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/Component'
 import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/Component'
 import { ContactBlock } from '@/blocks/ContactBlock/Component'
+import { FounderBlock } from '@/blocks/FounderBlock/Component'
+import { TimelineBlock } from '@/blocks/TimelineBlock/Component'
+import { StatsBlock } from '@/blocks/StatsBlock/Component'
+import { CategoriesBlock } from '@/blocks/CategoriesBlock/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
@@ -44,6 +48,10 @@ const blockComponents = {
   splitPromoBlock: SplitPromoBlock,
   clientLogosBlock: ClientLogosBlock,
   contactBlock: ContactBlock,
+  founderBlock: FounderBlock,
+  timelineBlock: TimelineBlock,
+  statsBlock: StatsBlock,
+  categoriesBlock: CategoriesBlock,
 }
 
 export const RenderBlocks: React.FC<{

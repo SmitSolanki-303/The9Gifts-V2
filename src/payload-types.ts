@@ -499,6 +499,10 @@ export interface Page {
     | SplitPromoBlock
     | ClientLogosBlock
     | ContactBlock
+    | FounderBlock
+    | TimelineBlock
+    | StatsBlock
+    | CategoriesBlock
   )[];
   meta?: {
     title?: string | null;
@@ -1132,6 +1136,63 @@ export interface ContactBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderBlock".
+ */
+export interface FounderBlock {
+  eyebrow?: string | null;
+  name: string;
+  role: string;
+  quote: string;
+  bio?: string | null;
+  image: number | Media;
+  imagePosition?: ('left' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'founderBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  eyebrow?: string | null;
+  title: string;
+  events: {
+    year: string;
+    title: string;
+    description: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timelineBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  stats: {
+    value: string;
+    label: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoriesBlock".
+ */
+export interface CategoriesBlock {
+  title?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'categoriesBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "variants".
  */
 export interface Variant {
@@ -1494,6 +1555,10 @@ export interface PagesSelect<T extends boolean = true> {
         splitPromoBlock?: T | SplitPromoBlockSelect<T>;
         clientLogosBlock?: T | ClientLogosBlockSelect<T>;
         contactBlock?: T | ContactBlockSelect<T>;
+        founderBlock?: T | FounderBlockSelect<T>;
+        timelineBlock?: T | TimelineBlockSelect<T>;
+        statsBlock?: T | StatsBlockSelect<T>;
+        categoriesBlock?: T | CategoriesBlockSelect<T>;
       };
   meta?:
     | T
@@ -1836,6 +1901,63 @@ export interface ContactBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderBlock_select".
+ */
+export interface FounderBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  name?: T;
+  role?: T;
+  quote?: T;
+  bio?: T;
+  image?: T;
+  imagePosition?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock_select".
+ */
+export interface TimelineBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  events?:
+    | T
+    | {
+        year?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CategoriesBlock_select".
+ */
+export interface CategoriesBlockSelect<T extends boolean = true> {
+  title?: T;
   id?: T;
   blockName?: T;
 }
