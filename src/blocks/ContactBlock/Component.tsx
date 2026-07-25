@@ -62,6 +62,7 @@ export const ContactBlock: React.FC<
     formState: { errors },
     handleSubmit,
     register,
+    reset,
   } = formMethods
 
   const [isLoading, setIsLoading] = useState(false)
@@ -124,6 +125,12 @@ export const ContactBlock: React.FC<
             const { url } = redirect
             const redirectUrl = url
             if (redirectUrl) router.push(redirectUrl)
+          } else {
+            // Reset the form and go back to normal state after 5 seconds
+            setTimeout(() => {
+              setHasSubmitted(false)
+              reset()
+            }, 5000)
           }
         } catch (err) {
           console.warn(err)
