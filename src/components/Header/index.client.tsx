@@ -9,8 +9,15 @@ import { LogoIcon } from '@/components/icons/logo'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/utilities/cn'
 import { CMSLink } from '@/components/Link'
-
 import { Menu, X } from 'lucide-react'
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu'
 
 type Props = {
   header: Header
@@ -57,20 +64,59 @@ export function HeaderClient({ header }: Props) {
           
           {/* Center: Desktop Links */}
           <div className="hidden lg:flex flex-1 justify-center gap-8">
-            {menu.map((item, idx) => (
-              <CMSLink
-                key={idx}
-                {...item.link}
-                size="clear"
-                className={cn('text-sm uppercase tracking-[0.15em] font-medium text-muted-foreground hover:text-primary transition-colors', {
-                  'text-foreground border-b border-primary':
-                    item.link.url && item.link.url !== '/'
-                      ? pathname.includes(item.link.url)
-                      : pathname === '/',
-                })}
-                appearance="nav"
-              />
-            ))}
+            {menu.map((item, idx) => {
+              if (item.type === 'dropdown') {
+                return (
+                  <NavigationMenu key={idx}>
+                    <NavigationMenuList>
+                      <NavigationMenuItem>
+                        <NavigationMenuTrigger className="bg-transparent text-sm uppercase tracking-[0.15em] font-medium text-muted-foreground hover:text-primary data-[state=open]:text-primary transition-colors hover:bg-transparent focus:bg-transparent data-[state=open]:bg-transparent data-[active]:bg-transparent h-auto px-0 py-2">
+                          {item.label}
+                        </NavigationMenuTrigger>
+                        <NavigationMenuContent>
+                          <div className="min-w-[200px] p-2 bg-background/95 backdrop-blur-md border border-border shadow-xl flex flex-col gap-1 rounded-none">
+                            {item.subLinks?.map((subLink: any, subIdx: number) => (
+                              <NavigationMenuLink asChild key={subIdx}>
+                                <CMSLink
+                                  {...subLink.link}
+                                  size="clear"
+                                  className="block w-full px-4 py-3 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all duration-300 hover:pl-6"
+                                />
+                              </NavigationMenuLink>
+                            ))}
+                          </div>
+                        </NavigationMenuContent>
+                      </NavigationMenuItem>
+                    </NavigationMenuList>
+                  </NavigationMenu>
+                )
+              }
+
+              return (
+                <NavigationMenu key={idx}>
+                  <NavigationMenuList>
+                    <NavigationMenuItem>
+                      <NavigationMenuLink asChild>
+                        <CMSLink
+                          {...item.link}
+                          size="clear"
+                          className={cn(
+                            'flex items-center text-sm uppercase tracking-[0.15em] font-medium text-muted-foreground hover:text-primary transition-colors py-2',
+                            {
+                              'text-foreground border-b border-primary':
+                                item.link?.url && item.link.url !== '/'
+                                  ? pathname.includes(item.link.url)
+                                  : pathname === '/',
+                            }
+                          )}
+                          appearance="nav"
+                        />
+                      </NavigationMenuLink>
+                    </NavigationMenuItem>
+                  </NavigationMenuList>
+                </NavigationMenu>
+              )
+            })}
           </div>
           
           {/* Right: Cart & Actions */}
@@ -83,22 +129,48 @@ export function HeaderClient({ header }: Props) {
 
         {/* Mobile Menu Dropdown */}
         {isOpen && (
-          <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg py-4 px-6 flex flex-col gap-6">
-            {menu.map((item, idx) => (
-              <div key={idx} onClick={() => setIsOpen(false)}>
-                <CMSLink
-                  {...item.link}
-                  size="clear"
-                  className={cn('text-lg font-serif italic text-muted-foreground hover:text-foreground transition-colors', {
-                    'text-foreground':
-                      item.link.url && item.link.url !== '/'
-                        ? pathname.includes(item.link.url)
-                        : pathname === '/',
-                  })}
-                  appearance="nav"
-                />
-              </div>
-            ))}
+          <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg py-4 px-6 flex flex-col gap-6 max-h-[80vh] overflow-y-auto z-50">
+            {menu.map((item, idx) => {
+              if (item.type === 'dropdown') {
+                return (
+                  <div key={idx} className="flex flex-col gap-3">
+                    <span className="text-lg font-serif italic text-foreground border-b border-border pb-1">
+                      {item.label}
+                    </span>
+                    <div className="flex flex-col gap-3 pl-4 pt-1">
+                      {item.subLinks?.map((subLink, subIdx) => (
+                        <div key={subIdx} onClick={() => setIsOpen(false)}>
+                          <CMSLink
+                            {...subLink.link}
+                            size="clear"
+                            className="text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              }
+
+              return (
+                <div key={idx} onClick={() => setIsOpen(false)}>
+                  <CMSLink
+                    {...item.link}
+                    size="clear"
+                    className={cn(
+                      'text-lg font-serif italic text-muted-foreground hover:text-foreground transition-colors',
+                      {
+                        'text-foreground':
+                          item.link?.url && item.link.url !== '/'
+                            ? pathname.includes(item.link.url)
+                            : pathname === '/',
+                      }
+                    )}
+                    appearance="nav"
+                  />
+                </div>
+              )
+            })}
           </div>
         )}
       </div>
