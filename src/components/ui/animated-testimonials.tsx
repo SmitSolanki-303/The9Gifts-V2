@@ -44,7 +44,7 @@ export const AnimatedTestimonials = ({
     return rotations[index % rotations.length]
   }
   return (
-    <div className="mx-auto max-w-sm px-4 py-20 font-sans antialiased md:max-w-4xl md:px-8 lg:px-12">
+    <div className="relative z-0 mx-auto max-w-sm px-4 py-20 font-sans antialiased md:max-w-4xl md:px-8 lg:px-12">
       <div className="relative grid grid-cols-1 gap-20 md:grid-cols-2">
         <div>
           <div className="relative h-80 w-full">
@@ -63,7 +63,7 @@ export const AnimatedTestimonials = ({
                     scale: isActive(index) ? 1 : 0.95,
                     z: isActive(index) ? 0 : -100,
                     rotate: isActive(index) ? 0 : randomRotateY(index),
-                    zIndex: isActive(index) ? 40 : testimonials.length + 2 - index,
+                    zIndex: isActive(index) ? 20 : testimonials.length + 2 - index,
                     y: isActive(index) ? [0, -80, 0] : 0,
                   }}
                   exit={{
@@ -111,12 +111,8 @@ export const AnimatedTestimonials = ({
               ease: 'easeInOut',
             }}
           >
-            <h3 className="text-2xl font-bold text-foreground">
-              {testimonials[active].name}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {testimonials[active].designation}
-            </p>
+            <h3 className="text-2xl font-bold text-foreground">{testimonials[active].name}</h3>
+            <p className="text-sm text-muted-foreground">{testimonials[active].designation}</p>
             <motion.p className="mt-8 text-lg text-muted-foreground">
               {testimonials[active].quote.split(' ').map((word, index) => (
                 <motion.span
@@ -146,13 +142,13 @@ export const AnimatedTestimonials = ({
           <div className="flex gap-4 pt-12 md:pt-0">
             <button
               onClick={handlePrev}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent"
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent cursor-pointer"
             >
               <IconArrowLeft className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:rotate-12" />
             </button>
             <button
               onClick={handleNext}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent"
+              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent cursor-pointer"
             >
               <IconArrowRight className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:-rotate-12" />
             </button>

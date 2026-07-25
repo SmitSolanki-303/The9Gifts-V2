@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import type { Media } from '@/payload-types'
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 
 type Props = {
@@ -31,10 +32,11 @@ export const FeatureBlock: React.FC<Props> = ({
           <div className={`lg:col-span-5 ${isImageRight ? 'lg:order-2' : 'lg:order-1'}`}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-xl bg-muted">
               {imageUrl && (
-                <img
+                <Image
                   src={imageUrl as string}
                   alt={title}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  fill
+                  className="object-cover"
                 />
               )}
             </div>

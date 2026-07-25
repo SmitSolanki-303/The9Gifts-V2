@@ -11,6 +11,7 @@ import {
 import { Media as MediaComponent } from '@/components/Media'
 import { Price } from '@/components/Price'
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 
 type Props = {
@@ -99,10 +100,11 @@ export function LandingFeatured({ products }: Props) {
                         resource={image}
                       />
                     ) : (
-                      <img
+                      <Image
                         src={fallbackImg}
                         alt={product.title}
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        fill
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                     )}
                   </div>

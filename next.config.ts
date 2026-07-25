@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
+      { hostname: 'images.unsplash.com' },
+      { hostname: 'assets.aceternity.com' },
     ],
   },
   reactStrictMode: true,

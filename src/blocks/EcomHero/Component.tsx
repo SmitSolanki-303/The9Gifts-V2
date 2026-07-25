@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import type { Media } from '@/payload-types'
 import configPromise from '@payload-config'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getPayload } from 'payload'
 import React from 'react'
 
@@ -88,10 +89,11 @@ export const EcomHeroBlock: React.FC<Props> = async ({
           {imageUrl && (
             <div className="relative z-10 mt-12 w-full md:mt-0 md:w-5/12 flex justify-end">
               <div className="relative aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl shadow-xl bg-muted">
-                <img
+                <Image
                   src={imageUrl as string}
                   alt={title || 'Hero image'}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  fill
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent mix-blend-overlay"></div>
               </div>
@@ -121,12 +123,13 @@ export const EcomHeroBlock: React.FC<Props> = async ({
                   href={cat.href || '#'}
                   className="group flex flex-col items-center gap-3"
                 >
-                  <div className="flex h-20 w-20 md:h-28 md:w-28 items-center justify-center rounded-full border-[3px] border-border bg-muted overflow-hidden shadow-sm transition-all duration-300 group-hover:border-primary group-hover:shadow-md group-hover:scale-105">
+                  <div className="relative flex h-20 w-20 md:h-28 md:w-28 items-center justify-center rounded-full border-[3px] border-border bg-muted overflow-hidden shadow-sm transition-all duration-300 group-hover:border-primary group-hover:shadow-md group-hover:scale-105">
                     {catImg && (
-                      <img
+                      <Image
                         src={catImg}
                         alt={cat.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     )}
                   </div>

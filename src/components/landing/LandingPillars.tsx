@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/card'
 import { Gift, Heart, Calendar, Cake, Briefcase, Star } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 
 export type Occasion = { title: string; description: string; image: string | any; href: string }
@@ -68,11 +69,12 @@ export function LandingPillars({ occasions = defaultOccasions }: { occasions?: O
               <Card
                 className="h-full border-border/60 bg-card transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 overflow-hidden p-0"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-muted">
-                  <img
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                  <Image
                     src={typeof occasion.image === 'object' && occasion.image?.url ? occasion.image.url : occasion.image}
                     alt={occasion.title}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
                 <CardHeader className="pt-5 pb-2">

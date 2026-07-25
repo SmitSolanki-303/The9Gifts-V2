@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
+import Image from 'next/image'
 
 type Category = { name: string; image: string | any; href: string }
 
@@ -99,10 +100,11 @@ export function LandingHero({
       {/* Full Bleed Imagery underneath the text */}
       <div className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden select-none px-4 md:px-12">
         <div className="relative w-full h-full rounded-[20px] overflow-hidden shadow-inset-dark bg-card">
-           <img
+           <Image
              src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1600&auto=format&fit=crop"
              alt="Premium Gifts"
-             className="absolute inset-0 h-full w-full object-cover"
+             fill
+             className="object-cover"
            />
         </div>
       </div>

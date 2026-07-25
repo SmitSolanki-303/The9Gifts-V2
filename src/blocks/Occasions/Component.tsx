@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getPayload } from 'payload'
 import React from 'react'
 
@@ -84,12 +85,13 @@ export const OccasionsBlock: React.FC<Props> = async ({
                   href={occasion.href || '#'}
                   className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:shadow-md hover:border-primary/50"
                 >
-                  <div className="relative h-48 w-full overflow-hidden bg-muted">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     {img && (
-                      <img
+                      <Image
                         src={img}
                         alt={occasion.title}
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        fill
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     )}
                   </div>

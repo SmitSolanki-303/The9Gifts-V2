@@ -1,9 +1,10 @@
 'use client'
 
 import type { Media } from '@/payload-types'
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
-import { Autoplay, Pagination } from 'swiper/modules'
+import { Autoplay } from 'swiper/modules'
 import { Swiper, SwiperSlide, useSwiper } from 'swiper/react'
 
 // Import Swiper styles
@@ -76,11 +77,11 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
       <div className="container mx-auto">
         <div className="relative w-full">
           <Swiper
-            modules={[Pagination, Autoplay]}
+            modules={[Autoplay]}
             spaceBetween={16}
             slidesPerView={1.1}
             centeredSlides={false}
-            pagination={{ clickable: true, dynamicBullets: true }}
+            // pagination ={{ clickable: true, dynamicBullets: true }}
             autoplay={{ delay: 5000, disableOnInteraction: false }}
             loop={banners.length > 2} // Only loop if we have enough banners
             breakpoints={{
@@ -97,7 +98,7 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                 spaceBetween: 32,
               },
             }}
-            className="w-full pb-12"
+            className="w-full pb-12 rounded-2xl [&>.swiper-wrapper]:flex"
           >
             {banners.map((banner, index) => {
               const imageUrl =
@@ -111,12 +112,14 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                     href={banner.link || '#'}
                     className="block overflow-hidden rounded-2xl shadow-sm transition-transform hover:shadow-md active:scale-[0.98]"
                   >
-                    <div className="relative h-auto max-h-[250px] sm:max-h-[350px] md:max-h-[420px] w-full bg-muted flex items-center justify-center">
+                    <div className="relative w-full aspect-[16/9] md:aspect-[21/9] max-h-[250px] sm:max-h-[350px] md:max-h-[420px] bg-muted flex items-center justify-center">
                       {imageUrl && (
-                        <img
+                        <Image
                           src={imageUrl as string}
                           alt={`Promo banner ${index + 1}`}
-                          className="w-full h-full object-cover"
+                          fill
+                          priority={index === 0}
+                          className="object-cover"
                         />
                       )}
                     </div>
