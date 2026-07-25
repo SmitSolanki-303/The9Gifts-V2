@@ -1,140 +1,122 @@
 ---
-version: 1.0
+version: 2.0
 name: The9Gifts-design-system
-description: A premium, bespoke design language for The9Gifts — a cinematic commerce platform built on a dual-track architecture. The editorial (cinematic) track lives on pure black canvases with edge-to-edge photography, giant Space Grotesk display type, and striking Gold pill buttons. The transactional (light) track flips to a crisp white canvas with soft, layered drop shadows and clear, legible Inter body typography. The two tracks share typographic DNA (the ss03 stylistic set) but diverge sharply in canvas polarity to balance immersive storytelling with frictionless commerce.
+description: A premium, boutique design language for The9Gifts — an elegant e-commerce platform built for high-end customization and corporate gifting. The design aesthetic is heavily inspired by minimalist, modern boutique themes (e.g., Commerza). It relies on clean white canvases, generous whitespace, sharp grid structures, and a highly refined typographic pairing of geometric sans-serif (Inter/Jost) and elegant italic serif (Playfair Display). The layout is airy, letting high-quality product photography take center stage while minimizing heavy UI elements like thick borders, dark gradients, or aggressive drop shadows.
 
 colors:
-  primary: "#c79a42" # Brand Gold
-  primary-foreground: "#000000" # Black text on Gold
-  ink: "#000000"
+  primary: "#1A1A1A" # Charcoal Black/Soft Black
+  primary-foreground: "#FFFFFF" # White text on Black
+  ink: "#1A1A1A"
   on-primary: "#ffffff"
   on-dark: "#ffffff"
-  canvas-night: "#000000"
-  canvas-night-elevated: "#0a0a0a"
-  canvas-light: "#ffffff"
-  canvas-cream: "#fbfbf5"
+  canvas-night: "#1A1A1A"
+  canvas-night-elevated: "#2C2C2C"
+  canvas-light: "#FFFFFF"
+  canvas-cream: "#F7F7F7"
   shade-30: "#d4d4d8"
   shade-40: "#a1a1aa"
   shade-50: "#71717a"
   shade-60: "#52525b"
   shade-70: "#3f3f46"
-  hairline-light: "#e4e4e7"
-  hairline-dark: "#1e2c31"
+  hairline-light: "#EAEAEA"
+  hairline-dark: "#333333"
 
 typography:
   display-xxl:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Playfair Display, Georgia, serif"
+    fontStyle: "italic"
     fontSize: 96px
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.0
-    letterSpacing: 2.4px
-    fontFeature: ss03
+    letterSpacing: -1px
   display-xl:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Playfair Display, Georgia, serif"
+    fontStyle: "italic"
     fontSize: 70px
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.0
     letterSpacing: 0
-    fontFeature: ss03
   display-lg:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Playfair Display, Georgia, serif"
     fontSize: 55px
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.16
     letterSpacing: 0
-    fontFeature: ss03
-  display-md:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
-    fontSize: 48px
-    fontWeight: 300
-    lineHeight: 1.14
-    letterSpacing: 0
-    fontFeature: ss03
   heading-xl:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Playfair Display, Georgia, serif"
     fontSize: 28px
     fontWeight: 500
     lineHeight: 1.28
     letterSpacing: 0.42px
-    fontFeature: ss03
   heading-lg:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 24px
     fontWeight: 400
     lineHeight: 1.14
     letterSpacing: 0.36px
-    fontFeature: ss03
   heading-md:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 20px
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: 0.3px
-    fontFeature: ss03
   heading-sm:
-    fontFamily: "Space Grotesk, Helvetica, Arial, sans-serif"
+    fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 18px
     fontWeight: 500
     lineHeight: 1.25
     letterSpacing: 0.72px
-    fontFeature: ss03
   body-lg:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 18px
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.56
     letterSpacing: 0
-    fontFeature: ss03
   body-md:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: 0
-    fontFeature: ss03
   body-strong:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.5
     letterSpacing: 0
-    fontFeature: ss03
   caption:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.49
     letterSpacing: 0.28px
-    fontFeature: ss03
   micro:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 13px
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: -0.13px
-    fontFeature: ss03
   eyebrow-cap:
     fontFamily: "Inter, Helvetica, Arial, sans-serif"
     fontSize: 12px
-    fontWeight: 400
+    fontWeight: 600
+    textTransform: "uppercase"
     lineHeight: 1.2
-    letterSpacing: 0.72px
-    fontFeature: ss03
+    letterSpacing: 2px
   code:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: 0
-    fontFeature: ss03
 
 rounded:
-  xs: 4px
-  sm: 5px
+  xs: 0px
+  sm: 4px
   md: 8px
   lg: 12px
-  xl: 20px
-  pill: 9999px
+  xl: 16px
+  pill: 0px # Pill buttons removed in favor of modern rectangles
 
 spacing:
   xxs: 2px
@@ -145,189 +127,111 @@ spacing:
   xl: 24px
   xxl: 32px
   huge: 64px
+  massive: 120px
 
 components:
-  button-primary-pill:
+  button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.pill}"
-    padding: 12px 24px
-  button-primary-pill-pressed:
-    backgroundColor: "{colors.shade-70}"
-    textColor: "{colors.primary-foreground}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.pill}"
-    padding: 12px 24px
-  button-outline-on-dark:
-    backgroundColor: "{colors.canvas-night}"
-    textColor: "{colors.on-dark}"
-    border: "2px solid {colors.primary}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.pill}"
-    padding: 12px 26px
-  button-outline-on-light:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
-    border: "1px solid {colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.pill}"
-    padding: 12px 24px
-  text-input:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.md}"
-    padding: 10px 12px
-  card-pricing:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  card-feature-cinematic:
-    backgroundColor: "{colors.canvas-night-elevated}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.body-lg}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  card-photo-frame:
-    backgroundColor: "{colors.canvas-night}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.xl}"
-    padding: 0px
-  nav-bar-light:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
+    typography: "{typography.body-strong}"
+    textTransform: "uppercase"
+    letterSpacing: "2px"
     rounded: "{rounded.xs}"
-    padding: 16px 24px
-  nav-bar-dark:
-    backgroundColor: "{colors.canvas-night}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.body-md}"
+    padding: 14px 32px
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.primary}"
+    border: "1px solid {colors.primary}"
+    typography: "{typography.body-strong}"
+    textTransform: "uppercase"
+    letterSpacing: "2px"
     rounded: "{rounded.xs}"
-    padding: 16px 24px
-  footer-dark:
-    backgroundColor: "{colors.canvas-night}"
-    textColor: "{colors.on-dark}"
+    padding: 14px 32px
+  nav-bar:
+    backgroundColor: "{colors.canvas-light}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+    borderBottom: "1px solid {colors.hairline-light}"
+    rounded: "{rounded.xs}"
+    padding: 20px 32px
+  footer:
+    backgroundColor: "{colors.canvas-cream}"
+    textColor: "{colors.shade-60}"
     typography: "{typography.caption}"
     rounded: "{rounded.xs}"
-    padding: 64px 24px
-  footer-light:
-    backgroundColor: "{colors.canvas-light}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.xs}"
-    padding: 64px 24px
+    padding: 80px 24px
 ---
 
 ## Overview
 
-The9Gifts runs two parallel design tracks that share typographic DNA and a single button vocabulary, but diverge in canvas polarity. The editorial (cinematic) track lives on `{colors.canvas-night}` (`#000000`) — full-bleed photography, giant `{typography.display-xxl}` headlines in Space Grotesk set at light weights (300), and striking Gold CTA pills (`button-primary-pill`). The pages read like the spread of a high-end luxury print magazine: generous negative space, photography that speaks for itself, and refined gold accents.
+The9Gifts utilizes a highly refined, premium boutique design system. The core philosophy is **editorial minimalism**. The canvas should feel like a high-end fashion magazine spread. It avoids heavy UI elements, dark gradients, floating pill shapes, and aggressive drop shadows.
 
-The transactional track flips to `{colors.canvas-light}` and `{colors.canvas-cream}` (an off-white that's barely warmer than pure white). Product grids, checkouts, and content blocks sit on this lighter canvas, with the same pill button system but optimized for legibility and commerce flows. 
-
-Typography is split across two main families. **Space Grotesk** at light weights handles every display, headline, and editorial moment. **Inter** handles every UI body, button label, caption, and form field. Across both families, the OpenType `ss03` stylistic set is enabled — a character-level signature for the bespoke brand.
+Typography is the star of the UI. The interface relies on a strong contrast between the utilitarian, clean **Inter** sans-serif font (used for all body text, UI elements, navigation, and tiny uppercase eyebrows) and the highly elegant, italicized **Playfair Display** serif font (used exclusively for massive hero headlines, section titles, and promotional quotes).
 
 **Key Characteristics:**
-- Two-canvas system: `{colors.canvas-night}` for cinematic editorial sections, `{colors.canvas-light}` for transactional surfaces.
-- Pill-shape (`{rounded.pill}`) is the only button shape across both tracks.
-- Light-weight (300) geometric display typography is the signature.
-- Brand Gold (`#c79a42`) replaces pastels, used for primary actions and subtle highlights.
-- Stacked soft shadows (`shadow-layered-light`) add depth on the light track without harshness.
+- **Monochrome Foundation:** The baseline is pure white and very soft grays. Deep charcoal acts as the primary accent.
+- **Rectangular Geometry:** Buttons, inputs, and layout blocks should utilize sharp corners or very subtle rounding (`4px`). The era of the "pill" button is over for this aesthetic.
+- **Editorial Typography:** Massive, italicized serif fonts paired with highly tracked, tiny uppercase sans-serifs (e.g., `text-xs uppercase tracking-widest`).
+- **Subtle Depth:** Drop shadows are practically non-existent. If depth is needed, use a `1px` border or an extremely soft, diffused `rgba(0,0,0,0.05)` shadow.
+- **Micro-interactions:** Hover states should involve subtle opacity fades, slow scaling of background images (`scale-105 duration-700`), or simple underline reveals. Avoid 3D rotations or chaotic bouncing.
 
 ## Colors
 
-### Brand & Accent
-- **Brand Gold** (`{colors.primary}` — `#c79a42`): The core luxury accent. Used for primary pill buttons, selected active states, and typographic highlights.
-
 ### Surface
-- **Canvas Night** (`{colors.canvas-night}` — `#000000`): Pure black hero, cinematic feature pages, dark footers.
-- **Canvas Night Elevated** (`{colors.canvas-night-elevated}` — `#0a0a0a`): Dark CTA blocks, cards on cinematic surfaces.
-- **Canvas Light** (`{colors.canvas-light}` — `#ffffff`): Product grids, content blocks.
-- **Hairline Light** (`{colors.hairline-light}` — `#e4e4e7`): 1px borders on light cards.
+- **Canvas Light** (`{colors.canvas-light}` — `#FFFFFF`): The absolute baseline for 90% of the site.
+- **Canvas Cream / Muted** (`{colors.canvas-cream}` — `#F7F7F7`): Used for secondary sections, footer backgrounds, or image placeholders to provide gentle contrast against white.
+- **Hairline Light** (`{colors.hairline-light}` — `#EAEAEA`): 1px borders for dividers and grid separators.
 
-### Text
-- **Ink** (`{colors.ink}` — `#000000`): All text on light canvas.
-- **On Dark** (`{colors.on-dark}` — `#ffffff`): All text on dark canvas.
-- **Primary Foreground** (`{colors.primary-foreground}` — `#000000`): Text over the Gold primary buttons (maximizing contrast).
+### Text & Accents
+- **Charcoal / Primary** (`{colors.primary}` — `#1A1A1A`): The main brand color for buttons, active states, and dark sections. It is slightly softer than pure `#000000` to reduce eye strain while maintaining a premium feel.
 
 ## Typography
 
 ### Font Family
-
-The display tier is **Space Grotesk** at light weights (300–500). The UI tier is **Inter** at 400–600. The OpenType `ss03` stylistic set is enabled globally (`font-feature-settings: "ss03"`).
+- **Serif (Display):** `Playfair Display`. Used for `.font-serif`. Ideal in `.italic`.
+- **Sans-Serif (Body & UI):** `Inter`. Used for `.font-sans` and `.font-body`.
 
 ### Hierarchy
+| Token | Use | Example Tailwind |
+|---|---|---|
+| Hero Headline | Massive, elegant, italicized hooks | `font-serif italic text-6xl md:text-8xl` |
+| Section Title | Standard block titles | `font-serif italic text-4xl` |
+| Eyebrow | Tiny, highly tracked, uppercase lead-ins | `text-xs uppercase tracking-widest font-semibold` |
+| Body | Standard readable body | `font-sans text-base text-muted-foreground` |
+| Buttons | Uppercase, wide tracking | `text-xs uppercase tracking-widest font-bold` |
 
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
-|---|---|---|---|---|---|
-| `{typography.display-xxl}` | 96px | 300 | 1.0 | 2.4px | Cinematic hero headline |
-| `{typography.display-xl}` | 70px | 300 | 1.0 | 0 | Section opener on cinematic pages |
-| `{typography.heading-xl}` | 28px | 500 | 1.28 | 0.42px | Card title / pricing tier name |
-| `{typography.body-lg}` | 18px | 500 | 1.56 | 0 | Marketing body lead, large body |
-| `{typography.body-md}` | 16px | 400 | 1.5 | 0 | Default UI body, pill-button labels |
-| `{typography.caption}` | 14px | 500 | 1.49 | 0.28px | Helper copy, footnotes |
-| `{typography.eyebrow-cap}` | 12px | 400 | 1.2 | 0.72px | All-caps eyebrow above large headlines |
-
-## Layout
-
-### Spacing System
-- **Base unit**: 8px
-- **Tokens**: `{spacing.xxs}` 2px · `{spacing.xs}` 4px · `{spacing.sm}` 8px · `{spacing.md}` 12px · `{spacing.lg}` 16px · `{spacing.xl}` 24px · `{spacing.xxl}` 32px · `{spacing.huge}` 64px.
+## Layout & Spacing
 
 ### Whitespace Philosophy
-The cinematic track treats whitespace as luxury. Hero sections utilize 128–192px of vertical padding, allowing photography and typography to breathe. Transactional tracks tighten to ~64px between bands to facilitate quick scanning and commerce actions.
+Whitespace is the ultimate indicator of luxury. Hero sections, promotional blocks, and product grids should have massive padding (`py-16`, `py-24`). Do not cramp elements together. Let the products breathe. 
 
-## Elevation & Depth
-
-| Level | Treatment | Use |
-|---|---|---|
-| 0 | Flat, no shadow | Default surface |
-| 1 | `inset 0 1px 0 rgba(255,255,255,0.04)` | Subtle inset highlight on dark cinematic cards (`shadow-inset-dark`) |
-| 3 | Soft, stacked layered tiny shadows | Product cards, light track CTA cards (`shadow-layered-light`) producing a soft paper halo. |
+### Grid Systems
+Use clean CSS grids. Tabbed interfaces, split 50/50 promo blocks, and 4-column product displays should be perfectly aligned without borders between them, or with very thin 1px dividers.
 
 ## Components
 
 ### Buttons
-**`button-primary-pill`**
-- Background `{colors.primary}` (Gold), text `{colors.primary-foreground}` (Black).
-- Used for high-impact actions like "Start Customizing" or "View All Products".
+Buttons should be sharp (`rounded-none` or `rounded-sm`). 
+Primary buttons should be solid Charcoal (`bg-foreground text-background`).
+Secondary buttons should be transparent with a thin border (`border border-foreground text-foreground`).
 
-**`button-outline-on-dark`** and **`button-outline-on-light`**
-- Transparent backgrounds with a clean 1px or 2px border. Used for secondary actions.
+### Images
+Images should be edge-to-edge within their containers. Never use thick borders around images. Use aspect ratios (e.g., `aspect-[4/5]`, `aspect-square`) to enforce perfect alignment in grids. Ensure `sizes` props are always present on Next.js `<Image fill />` components.
 
-### Cards & Containers
-**`card-feature-cinematic`**
-- Pure dark block (`bg-background` in dark theme), holding a strong singular message, paired with a Gold CTA.
+## Theme Strategy
 
-**`card-photo-frame`**
-- Full-bleed photography container without padding. No text overlays inside the card; imagery stands alone.
-
-## Theme Strategy (Light vs Dark)
-
-The9Gifts utilizes a fluid **Light & Dark Theme** system natively supported by Tailwind CSS (`next-themes`).
-To ensure components gracefully invert when the user toggles their system preference, strictly adhere to semantic variables rather than hardcoded colors.
-
-**Semantic Rules:**
-- **Backgrounds**: Always use `bg-background` for base canvases, `bg-card` for elevated containers, and `bg-accent` for subtle highlights. **Never** use hardcoded `bg-white` or `bg-black`.
-- **Text**: Always use `text-foreground` for primary text and `text-muted-foreground` for secondary/tertiary text. **Never** use `text-white` or `text-black` unless over a purely brand-colored container (e.g. `text-primary-foreground` on Gold buttons).
-- **Shadows & Borders**: Use `border-border` for outlines. For shadows, prefer `shadow-md dark:shadow-neutral-800/50` over explicit RGB values to ensure the shadow fades correctly against dark canvases.
+While dark mode is supported natively, the default and preferred aesthetic for The9Gifts is **Light Mode**. If dark mode is utilized, it should invert the Charcoal and White strictly, without introducing harsh neons or aggressive gradients.
 
 ## Do's and Don'ts
 
 ### Do
-- Use `{rounded.pill}` for buttons globally.
-- Render display tiers (Space Grotesk) at light weights to maintain the bespoke, elegant signature.
-- Pair the Black canvas with White typography and Gold accents.
-- Use full-bleed imagery without text overlays.
-- Rely exclusively on semantic tokens (`bg-background`, `text-foreground`) for all UI blocks.
+- Use sharp rectangles or very small border radii.
+- Mix italic Serifs with uppercase tracked Sans-Serifs.
+- Use massive amounts of padding and whitespace.
+- Rely on high-quality product photography with subtle zoom-on-hover effects.
 
 ### Don't
-- Don't mix random pastel colors. Stick to the refined Gold, Black, White palette.
-- Don't use rounded-rectangle buttons.
-- Don't stack thick, heavy shadows on dark backgrounds. Let the black canvas be completely flat.
-- Don't hardcode `bg-white`, `bg-black`, `text-white`, or `text-black` in structural elements.
-
+- Don't use heavy drop shadows.
+- Don't use "pill" shaped buttons (`rounded-full` or `rounded-pill`).
+- Don't use chaotic 3D animations or layout jumps.
+- Don't use thick borders or heavy gradient backgrounds.
