@@ -104,6 +104,7 @@ export function LandingHero({
              src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1600&auto=format&fit=crop"
              alt="Premium Gifts"
              fill
+             priority
              className="object-cover"
            />
         </div>

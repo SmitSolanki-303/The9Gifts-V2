@@ -93,6 +93,7 @@ export const EcomHeroBlock: React.FC<Props> = async ({
                   src={imageUrl as string}
                   alt={title || 'Hero image'}
                   fill
+                  priority
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent mix-blend-overlay"></div>

@@ -79,6 +79,10 @@ export const Navbar = ({ children, className }: NavbarProps) => {
 export const NavBody = ({ children, className, visible }: NavBodyProps) => {
   return (
     <motion.div
+      initial={{
+        maxWidth: '1280px',
+        y: 0,
+      }}
       animate={{
         maxWidth: visible ? '800px' : '1280px',
         y: visible ? 10 : 0,
@@ -139,6 +143,10 @@ export const MobileNav = ({ children, className, visible }: MobileNavProps) => {
     <div className="w-full lg:hidden">
       <div className="container mx-auto">
         <motion.div
+          initial={{
+            borderRadius: '9999px',
+            y: 0,
+          }}
           animate={{
             borderRadius: '9999px',
             y: visible ? 10 : 0,
