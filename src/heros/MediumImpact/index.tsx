@@ -7,6 +7,12 @@ import { Media } from '@/components/Media'
 import { RichText } from '@/components/RichText'
 
 export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
+  const hasContent = richText || (Array.isArray(links) && links.length > 0) || media
+
+  if (!hasContent) {
+    return null
+  }
+
   return (
     <div className="">
       <div className="container mb-8">

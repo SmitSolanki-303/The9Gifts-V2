@@ -21,6 +21,7 @@ import { ProcessStepsBlock } from '@/blocks/ProcessStepsBlock/config'
 import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/config'
 import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/config'
 import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/config'
+import { ContactBlock } from '@/blocks/ContactBlock/config'
 import { hero } from '@/fields/hero'
 import { slugField } from 'payload'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
@@ -118,6 +119,7 @@ export const Pages: CollectionConfig = {
                 TabbedProductGridBlock,
                 SplitPromoBlock,
                 ClientLogosBlock,
+                ContactBlock,
               ],
               required: true,
             },

@@ -17,6 +17,12 @@ type LowImpactHeroType =
     })
 
 export const LowImpactHero: React.FC<LowImpactHeroType> = ({ children, richText, links }) => {
+  const hasContent = children || richText || (Array.isArray(links) && links.length > 0)
+
+  if (!hasContent) {
+    return null
+  }
+
   return (
     <div className="container mt-16 md:mt-24">
       <div className="mx-auto max-w-3xl text-center md:text-left">

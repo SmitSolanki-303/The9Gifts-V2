@@ -498,6 +498,7 @@ export interface Page {
     | TabbedProductGridBlock
     | SplitPromoBlock
     | ClientLogosBlock
+    | ContactBlock
   )[];
   meta?: {
     title?: string | null;
@@ -1082,6 +1083,55 @@ export interface ClientLogosBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  title: string;
+  subtitle?: string | null;
+  whatsappNumber: string;
+  emailAddress: string;
+  physicalAddress?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Paste the "src" URL from a Google Maps embed iframe.
+   */
+  mapIframeUrl?: string | null;
+  form: number | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "variants".
  */
 export interface Variant {
@@ -1443,6 +1493,7 @@ export interface PagesSelect<T extends boolean = true> {
         tabbedProductGridBlock?: T | TabbedProductGridBlockSelect<T>;
         splitPromoBlock?: T | SplitPromoBlockSelect<T>;
         clientLogosBlock?: T | ClientLogosBlockSelect<T>;
+        contactBlock?: T | ContactBlockSelect<T>;
       };
   meta?:
     | T
@@ -1768,6 +1819,23 @@ export interface ClientLogosBlockSelect<T extends boolean = true> {
         altText?: T;
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock_select".
+ */
+export interface ContactBlockSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  whatsappNumber?: T;
+  emailAddress?: T;
+  physicalAddress?: T;
+  mapIframeUrl?: T;
+  form?: T;
+  enableIntro?: T;
+  introContent?: T;
   id?: T;
   blockName?: T;
 }

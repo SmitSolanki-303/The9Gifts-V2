@@ -17,6 +17,7 @@ import { ProcessStepsBlock } from '@/blocks/ProcessStepsBlock/Component'
 import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/Component'
 import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/Component'
 import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/Component'
+import { ContactBlock } from '@/blocks/ContactBlock/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
@@ -42,6 +43,7 @@ const blockComponents = {
   tabbedProductGridBlock: TabbedProductGridBlock,
   splitPromoBlock: SplitPromoBlock,
   clientLogosBlock: ClientLogosBlock,
+  contactBlock: ContactBlock,
 }
 
 export const RenderBlocks: React.FC<{

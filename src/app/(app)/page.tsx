@@ -46,6 +46,7 @@ async function queryHomePage(): Promise<Page> {
       collection: 'pages',
       draft,
       limit: 1,
+      depth: 2,
       overrideAccess: draft,
       pagination: false,
       where: {

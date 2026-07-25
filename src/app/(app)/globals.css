@@ -55,25 +55,60 @@
     margin-inline: auto;
     padding-inline: 1rem;
   }
-  @variant sm { .container { max-width: var(--breakpoint-sm); } }
-  @variant md { .container { max-width: var(--breakpoint-md); padding-inline: 2rem; } }
-  @variant lg { .container { max-width: var(--breakpoint-lg); } }
-  @variant xl { .container { max-width: var(--breakpoint-xl); } }
-  @variant 2xl { .container { max-width: var(--breakpoint-2xl); } }
+  @variant sm {
+    .container {
+      max-width: var(--breakpoint-sm);
+    }
+  }
+  @variant md {
+    .container {
+      max-width: var(--breakpoint-md);
+      padding-inline: 2rem;
+    }
+  }
+  @variant lg {
+    .container {
+      max-width: var(--breakpoint-lg);
+    }
+  }
+  @variant xl {
+    .container {
+      max-width: var(--breakpoint-xl);
+    }
+  }
+  @variant 2xl {
+    .container {
+      max-width: var(--breakpoint-2xl);
+    }
+  }
 
-  .font-display { font-family: var(--font-space-grotesk), "Helvetica Now Display", Helvetica, Arial, sans-serif; }
-  .font-body { font-family: var(--font-inter), "Inter Variable", Inter, Helvetica, Arial, sans-serif; }
-  .font-serif { font-family: var(--font-playfair), "Playfair Display", Georgia, serif; }
+  .font-display {
+    font-family: var(--font-space-grotesk), 'Helvetica Now Display', Helvetica, Arial, sans-serif;
+  }
+  .font-body {
+    font-family: var(--font-inter), 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+  }
+  .font-serif {
+    font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  }
 
-  .text-gold { color: var(--gold); }
-  .bg-gold { background-color: var(--gold); }
-  .border-gold { border-color: var(--gold); }
-  
+  .text-gold {
+    color: var(--gold);
+  }
+  .bg-gold {
+    background-color: var(--gold);
+  }
+  .border-gold {
+    border-color: var(--gold);
+  }
+
   .shadow-layered-light {
-    box-shadow: 0 4px 20px -4px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.03);
+    box-shadow:
+      0 4px 20px -4px rgba(0, 0, 0, 0.05),
+      0 0 0 1px rgba(0, 0, 0, 0.03);
   }
   .shadow-inset-dark {
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   }
 }
 
@@ -87,28 +122,28 @@
 
   --background: var(--white);
   --foreground: var(--black);
-  
+
   --card: var(--white);
   --card-foreground: var(--black);
-  
+
   --popover: var(--white);
   --popover-foreground: var(--black);
-  
+
   --primary: var(--gold);
   --primary-foreground: var(--black);
-  
+
   --secondary: #e4e4e7;
   --secondary-foreground: var(--black);
-  
+
   --muted: #fbfbf5;
   --muted-foreground: #52525b;
-  
+
   --accent: #f5ecd6; /* Lighter gold instead of aloe */
   --accent-foreground: var(--black);
-  
+
   --destructive: #b54a4a;
   --destructive-foreground: var(--white);
-  
+
   --border: #e4e4e7;
   --input: var(--white);
   --ring: var(--black);
@@ -124,28 +159,28 @@
 
   --background: var(--black);
   --foreground: var(--white);
-  
+
   --card: #0a0a0a;
   --card-foreground: var(--white);
-  
+
   --popover: var(--black);
   --popover-foreground: var(--white);
-  
+
   --primary: var(--white);
   --primary-foreground: var(--black);
-  
+
   --secondary: #1e2c31;
   --secondary-foreground: var(--white);
-  
+
   --muted: #0a0a0a;
   --muted-foreground: #a1a1aa;
-  
+
   --accent: #1e2c31;
   --accent-foreground: var(--white);
-  
+
   --destructive: #b54a4a;
   --destructive-foreground: var(--white);
-  
+
   --border: #1e2c31;
   --input: var(--black);
   --ring: var(--white);
@@ -184,11 +219,16 @@
   }
   body {
     @apply bg-background text-foreground font-body min-h-[100vh] flex flex-col antialiased;
-    font-feature-settings: "ss03";
+    font-feature-settings: 'ss03';
   }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-space-grotesk), "Helvetica Now Display", Helvetica, Arial, sans-serif;
-    font-feature-settings: "ss03";
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-space-grotesk), 'Helvetica Now Display', Helvetica, Arial, sans-serif;
+    font-feature-settings: 'ss03';
   }
 }
 
@@ -199,6 +239,13 @@ html[data-theme='dark'],
 html[data-theme='light'] {
   opacity: initial;
 }
-a, input, button {
+a,
+input,
+button {
   @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+}
+
+section:not([aria-live]) {
+  /* Fluid responsive padding: 48px on mobile, scaling up to 128px on large desktops */
+  padding-block: clamp(1.5rem, 6vw, 3rem);
 }

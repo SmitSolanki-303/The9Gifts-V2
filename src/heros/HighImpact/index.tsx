@@ -15,6 +15,12 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
     setHeaderTheme('dark')
   })
 
+  const hasContent = richText || (Array.isArray(links) && links.length > 0) || media
+
+  if (!hasContent) {
+    return null
+  }
+
   return (
     <div
       className="relative flex flex-col bg-background text-foreground pb-24"

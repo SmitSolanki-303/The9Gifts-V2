@@ -48,7 +48,7 @@ export const plugins: Plugin[] = [
     formOverrides: {
       access: {
         delete: isAdmin,
-        read: isAdmin,
+        read: () => true,
         update: isAdmin,
         create: isAdmin,
       },
