@@ -64,8 +64,7 @@ export const Navbar = ({ children, className }: NavbarProps) => {
   return (
     <motion.header
       ref={ref}
-      // IMPORTANT: Change this to class of `fixed` if you want the navbar to be fixed
-      className={cn('sticky inset-x-0 top-20 z-40 w-full', className)}
+      className={cn('sticky inset-x-0 top-0 z-40 w-full bg-background/95 backdrop-blur-md border-b border-border transition-all duration-300', className)}
     >
       {React.Children.map(children, (child) =>
         React.isValidElement(child)
@@ -93,11 +92,8 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
         damping: 40,
       }}
       className={cn(
-        'relative z-[60] mx-auto hidden w-full grid-cols-3 items-center self-start rounded-pill px-8 py-3 lg:grid transition-shadow duration-300',
-        'bg-background/95 backdrop-blur-md',
-        visible 
-          ? 'shadow-[0_12px_32px_-8px_rgba(0,0,0,0.15),0_0_0_1px_rgba(199,154,66,0.25)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(199,154,66,0.25)]' 
-          : 'shadow-[0_4px_12px_-4px_rgba(0,0,0,0.05),0_0_0_1px_rgba(199,154,66,0.15)] dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.2),0_0_0_1px_rgba(199,154,66,0.15)]',
+        'relative z-[60] mx-auto hidden w-full grid-cols-3 items-center px-8 py-4 lg:grid transition-all duration-300',
+        visible ? 'py-3' : 'py-5',
         className,
       )}
     >
@@ -157,11 +153,7 @@ export const MobileNav = ({ children, className, visible }: MobileNavProps) => {
             damping: 40,
           }}
           className={cn(
-            'relative z-50 mx-auto flex w-full flex-col items-center justify-between px-6 py-3 transition-shadow duration-300',
-            'bg-background/95 backdrop-blur-md',
-            visible 
-              ? 'shadow-[0_12px_32px_-8px_rgba(0,0,0,0.15),0_0_0_1px_rgba(199,154,66,0.25)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.5),0_0_0_1px_rgba(199,154,66,0.25)]' 
-              : 'shadow-[0_4px_12px_-4px_rgba(0,0,0,0.05),0_0_0_1px_rgba(199,154,66,0.15)] dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.2),0_0_0_1px_rgba(199,154,66,0.15)]',
+            'relative z-50 mx-auto flex w-full flex-col items-center justify-between px-6 py-4 transition-all duration-300',
             className,
           )}
         >

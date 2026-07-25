@@ -12,6 +12,11 @@ import { OccasionsBlock } from '@/blocks/Occasions/Component'
 import { PromoSliderBlock } from '@/blocks/PromoSlider/Component'
 import { TestimonialsBlock } from '@/blocks/Testimonials/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
+import { MarqueeBlock } from '@/blocks/MarqueeBlock/Component'
+import { ProcessStepsBlock } from '@/blocks/ProcessStepsBlock/Component'
+import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/Component'
+import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/Component'
+import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
@@ -32,6 +37,11 @@ const blockComponents = {
   occasions: OccasionsBlock,
   promoSlider: PromoSliderBlock,
   testimonials: TestimonialsBlock,
+  marqueeBlock: MarqueeBlock,
+  processStepsBlock: ProcessStepsBlock,
+  tabbedProductGridBlock: TabbedProductGridBlock,
+  splitPromoBlock: SplitPromoBlock,
+  clientLogosBlock: ClientLogosBlock,
 }
 
 export const RenderBlocks: React.FC<{

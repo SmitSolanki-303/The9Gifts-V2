@@ -61,14 +61,14 @@ export function LandingHero({
   categories = defaultCategories,
 }: Props) {
   return (
-    <section className="relative flex flex-col bg-background text-foreground pb-24" data-theme="dark">
-      <div className="container relative z-10 flex flex-col items-center justify-center pt-32 pb-16">
+    <section className="relative flex flex-col bg-background text-foreground pb-24">
+      <div className="container relative z-10 flex flex-col items-center justify-center pt-24 pb-16">
         <div className="max-w-4xl text-center">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.72px] text-muted-foreground">
             {eyebrow}
           </p>
 
-          <h1 className="mb-8 font-display font-light text-5xl md:text-7xl lg:text-[96px] leading-none tracking-[2.4px] text-foreground">
+          <h1 className="mb-8 font-serif italic text-6xl md:text-8xl lg:text-[110px] leading-tight tracking-tight text-foreground">
             {title}
           </h1>
 
@@ -80,16 +80,15 @@ export function LandingHero({
             <Button
               asChild
               size="lg"
-              variant="outline"
-              className="rounded-pill"
+              className="rounded-none bg-foreground text-background hover:bg-foreground/90 px-8 tracking-widest uppercase text-xs"
             >
               <Link href={primaryCta.href}>{primaryCta.label}</Link>
             </Button>
             <Button
               asChild
               size="lg"
-              variant="ghost"
-              className="rounded-pill hover:bg-transparent"
+              variant="outline"
+              className="rounded-none border-foreground text-foreground hover:bg-foreground/5 px-8 tracking-widest uppercase text-xs"
             >
               <Link href={secondaryCta.href}>{secondaryCta.label}</Link>
             </Button>
@@ -98,14 +97,15 @@ export function LandingHero({
       </div>
       
       {/* Full Bleed Imagery underneath the text */}
-      <div className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden select-none px-4 md:px-12">
-        <div className="relative w-full h-full rounded-[20px] overflow-hidden shadow-inset-dark bg-card">
+      <div className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden select-none px-4 md:px-8">
+        <div className="relative w-full h-full overflow-hidden bg-muted">
            <Image
-             src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1600&auto=format&fit=crop"
-             alt="Premium Gifts"
-             fill
-             priority
-             className="object-cover"
+              src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1600&auto=format&fit=crop"
+              alt="Premium Gifts"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
            />
         </div>
       </div>

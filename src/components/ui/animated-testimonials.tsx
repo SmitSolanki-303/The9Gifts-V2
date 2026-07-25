@@ -41,8 +41,7 @@ export const AnimatedTestimonials = ({
   }, [autoplay])
 
   const randomRotateY = (index: number) => {
-    const rotations = [-10, 8, -4, 9, -7, 5, -3, 10, -8, 6]
-    return rotations[index % rotations.length]
+    return 0
   }
   return (
     <div className="relative z-0 mx-auto max-w-sm px-4 py-20 font-sans antialiased md:max-w-4xl md:px-8 lg:px-12">
@@ -55,26 +54,19 @@ export const AnimatedTestimonials = ({
                   key={testimonial.src}
                   initial={{
                     opacity: 0,
-                    scale: 0.9,
-                    z: -100,
-                    rotate: randomRotateY(index),
+                    x: 20,
                   }}
                   animate={{
-                    opacity: isActive(index) ? 1 : 0.7,
-                    scale: isActive(index) ? 1 : 0.95,
-                    z: isActive(index) ? 0 : -100,
-                    rotate: isActive(index) ? 0 : randomRotateY(index),
-                    zIndex: isActive(index) ? 20 : testimonials.length + 2 - index,
-                    y: isActive(index) ? [0, -80, 0] : 0,
+                    opacity: isActive(index) ? 1 : 0,
+                    x: isActive(index) ? 0 : -20,
+                    zIndex: isActive(index) ? 10 : 0,
                   }}
                   exit={{
                     opacity: 0,
-                    scale: 0.9,
-                    z: 100,
-                    rotate: randomRotateY(index),
+                    x: -20,
                   }}
                   transition={{
-                    duration: 0.4,
+                    duration: 0.6,
                     ease: 'easeInOut',
                   }}
                   className="absolute inset-0 origin-bottom"
@@ -112,9 +104,9 @@ export const AnimatedTestimonials = ({
               ease: 'easeInOut',
             }}
           >
-            <h3 className="text-2xl font-bold text-foreground">{testimonials[active].name}</h3>
-            <p className="text-sm text-muted-foreground">{testimonials[active].designation}</p>
-            <motion.p className="mt-8 text-lg text-muted-foreground">
+            <h3 className="text-2xl font-serif text-foreground">{testimonials[active].name}</h3>
+            <p className="text-sm uppercase tracking-widest text-muted-foreground mt-1">{testimonials[active].designation}</p>
+            <motion.p className="mt-8 text-lg font-light italic text-foreground/80 leading-relaxed">
               {testimonials[active].quote.split(' ').map((word, index) => (
                 <motion.span
                   key={index}
@@ -143,15 +135,15 @@ export const AnimatedTestimonials = ({
           <div className="flex gap-4 pt-12 md:pt-0">
             <button
               onClick={handlePrev}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent cursor-pointer"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-full bg-accent hover:bg-primary transition-colors cursor-pointer"
             >
-              <IconArrowLeft className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:rotate-12" />
+              <IconArrowLeft className="h-5 w-5 text-foreground group-hover/button:text-background transition-colors" />
             </button>
             <button
               onClick={handleNext}
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-accent cursor-pointer"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-full bg-accent hover:bg-primary transition-colors cursor-pointer"
             >
-              <IconArrowRight className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:-rotate-12" />
+              <IconArrowRight className="h-5 w-5 text-foreground group-hover/button:text-background transition-colors" />
             </button>
           </div>
         </div>

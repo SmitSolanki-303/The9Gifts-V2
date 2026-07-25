@@ -10,14 +10,7 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/utilities/cn'
 import { CMSLink } from '@/components/Link'
 
-import {
-  Navbar,
-  NavBody,
-  MobileNav,
-  MobileNavHeader,
-  MobileNavMenu,
-  MobileNavToggle,
-} from '@/components/ui/resizable-navbar'
+import { Menu, X } from 'lucide-react'
 
 type Props = {
   header: Header
@@ -29,78 +22,75 @@ export function HeaderClient({ header }: Props) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <Navbar className="!top-4">
-      <NavBody>
-        {/* Left: Logo */}
-        <div className="flex justify-start">
-          <Link
-            className="group relative z-20 flex items-center space-x-2 px-2 py-1 text-sm font-normal"
-            href="/"
-            aria-label="The9Gifts home"
-          >
-            <LogoIcon className="h-8 w-8 transition-transform duration-300 group-hover:scale-105 glow-gold-sm rounded-full" />
-            <span className="hidden font-medium uppercase tracking-atelier text-primary/90 lg:block">
-              The9Gifts
-            </span>
-          </Link>
-        </div>
-        
-        {/* Center: Desktop Links using CMSLink */}
-        <div className="hidden lg:flex flex-row items-center justify-center gap-4 lg:gap-8 overflow-x-auto no-scrollbar px-2">
-          {menu.map((item, idx) => (
-            <CMSLink
-              key={idx}
-              {...item.link}
-              size="clear"
-              className={cn('navLink relative pb-1 whitespace-nowrap text-[15px] font-medium text-foreground/70 hover:text-primary transition-colors', {
-                active:
-                  item.link.url && item.link.url !== '/'
-                    ? pathname.includes(item.link.url)
-                    : pathname === '/',
-              })}
-              appearance="nav"
-            />
-          ))}
-        </div>
-        
-        {/* Right: Cart */}
-        <div className="flex justify-end items-center gap-4 relative z-20">
-          <Suspense fallback={<OpenCartButton />}>
-            <Cart />
-          </Suspense>
-        </div>
-      </NavBody>
+    <header className="relative w-full z-50">
+      <div className="bg-foreground text-background text-xs py-2 px-4 text-center font-medium tracking-wide">
+        Premium Corporate Gifting & Custom Hampers • Free Shipping over $350
+      </div>
+      {/* Main Header */}
+      <div className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur-md border-b border-border transition-all duration-300">
+        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+          
+          {/* Left: Mobile Menu Toggle */}
+          <div className="flex items-center lg:hidden">
+            <button 
+              onClick={() => setIsOpen(!isOpen)}
+              className="p-2 -ml-2 text-foreground"
+              aria-label="Toggle menu"
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
 
-      <MobileNav>
-        <MobileNavHeader>
-          <Link
-            className="group relative z-20 flex items-center space-x-2 px-2 py-1 text-sm font-normal"
-            href="/"
-            aria-label="The9Gifts home"
-          >
-            <LogoIcon className="h-8 w-8 glow-gold-sm rounded-full" />
-            <span className="font-medium uppercase tracking-atelier text-primary/90">
-              The9Gifts
-            </span>
-          </Link>
-          <div className="flex items-center gap-4">
+          {/* Left/Center: Logo */}
+          <div className="flex justify-center lg:justify-start lg:w-1/4">
+            <Link
+              className="flex items-center space-x-2 py-1"
+              href="/"
+              aria-label="The9Gifts home"
+            >
+              <LogoIcon className="h-8 w-8 rounded-full" />
+              <span className="font-serif italic text-xl tracking-wide text-foreground">
+                The9Gifts
+              </span>
+            </Link>
+          </div>
+          
+          {/* Center: Desktop Links */}
+          <div className="hidden lg:flex flex-1 justify-center gap-8">
+            {menu.map((item, idx) => (
+              <CMSLink
+                key={idx}
+                {...item.link}
+                size="clear"
+                className={cn('text-sm uppercase tracking-[0.15em] font-medium text-muted-foreground hover:text-primary transition-colors', {
+                  'text-foreground border-b border-primary':
+                    item.link.url && item.link.url !== '/'
+                      ? pathname.includes(item.link.url)
+                      : pathname === '/',
+                })}
+                appearance="nav"
+              />
+            ))}
+          </div>
+          
+          {/* Right: Cart & Actions */}
+          <div className="flex justify-end items-center gap-4 lg:w-1/4">
             <Suspense fallback={<OpenCartButton />}>
               <Cart />
             </Suspense>
-            <MobileNavToggle isOpen={isOpen} onClick={() => setIsOpen(!isOpen)} />
           </div>
-        </MobileNavHeader>
-        
-        <MobileNavMenu isOpen={isOpen} onClose={() => setIsOpen(false)}>
-          {/* Mobile Links using CMSLink */}
-          <div className="flex flex-col gap-4">
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        {isOpen && (
+          <div className="lg:hidden absolute top-20 left-0 w-full bg-background border-b border-border shadow-lg py-4 px-6 flex flex-col gap-6">
             {menu.map((item, idx) => (
               <div key={idx} onClick={() => setIsOpen(false)}>
                 <CMSLink
                   {...item.link}
                   size="clear"
-                  className={cn('text-lg font-medium text-foreground hover:text-primary transition-colors', {
-                    active:
+                  className={cn('text-lg font-serif italic text-muted-foreground hover:text-foreground transition-colors', {
+                    'text-foreground':
                       item.link.url && item.link.url !== '/'
                         ? pathname.includes(item.link.url)
                         : pathname === '/',
@@ -110,8 +100,8 @@ export function HeaderClient({ header }: Props) {
               </div>
             ))}
           </div>
-        </MobileNavMenu>
-      </MobileNav>
-    </Navbar>
+        )}
+      </div>
+    </header>
   )
 }

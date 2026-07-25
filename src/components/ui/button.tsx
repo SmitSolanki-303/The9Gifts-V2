@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/utilities/cn'
 
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center hover:cursor-pointer gap-2 whitespace-nowrap text-sm font-medium transition-[color,box-shadow,transform,background-color,border-color] duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive rounded-full",
+  "relative inline-flex items-center justify-center hover:cursor-pointer gap-2 whitespace-nowrap text-sm font-medium transition-[color,box-shadow,transform,background-color,border-color] duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive rounded-none",
   {
     variants: {
       variant: {
@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost:
           'text-foreground/70 hover:text-primary [&.active]:text-primary py-2 px-4 font-body text-[16px]',
         link: 'text-primary underline-offset-4 hover:underline',
-        nav: 'text-foreground/80 hover:text-primary [&.active]:text-primary p-0 pt-2 pb-6 font-body text-[16px]',
+        nav: 'text-foreground/80 hover:text-primary [&.active]:text-primary p-0 font-body',
       },
       size: {
         clear: '',

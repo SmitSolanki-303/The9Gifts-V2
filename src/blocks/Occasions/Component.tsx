@@ -65,12 +65,12 @@ export const OccasionsBlock: React.FC<Props> = async ({
   return (
     <section className="w-full" id="occasions">
       <div className="container mx-auto">
-        <div className="bg-accent/30 rounded-3xl py-12 px-6 md:px-12 md:py-16 mt-4 mb-4">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
+        <div className="py-12 md:py-16 mt-4 mb-4">
+          <div className="mx-auto mb-16 max-w-2xl text-center">
             {subtitle && (
-              <p className="mb-3 text-[11px] uppercase tracking-atelier text-primary">{subtitle}</p>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">{subtitle}</p>
             )}
-            {title && <h2 className="font-serif text-3xl text-foreground md:text-5xl">{title}</h2>}
+            {title && <h2 className="font-serif italic text-4xl text-foreground md:text-5xl">{title}</h2>}
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -83,7 +83,7 @@ export const OccasionsBlock: React.FC<Props> = async ({
                 <Link
                   key={occasion.title || i}
                   href={occasion.href || '#'}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all hover:shadow-md hover:border-primary/50"
+                  className="group flex h-full flex-col overflow-hidden transition-opacity hover:opacity-95"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     {img && (
@@ -91,22 +91,19 @@ export const OccasionsBlock: React.FC<Props> = async ({
                         src={img}
                         alt={occasion.title}
                         fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <h3 className="mb-2 font-serif text-xl text-foreground group-hover:text-primary transition-colors">
+                  <div className="flex flex-1 flex-col pt-6 text-center">
+                    <h3 className="mb-2 font-serif italic text-2xl text-foreground">
                       {occasion.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
                       {occasion.description}
                     </p>
-                    <div className="mt-auto pt-4">
-                      <span className="text-sm font-medium text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
-                        Shop Now <span>&rarr;</span>
-                      </span>
-                    </div>
+                    <div className="mt-6 pt-4 border-t border-border/40 mx-auto w-12 group-hover:w-24 transition-all duration-300"></div>
                   </div>
                 </Link>
               )

@@ -79,8 +79,8 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
           <Swiper
             modules={[Autoplay]}
             spaceBetween={16}
-            slidesPerView={1.1}
-            centeredSlides={false}
+            slidesPerView={1}
+            centeredSlides={true}
             // pagination ={{ clickable: true, dynamicBullets: true }}
             autoplay={{ delay: 5000, disableOnInteraction: false }}
             loop={banners.length > 2} // Only loop if we have enough banners
@@ -98,7 +98,7 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                 spaceBetween: 32,
               },
             }}
-            className="w-full pb-12 rounded-2xl [&>.swiper-wrapper]:flex"
+            className="w-full pb-12 [&>.swiper-wrapper]:flex"
           >
             {banners.map((banner, index) => {
               const imageUrl =
@@ -110,9 +110,9 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                 <SwiperSlide key={banner.id || index}>
                   <Link
                     href={banner.link || '#'}
-                    className="block overflow-hidden rounded-2xl shadow-sm transition-transform hover:shadow-md active:scale-[0.98]"
+                    className="block overflow-hidden transition-opacity hover:opacity-95"
                   >
-                    <div className="relative w-full aspect-[16/9] md:aspect-[21/9] max-h-[250px] sm:max-h-[350px] md:max-h-[420px] bg-muted flex items-center justify-center">
+                    <div className="relative w-full aspect-[16/9] md:aspect-[21/9] max-h-[500px] bg-muted flex items-center justify-center">
                       {imageUrl && (
                         <Image
                           src={imageUrl as string}

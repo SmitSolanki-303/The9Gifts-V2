@@ -16,6 +16,11 @@ import { EcomHero } from '@/blocks/EcomHero/config'
 import { Occasions } from '@/blocks/Occasions/config'
 import { PromoSlider } from '@/blocks/PromoSlider/config'
 import { Testimonials } from '@/blocks/Testimonials/config'
+import { MarqueeBlock } from '@/blocks/MarqueeBlock/config'
+import { ProcessStepsBlock } from '@/blocks/ProcessStepsBlock/config'
+import { TabbedProductGridBlock } from '@/blocks/TabbedProductGridBlock/config'
+import { SplitPromoBlock } from '@/blocks/SplitPromoBlock/config'
+import { ClientLogosBlock } from '@/blocks/ClientLogosBlock/config'
 import { hero } from '@/fields/hero'
 import { slugField } from 'payload'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
@@ -108,6 +113,11 @@ export const Pages: CollectionConfig = {
                 Occasions,
                 PromoSlider,
                 Testimonials,
+                MarqueeBlock,
+                ProcessStepsBlock,
+                TabbedProductGridBlock,
+                SplitPromoBlock,
+                ClientLogosBlock,
               ],
               required: true,
             },

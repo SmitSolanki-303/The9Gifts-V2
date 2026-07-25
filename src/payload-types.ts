@@ -493,6 +493,11 @@ export interface Page {
     | OccasionsBlock
     | PromoSliderBlock
     | TestimonialsBlock
+    | MarqueeBlock
+    | ProcessStepsBlock
+    | TabbedProductGridBlock
+    | SplitPromoBlock
+    | ClientLogosBlock
   )[];
   meta?: {
     title?: string | null;
@@ -978,6 +983,105 @@ export interface TestimonialsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MarqueeBlock".
+ */
+export interface MarqueeBlock {
+  items?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'marqueeBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessStepsBlock".
+ */
+export interface ProcessStepsBlock {
+  title: string;
+  subtitle?: string | null;
+  steps?:
+    | {
+        title: string;
+        description: string;
+        icon?: ('gift' | 'design' | 'check' | 'truck') | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'processStepsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedProductGridBlock".
+ */
+export interface TabbedProductGridBlock {
+  title: string;
+  tabs?:
+    | {
+        tabName: string;
+        products?:
+          | {
+              title: string;
+              price?: string | null;
+              image: number | Media;
+              link: string;
+              /**
+               * e.g., "SALE", "NEW", "-20%"
+               */
+              badge?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tabbedProductGridBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitPromoBlock".
+ */
+export interface SplitPromoBlock {
+  promos?:
+    | {
+        title: string;
+        subtitle?: string | null;
+        image: number | Media;
+        link: string;
+        buttonLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'splitPromoBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClientLogosBlock".
+ */
+export interface ClientLogosBlock {
+  title?: string | null;
+  logos?:
+    | {
+        logo: number | Media;
+        altText: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'clientLogosBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "variants".
  */
 export interface Variant {
@@ -1334,6 +1438,11 @@ export interface PagesSelect<T extends boolean = true> {
         occasions?: T | OccasionsBlockSelect<T>;
         promoSlider?: T | PromoSliderBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
+        marqueeBlock?: T | MarqueeBlockSelect<T>;
+        processStepsBlock?: T | ProcessStepsBlockSelect<T>;
+        tabbedProductGridBlock?: T | TabbedProductGridBlockSelect<T>;
+        splitPromoBlock?: T | SplitPromoBlockSelect<T>;
+        clientLogosBlock?: T | ClientLogosBlockSelect<T>;
       };
   meta?:
     | T
@@ -1566,6 +1675,97 @@ export interface TestimonialsBlockSelect<T extends boolean = true> {
         name?: T;
         designation?: T;
         image?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MarqueeBlock_select".
+ */
+export interface MarqueeBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessStepsBlock_select".
+ */
+export interface ProcessStepsBlockSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedProductGridBlock_select".
+ */
+export interface TabbedProductGridBlockSelect<T extends boolean = true> {
+  title?: T;
+  tabs?:
+    | T
+    | {
+        tabName?: T;
+        products?:
+          | T
+          | {
+              title?: T;
+              price?: T;
+              image?: T;
+              link?: T;
+              badge?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitPromoBlock_select".
+ */
+export interface SplitPromoBlockSelect<T extends boolean = true> {
+  promos?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        image?: T;
+        link?: T;
+        buttonLabel?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClientLogosBlock_select".
+ */
+export interface ClientLogosBlockSelect<T extends boolean = true> {
+  title?: T;
+  logos?:
+    | T
+    | {
+        logo?: T;
+        altText?: T;
         id?: T;
       };
   id?: T;

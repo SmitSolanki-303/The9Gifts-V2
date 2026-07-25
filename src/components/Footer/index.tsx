@@ -19,7 +19,7 @@ export async function Footer() {
   const copyrightName = COMPANY_NAME || SITE_NAME || 'The9Gifts'
 
   return (
-    <footer className="w-full mt-auto border-t border-border bg-background text-sm text-muted-foreground">
+    <footer className="w-full mt-auto bg-muted text-sm text-foreground/80">
       <div className="container mx-auto">
         <div className="flex w-full flex-col gap-10 py-14 md:flex-row md:items-start md:justify-between md:gap-12">
           <div className="max-w-xs">
@@ -32,7 +32,7 @@ export async function Footer() {
                 </p>
               </div>
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-6 text-sm leading-relaxed text-foreground/70 max-w-[260px]">
               A private atelier of curated gifts — crafted for presence, ceremony, and lasting
               memory.
             </p>
@@ -56,18 +56,16 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border/70 py-6">
-        <div className="container mx-auto flex w-full flex-col items-center gap-2 text-xs uppercase tracking-atelier md:flex-row md:gap-0">
+      <div className="border-t border-border py-8">
+        <div className="container mx-auto flex w-full flex-col items-center justify-between gap-4 text-xs md:flex-row md:gap-0">
           <p>
             &copy; {copyrightDate} {copyrightName}
             {copyrightName.length && !copyrightName.endsWith('.') ? '.' : ''} All rights reserved.
           </p>
-          <hr className="mx-4 hidden h-4 w-px border-l border-border md:inline-block" />
-          <p className="text-primary/80">The Gilded Atelier</p>
           <p className="md:ml-auto">
-            <a className="text-foreground hover:text-primary" href="https://payloadcms.com">
-              Powered by Payload
-            </a>
+            <Link className="text-foreground hover:text-primary transition-colors" href="/privacy-policy">Privacy Policy</Link>
+            <span className="mx-3 opacity-30">|</span>
+            <Link className="text-foreground hover:text-primary transition-colors" href="/terms">Terms of Service</Link>
           </p>
         </div>
       </div>
