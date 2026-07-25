@@ -22,12 +22,12 @@ export function HeaderClient({ header }: Props) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
-    <header className="relative w-full z-50">
+    <header className="sticky top-0 w-full z-50 shadow-sm flex flex-col">
       <div className="bg-foreground text-background text-xs py-2 px-4 text-center font-medium tracking-wide">
         Premium Corporate Gifting & Custom Hampers • Free Shipping over $350
       </div>
       {/* Main Header */}
-      <div className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur-md border-b border-border transition-all duration-300">
+      <div className="w-full bg-background/95 backdrop-blur-md border-b border-border transition-all duration-300">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
           
           {/* Left: Mobile Menu Toggle */}
