@@ -1,3 +1,242 @@
+/* ─────────────────────────────────────────────
+   The9Gifts — Payload Admin Brand Theme
+   Applies to: /admin/* via (payload)/layout.tsx
+   ───────────────────────────────────────────── */
+
+/* Google Fonts — Playfair Display + Inter */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── Custom properties ── */
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --brand-gold: #c9a96e;
+  --brand-gold-dim: #a07840;
+  --brand-gold-subtle: rgba(201, 169, 110, 0.12);
+}
+
+/* ─────────────────────────────────────────────
+   LIGHT THEME
+   Warm ivory base · charcoal text · gold accent
+   ───────────────────────────────────────────── */
+[data-theme='light'],
+:root {
+  --theme-bg: #f4f2ed;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #eeebe5;
+  --theme-elevation-100: #e4e0d8;
+  --theme-elevation-150: #d8d3c9;
+  --theme-elevation-200: #ccc6b8;
+  --theme-elevation-500: #8f8778;
+  --theme-elevation-800: #4a4338;
+  --theme-elevation-1000: #1c1814;
+
+  --theme-text: #1c1814;
+  --theme-input-bg: #ffffff;
+  --theme-border-color: #c8c2b6; /* much stronger than before */
+
+  --theme-success-50: #fdf5e6;
+  --theme-success-100: #f0ddb0;
+  --theme-success-500: #8a5e20; /* dark amber — readable on ivory */
+  --theme-success-600: #6b4818;
+
+  --theme-error-500: #b83232;
+  --theme-warning-500: #a06020;
+
+  /* Light-mode brand gold — much darker so it's readable */
+  --brand-gold: #7a5520;
+  --brand-gold-dim: #5c3e12;
+  --brand-gold-subtle: rgba(122, 85, 32, 0.1);
+}
+
+/* ─────────────────────────────────────────────
+   DARK THEME
+   Deep charcoal · warm off-white text · gold accent
+   ───────────────────────────────────────────── */
+[data-theme='dark'] {
+  --theme-bg: #13120f;
+  --theme-elevation-0: #1a1915;
+  --theme-elevation-50: #21201a;
+  --theme-elevation-100: #2a2820;
+  --theme-elevation-150: #333028;
+  --theme-elevation-200: #3e3b30;
+  --theme-elevation-500: #6b6555;
+  --theme-elevation-800: #a89e88;
+  --theme-elevation-1000: #f0ebe0;
+
+  --theme-text: #ede8dc;
+  --theme-input-bg: #21201a;
+  --theme-border-color: #333028;
+
+  --theme-success-50: #1e1c14;
+  --theme-success-100: #2e2a1a;
+  --theme-success-500: #c9a96e;
+  --theme-success-600: #e0c080;
+
+  --theme-error-500: #e05555;
+  --theme-warning-500: #d4904a;
+}
+
+/* ─────────────────────────────────────────────
+   TYPOGRAPHY
+   ───────────────────────────────────────────── */
+body,
+.dashboard,
+.collection-list,
+.collection-edit,
+.global-edit,
+.payload-settings,
+.login,
+.forgot-password,
+.reset-password {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.01em;
+}
+
+/* Sidebar nav text */
+.nav__label,
+.nav-group__label,
+.nav__link span {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-size: 10.5px !important;
+  font-weight: 500;
+}
+
+/* Page h1s */
+.collection-list__header h1,
+.collection-edit__header h1,
+.global-edit__header h1,
+.dashboard__label {
+  font-family: var(--font-serif) !important;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* ─────────────────────────────────────────────
+   SIDEBAR / NAV
+   ───────────────────────────────────────────── */
+.nav {
+  border-right: 1px solid var(--theme-border-color) !important;
+}
+
+/* Group labels ("GLOBALS", "CONTENT", etc.) */
+.nav-group__label {
+  color: var(--brand-gold) !important;
+  font-size: 9px !important;
+  letter-spacing: 0.18em !important;
+  opacity: 1; /* was 0.85 — removing it so light mode is readable */
+  margin-top: 4px;
+}
+
+.nav__link:hover {
+  background: var(--brand-gold-subtle) !important;
+  color: var(--brand-gold) !important;
+}
+
+.nav__link--active {
+  background: var(--brand-gold-subtle) !important;
+  border-left: 2px solid var(--brand-gold) !important;
+  color: var(--brand-gold) !important;
+}
+
+/* ─────────────────────────────────────────────
+   DASHBOARD NAV LINK
+   Uses Payload's own .nav__link classes — only
+   override the gold active/hover colour.
+   ───────────────────────────────────────────── */
+.nav__link--dashboard {
+  &.nav__link--active,
+  &:hover {
+    background: var(--brand-gold-subtle) !important;
+    color: var(--brand-gold) !important;
+
+    .nav__link-label {
+      color: var(--brand-gold) !important;
+    }
+  }
+}
+
+/* Remove extra gap Payload adds after the beforeNavLinks slot */
+.nav > :first-child {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Collapse any empty space the slot wrapper creates around our link */
+.nav__wrap:has(.nav__link--dashboard) {
+  margin-bottom: 10px !important;
+  flex-grow: 0 !important;
+}
+
+.nav__link--dashboard {
+  width: 100% !important;
+}
+
+/* Target the label element directly — wrapper font-size won't override Payload's specificity */
+.nav__link--dashboard .nav__link-label {
+  font-size: 20px !important;
+}
+
+/* ─────────────────────────────────────────────
+   BUTTONS
+   ───────────────────────────────────────────── */
+.btn {
+  border-radius: 0 !important;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  font-family: var(--font-body) !important;
+  transition: opacity 150ms ease;
+}
+
+/* ─────────────────────────────────────────────
+   INPUT FIELDS
+   ───────────────────────────────────────────── */
+.field-type input,
+.field-type textarea,
+.field-type select,
+.field-type .rs__control {
+  border-radius: 0 !important;
+  border-color: var(--theme-border-color) !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+}
+
+.field-type input:focus,
+.field-type textarea:focus {
+  border-color: var(--brand-gold) !important;
+  box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.15) !important;
+  outline: none !important;
+}
+
+/* ─────────────────────────────────────────────
+   TABLE ROWS
+   ───────────────────────────────────────────── */
+.table tr:hover td {
+  background: var(--theme-elevation-50) !important;
+}
+
+/* ─────────────────────────────────────────────
+   DOC CONTROLS / HEADER BARS
+   ───────────────────────────────────────────── */
+.doc-controls {
+  border-bottom-color: var(--theme-border-color) !important;
+}
+
+/* ─────────────────────────────────────────────
+   LOGIN PAGE
+   ───────────────────────────────────────────── */
+.login__wrap {
+  background: var(--theme-bg);
+}
+
+/* ─────────────────────────────────────────────
+   VISUALLY HIDDEN UTILITY
+   ───────────────────────────────────────────── */
 .visually-hidden {
   position: absolute;
   width: 1px;
