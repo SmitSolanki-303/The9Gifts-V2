@@ -28,6 +28,23 @@ export function HeaderClient({ header }: Props) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
 
+  // Mirrors CMSLink's href resolution so active detection always matches the rendered URL
+  const getNavHref = (link: any): string | null => {
+    if (!link) return null
+    if (link.type === 'reference' && typeof link.reference?.value === 'object' && link.reference.value?.slug) {
+      const prefix = link.reference.relationTo !== 'pages' ? `/${link.reference.relationTo}` : ''
+      return `${prefix}/${link.reference.value.slug}`
+    }
+    return link.url ?? null
+  }
+
+  const isNavActive = (link: any): boolean => {
+    const href = getNavHref(link)
+    if (!href) return false
+    if (href === '/') return pathname === '/'
+    return pathname === href || pathname.startsWith(href + '/')
+  }
+
   return (
     <>
       <header className="sticky top-0 w-full z-50 shadow-sm flex flex-col">
@@ -47,7 +64,7 @@ export function HeaderClient({ header }: Props) {
         )}
         {/* Main Header */}
         <div className="w-full bg-background/95 backdrop-blur-md border-b border-border transition-all duration-300">
-          <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+          <div className="container mx-auto px-4 py-3 flex items-center justify-between">
             {/* Left: Mobile Menu Toggle */}
             <div className="flex items-center lg:hidden">
               <button
@@ -114,10 +131,7 @@ export function HeaderClient({ header }: Props) {
                             className={cn(
                               'flex items-center text-sm uppercase tracking-[0.15em] font-medium text-muted-foreground hover:text-primary transition-colors py-2',
                               {
-                                'text-foreground border-b border-primary':
-                                  item.link?.url && item.link.url !== '/'
-                                    ? pathname.includes(item.link.url)
-                                    : pathname === '/',
+                                'text-foreground border-b border-primary': isNavActive(item.link),
                               },
                             )}
                             appearance="nav"
@@ -216,10 +230,7 @@ export function HeaderClient({ header }: Props) {
                   className={cn(
                     'block py-4 text-base font-serif italic text-muted-foreground hover:text-foreground hover:translate-x-1 transition-all duration-200',
                     {
-                      'text-foreground':
-                        item.link?.url && item.link.url !== '/'
-                          ? pathname.includes(item.link.url)
-                          : pathname === '/',
+                      'text-foreground': isNavActive(item.link),
                     },
                   )}
                   appearance="nav"

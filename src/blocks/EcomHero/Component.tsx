@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import type { Media } from '@/payload-types'
-import Link from 'next/link'
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 
 type Props = {
@@ -26,7 +26,7 @@ export const EcomHeroBlock: React.FC<Props> = async ({
   return (
     <section className="w-full overflow-hidden bg-background pt-8 pb-12">
       <div className="container mx-auto">
-        <div className="relative flex flex-col md:flex-row items-center justify-between gap-12 py-16">
+        <div className="relative flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="relative z-10 flex w-full flex-col items-start justify-center text-left md:w-1/2">
             {eyebrow && (
               <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-primary">
@@ -35,7 +35,7 @@ export const EcomHeroBlock: React.FC<Props> = async ({
             )}
 
             {title && (
-              <h1 className="font-serif italic text-5xl leading-tight text-foreground sm:text-6xl md:text-7xl lg:text-8xl">
+              <h1 className="font-serif italic text-4xl leading-tight text-foreground sm:text-5xl">
                 {title}
               </h1>
             )}
@@ -62,7 +62,7 @@ export const EcomHeroBlock: React.FC<Props> = async ({
                     asChild
                     size="lg"
                     variant="outline"
-                    className="rounded-none border-foreground text-foreground hover:bg-foreground/5 px-8 tracking-widest uppercase text-xs"
+                    className="rounded-none border-foreground text-foreground px-8 tracking-widest uppercase text-xs"
                   >
                     <Link href={secondaryCta.url || '#'}>{secondaryCta.label}</Link>
                   </Button>
