@@ -11,6 +11,30 @@ export const Header: GlobalConfig = {
   },
   fields: [
     {
+      name: 'announcementEnabled',
+      type: 'checkbox',
+      label: 'Show Announcement Bar',
+      defaultValue: false,
+    },
+    {
+      name: 'announcementText',
+      type: 'text',
+      label: 'Announcement Text',
+      admin: {
+        description: 'The message displayed in the top announcement bar.',
+        condition: (data: any) => Boolean(data?.announcementEnabled),
+      },
+    },
+    {
+      name: 'announcementLink',
+      type: 'text',
+      label: 'Announcement Link (optional)',
+      admin: {
+        description: 'Makes the announcement bar clickable. E.g. /shop or /offers',
+        condition: (data: any) => Boolean(data?.announcementEnabled),
+      },
+    },
+    {
       name: 'navItems',
       type: 'array',
       fields: [

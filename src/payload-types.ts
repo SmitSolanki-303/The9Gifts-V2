@@ -2395,6 +2395,15 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  announcementEnabled?: boolean | null;
+  /**
+   * The message displayed in the top announcement bar.
+   */
+  announcementText?: string | null;
+  /**
+   * Makes the announcement bar clickable. E.g. /shop or /offers
+   */
+  announcementLink?: string | null;
   navItems?:
     | {
         type: 'link' | 'dropdown';
@@ -2485,6 +2494,9 @@ export interface LandingConfig {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  announcementEnabled?: T;
+  announcementText?: T;
+  announcementLink?: T;
   navItems?:
     | T
     | {
