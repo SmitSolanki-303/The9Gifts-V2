@@ -7,6 +7,7 @@ import { Price } from '@/components/Price'
 import React, { Suspense } from 'react'
 
 import { VariantSelector } from './VariantSelector'
+import { CustomizationFields } from './CustomizationFields'
 import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 import { StockIndicator } from '@/components/product/StockIndicator'
 
@@ -53,9 +54,9 @@ export function ProductDescription({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-        <h1 className="text-2xl font-medium">{product.title}</h1>
-        <div className="uppercase font-mono">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl md:text-4xl font-serif italic text-foreground tracking-wide leading-tight">{product.title}</h1>
+        <div className="text-lg md:text-xl font-sans font-medium text-muted-foreground">
           {hasVariants ? (
             <Price highestAmount={highestAmount} lowestAmount={lowestAmount} />
           ) : (
@@ -64,19 +65,25 @@ export function ProductDescription({ product }: { product: Product }) {
         </div>
       </div>
       {product.description ? (
-        <RichText className="" data={product.description} enableGutter={false} />
+        <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-snug font-sans text-sm md:text-base line-clamp-4">
+          <RichText className="" data={product.description} enableGutter={false} />
+        </div>
       ) : null}
-      <hr />
+      <hr className="my-1" />
       {hasVariants && (
         <>
           <Suspense fallback={null}>
             <VariantSelector product={product} />
           </Suspense>
-
-          <hr />
+          <hr className="my-1" />
         </>
       )}
-      <div className="flex items-center justify-between">
+
+      <Suspense fallback={null}>
+        <CustomizationFields customizationFields={(product as any).customizationFields} />
+      </Suspense>
+
+      <div className="flex items-center justify-between mt-4">
         <Suspense fallback={null}>
           <StockIndicator product={product} />
         </Suspense>

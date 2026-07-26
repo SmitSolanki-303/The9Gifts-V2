@@ -18,7 +18,7 @@ import {
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
-import { DefaultDocumentIDType, Where } from 'payload'
+import { DefaultDocumentIDType, Where, Field } from 'payload'
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
@@ -142,7 +142,19 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         },
         {
           fields: [
-            ...defaultCollection.fields,
+            ...(defaultCollection.fields.map((field) => {
+              if ('name' in field && field.name === 'enableVariants') {
+                return {
+                  ...field,
+                  admin: {
+                    ...(field.admin || {}),
+                    description:
+                      'Enable this for products with standard options like Size (S, M, L) or Color. Do NOT use this for custom name printing or file uploads (use the Customization tab instead).',
+                  },
+                } as any
+              }
+              return field
+            }) as Field[]),
             {
               name: 'relatedProducts',
               type: 'relationship',
@@ -167,6 +179,35 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             },
           ],
           label: 'Product Details',
+        },
+        {
+          label: 'Customization',
+          fields: [
+            {
+              name: 'customizationFields',
+              type: 'blocks',
+              admin: {
+                description: 'Define the custom text or file uploads required for this product (e.g. "Enter Name", "Upload Photo").',
+              },
+              blocks: [
+                {
+                  slug: 'textInput',
+                  fields: [
+                    { name: 'label', type: 'text', required: true, admin: { description: 'e.g. "Enter Name"' } },
+                    { name: 'required', type: 'checkbox', defaultValue: false },
+                    { name: 'maxLength', type: 'number' },
+                  ],
+                },
+                {
+                  slug: 'fileUpload',
+                  fields: [
+                    { name: 'label', type: 'text', required: true, admin: { description: 'e.g. "Upload Logo"' } },
+                    { name: 'required', type: 'checkbox', defaultValue: false },
+                  ],
+                },
+              ],
+            },
+          ],
         },
         {
           name: 'meta',

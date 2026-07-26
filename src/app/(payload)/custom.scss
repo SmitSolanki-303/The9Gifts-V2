@@ -235,6 +235,43 @@ body,
 }
 
 /* ─────────────────────────────────────────────
+   SONNER TOASTS (NOTIFICATIONS)
+   ───────────────────────────────────────────── */
+[data-sonner-toast] {
+  background: var(--theme-elevation-50) !important;
+  border: 1px solid var(--theme-border-color) !important;
+  color: var(--theme-text) !important;
+  border-radius: 0 !important;
+  font-family: var(--font-body) !important;
+}
+
+[data-sonner-toast] [data-title] {
+  color: var(--theme-text) !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+}
+
+[data-sonner-toast] [data-description] {
+  color: var(--theme-elevation-800) !important;
+}
+
+[data-sonner-toast][data-type='success'] {
+  border-left: 3px solid var(--brand-gold) !important;
+}
+
+[data-sonner-toast][data-type='success'] [data-icon] {
+  color: var(--brand-gold) !important;
+}
+
+[data-sonner-toast][data-type='error'] {
+  border-left: 3px solid var(--theme-error-500) !important;
+}
+
+[data-sonner-toast][data-type='error'] [data-icon] {
+  color: var(--theme-error-500) !important;
+}
+
+/* ─────────────────────────────────────────────
    VISUALLY HIDDEN UTILITY
    ───────────────────────────────────────────── */
 .visually-hidden {

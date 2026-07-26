@@ -2,7 +2,6 @@ import { Grid } from '@/components/Grid'
 import { ProductGridItem } from '@/components/ProductGridItem'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import React from 'react'
 
 export const metadata = {
   description: 'Search for products in the store.',
@@ -18,6 +17,23 @@ type Props = {
 export default async function ShopPage({ searchParams }: Props) {
   const { q: searchValue, sort, category } = await searchParams
   const payload = await getPayload({ config: configPromise })
+
+  let categoryDoc = null
+  let categoryId = undefined
+
+  if (category && typeof category === 'string') {
+    categoryId = parseInt(category, 10)
+    if (!isNaN(categoryId)) {
+      try {
+        categoryDoc = await payload.findByID({
+          collection: 'categories',
+          id: categoryId,
+        })
+      } catch (e) {
+        // category not found
+      }
+    }
+  }
 
   const products = await payload.find({
     collection: 'products',
@@ -58,11 +74,11 @@ export default async function ShopPage({ searchParams }: Props) {
                     },
                   ]
                 : []),
-              ...(category
+              ...(categoryId
                 ? [
                     {
                       categories: {
-                        contains: category,
+                        contains: categoryId,
                       },
                     },
                   ]
@@ -76,27 +92,40 @@ export default async function ShopPage({ searchParams }: Props) {
   const resultsText = products.docs.length > 1 ? 'results' : 'result'
 
   return (
-    <div>
-      {searchValue ? (
-        <p className="mb-4">
-          {products.docs?.length === 0
-            ? 'There are no products that match '
-            : `Showing ${products.docs.length} ${resultsText} for `}
-          <span className="font-bold">&quot;{searchValue}&quot;</span>
-        </p>
-      ) : null}
+    <div className="bg-background">
+      <div className="container mx-auto">
+        <div className="flex flex-col items-center justify-center text-center mb-16">
+          <h1 className="text-4xl md:text-5xl font-serif italic text-foreground mb-4">
+            {categoryDoc ? `Shop ${categoryDoc.title}` : 'All Products'}
+          </h1>
+          <p className="uppercase tracking-widest text-xs font-semibold text-muted-foreground">
+            Curated custom merchandise & premium gifts
+          </p>
+        </div>
 
-      {!searchValue && products.docs?.length === 0 && (
-        <p className="mb-4">No products found. Please try different filters.</p>
-      )}
+        {searchValue ? (
+          <p className="mb-8 text-center text-muted-foreground">
+            {products.docs?.length === 0
+              ? 'There are no products that match '
+              : `Showing ${products.docs.length} ${resultsText} for `}
+            <span className="font-bold text-foreground">&quot;{searchValue}&quot;</span>
+          </p>
+        ) : null}
 
-      {products?.docs.length > 0 ? (
-        <Grid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.docs.map((product) => {
-            return <ProductGridItem key={product.id} product={product} />
-          })}
-        </Grid>
-      ) : null}
+        {!searchValue && products.docs?.length === 0 && (
+          <p className="mb-8 text-center text-muted-foreground">
+            No products found. Please try different filters.
+          </p>
+        )}
+
+        {products?.docs.length > 0 ? (
+          <Grid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+            {products.docs.map((product) => {
+              return <ProductGridItem key={product.id} product={product} />
+            })}
+          </Grid>
+        ) : null}
+      </div>
     </div>
   )
 }

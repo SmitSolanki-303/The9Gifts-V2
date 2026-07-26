@@ -49,11 +49,11 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
 
   return (
     <div>
-      <div className="relative w-full overflow-hidden mb-8">
+      <div className="relative w-full aspect-[4/5] overflow-hidden rounded-lg mb-4 bg-accent/20">
         <Media
           resource={gallery[current].image}
-          className="w-full"
-          imgClassName="w-full rounded-lg"
+          className="w-full h-full"
+          imgClassName="w-full h-full object-cover"
         />
       </div>
 

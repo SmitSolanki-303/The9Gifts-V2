@@ -33,27 +33,37 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
     gallery?.[0]?.image && typeof gallery[0]?.image !== 'string' ? gallery[0]?.image : false
 
   return (
-    <Link className="relative inline-block h-full w-full group" href={`/products/${product.slug}`}>
-      {image ? (
-        <Media
-          className={clsx(
-            'relative aspect-square object-cover border rounded-2xl p-8 bg-primary-foreground',
-          )}
-          height={80}
-          imgClassName={clsx('h-full w-full object-cover rounded-2xl', {
-            'transition duration-300 ease-in-out group-hover:scale-102': true,
-          })}
-          resource={image}
-          width={80}
-        />
-      ) : null}
+    <Link className="relative flex flex-col h-full w-full group overflow-hidden border border-border/50 rounded-lg hover:shadow-lg transition-all duration-300 bg-card" href={`/products/${product.slug}`}>
+      <div className="relative aspect-square w-full bg-accent/30 flex items-center justify-center overflow-hidden">
+        {image ? (
+          <Media
+            className="w-full h-full object-cover"
+            imgClassName={clsx('h-full w-full object-cover', {
+              'transition duration-700 ease-in-out group-hover:scale-105': true,
+            })}
+            resource={image}
+            fill
+          />
+        ) : (
+          <div className="text-muted-foreground/50 text-xs uppercase tracking-widest font-semibold flex flex-col items-center gap-2">
+            <span className="text-4xl block opacity-20">📷</span>
+            No Image Provided
+          </div>
+        )}
+      </div>
 
-      <div className="font-mono text-primary/50 group-hover:text-primary flex justify-between items-center mt-4">
-        <div>{title}</div>
+      <div className="flex flex-col flex-grow justify-between p-6 bg-background">
+        <div className="font-sans text-lg font-medium text-foreground mb-2 group-hover:text-primary transition-colors">
+          {title}
+        </div>
 
-        {typeof price === 'number' && (
-          <div className="">
+        {typeof price === 'number' ? (
+          <div className="font-mono text-muted-foreground mt-auto">
             <Price amount={price} />
+          </div>
+        ) : (
+          <div className="font-mono text-muted-foreground mt-auto">
+            From $0.00
           </div>
         )}
       </div>

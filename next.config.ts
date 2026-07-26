@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       }),
       { hostname: 'images.unsplash.com' },
       { hostname: 'assets.aceternity.com' },
+      { hostname: 'zzvkpmhbiyplqkyzmpzx.storage.supabase.co' },
     ],
   },
   reactStrictMode: true,

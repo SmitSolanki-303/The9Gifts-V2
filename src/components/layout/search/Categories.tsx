@@ -19,6 +19,14 @@ async function CategoryList() {
       <h3 className="text-xs mb-2 text-neutral-500 dark:text-neutral-400">Category</h3>
 
       <ul>
+        <li key="all-products" className="mb-2">
+          <a
+            href="/shop"
+            className="hover:cursor-pointer hover:underline text-sm font-medium"
+          >
+            All Products
+          </a>
+        </li>
         {categories.docs.map((category) => {
           return (
             <li key={category.id}>

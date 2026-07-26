@@ -292,6 +292,9 @@ export interface Product {
     | null;
   layout?: (CallToActionBlock | ContentBlock | MediaBlock)[] | null;
   inventory?: number | null;
+  /**
+   * Enable this for products with standard options like Size (S, M, L) or Color. Do NOT use this for custom name printing or file uploads (use the Customization tab instead).
+   */
   enableVariants?: boolean | null;
   variantTypes?: (number | VariantType)[] | null;
   variants?: {
@@ -302,6 +305,34 @@ export interface Product {
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
   relatedProducts?: (number | Product)[] | null;
+  /**
+   * Define the custom text or file uploads required for this product (e.g. "Enter Name", "Upload Photo").
+   */
+  customizationFields?:
+    | (
+        | {
+            /**
+             * e.g. "Enter Name"
+             */
+            label: string;
+            required?: boolean | null;
+            maxLength?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textInput';
+          }
+        | {
+            /**
+             * e.g. "Upload Logo"
+             */
+            label: string;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileUpload';
+          }
+      )[]
+    | null;
   meta?: {
     title?: string | null;
     /**
@@ -617,6 +648,14 @@ export interface ArchiveBlock {
 export interface Category {
   id: number;
   title: string;
+  /**
+   * A brief description of this category (used for SEO and page header).
+   */
+  description?: string | null;
+  /**
+   * The banner/hero image for the category page.
+   */
+  heroImage?: (number | null) | Media;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -1967,6 +2006,8 @@ export interface CategoriesBlockSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
+  description?: T;
+  heroImage?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
@@ -2229,6 +2270,27 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUSDEnabled?: T;
   priceInUSD?: T;
   relatedProducts?: T;
+  customizationFields?:
+    | T
+    | {
+        textInput?:
+          | T
+          | {
+              label?: T;
+              required?: T;
+              maxLength?: T;
+              id?: T;
+              blockName?: T;
+            };
+        fileUpload?:
+          | T
+          | {
+              label?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   meta?:
     | T
     | {

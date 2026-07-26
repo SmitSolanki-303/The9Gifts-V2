@@ -32,8 +32,8 @@ export function VariantSelector({ product }: { product: Product }) {
     }
 
     return (
-      <dl className="" key={type.id}>
-        <dt className="mb-4 text-sm">{type.label}</dt>
+      <dl className="mb-4" key={type.id}>
+        <dt className="mb-2 text-sm uppercase font-semibold tracking-widest text-muted-foreground">{type.label}</dt>
         <dd className="flex flex-wrap gap-3">
           <React.Fragment>
             {options?.map((option) => {
@@ -94,12 +94,42 @@ export function VariantSelector({ product }: { product: Product }) {
                 Boolean(isAvailableForSale) &&
                 searchParams.get(optionKeyLowerCase) === String(optionID)
 
+              const isColorSwatch = type.label.toLowerCase().includes('color')
+              const cssColor = option.label.toLowerCase().replace(/\s+/g, '')
+
+              if (isColorSwatch) {
+                return (
+                  <button
+                    aria-disabled={!isAvailableForSale}
+                    className={clsx(
+                      'w-8 h-8 rounded-full border-2 transition-all',
+                      {
+                        'border-foreground shadow-[0_0_0_1px_var(--theme-bg),0_0_0_2px_var(--theme-text)]': isActive,
+                        'border-border hover:border-muted-foreground': !isActive,
+                        'opacity-30 cursor-not-allowed': !isAvailableForSale,
+                      }
+                    )}
+                    style={{ backgroundColor: cssColor }}
+                    disabled={!isAvailableForSale}
+                    key={option.id}
+                    onClick={() => {
+                      router.replace(`${optionUrl}`, { scroll: false })
+                    }}
+                    title={`${option.label} ${!isAvailableForSale ? ' (Out of Stock)' : ''}`}
+                    type="button"
+                  >
+                    <span className="sr-only">{option.label}</span>
+                  </button>
+                )
+              }
+
               return (
                 <Button
-                  variant={'ghost'}
+                  variant={'outline'}
                   aria-disabled={!isAvailableForSale}
-                  className={clsx('px-2', {
-                    'bg-primary/5 text-primary': isActive,
+                  className={clsx('px-4 rounded-sm hover:border-foreground transition-all', {
+                    'bg-foreground text-background border-foreground hover:bg-foreground hover:text-background': isActive,
+                    'bg-transparent text-foreground': !isActive,
                   })}
                   disabled={!isAvailableForSale}
                   key={option.id}

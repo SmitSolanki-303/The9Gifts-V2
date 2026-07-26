@@ -21,6 +21,21 @@ export const Categories: CollectionConfig = {
       type: 'text',
       required: true,
     },
+    {
+      name: 'description',
+      type: 'textarea',
+      admin: {
+        description: 'A brief description of this category (used for SEO and page header).',
+      },
+    },
+    {
+      name: 'heroImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: 'The banner/hero image for the category page.',
+      },
+    },
     slugField({
       position: undefined,
     }),

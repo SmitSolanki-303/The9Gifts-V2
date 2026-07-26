@@ -117,25 +117,44 @@ export default async function ProductPage({ params }: Args) {
         }}
         type="application/ld+json"
       />
-      <div className="container pt-8 pb-8">
-        <Button asChild variant="ghost" className="mb-4">
-          <Link href="/shop">
-            <ChevronLeftIcon />
-            All products
-          </Link>
-        </Button>
-        <div className="flex flex-col gap-12 rounded-lg border p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
-          <div className="h-full w-full basis-full lg:basis-1/2">
+      <div className="container pt-8 pb-16">
+        <nav className="mb-8 text-sm flex items-center gap-2 text-muted-foreground">
+          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+          <span>/</span>
+          <Link href="/shop" className="hover:text-foreground transition-colors">Shop</Link>
+          <span>/</span>
+          {product.categories && product.categories.length > 0 && typeof product.categories[0] === 'object' ? (
+            <>
+              <Link href={`/shop?category=${product.categories[0].id}`} className="hover:text-foreground transition-colors">
+                {product.categories[0].title}
+              </Link>
+              <span>/</span>
+            </>
+          ) : null}
+          <span className="text-foreground font-medium truncate max-w-[200px] md:max-w-none">{product.title}</span>
+        </nav>
+
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+          <div className="w-full basis-full lg:basis-1/2 lg:sticky lg:top-24">
             <Suspense
               fallback={
-                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden" />
+                <div className="relative aspect-square md:aspect-[4/5] w-full bg-accent/30 rounded-lg animate-pulse" />
               }
             >
-              {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
+              {Boolean(gallery?.length) ? (
+                <Gallery gallery={gallery} />
+              ) : (
+                <div className="relative aspect-square md:aspect-[4/5] w-full bg-accent/30 rounded-lg flex items-center justify-center">
+                   <div className="text-muted-foreground/50 text-xs uppercase tracking-widest font-semibold flex flex-col items-center gap-2">
+                    <span className="text-4xl block opacity-20">📷</span>
+                    No Image Provided
+                  </div>
+                </div>
+              )}
             </Suspense>
           </div>
 
-          <div className="basis-full lg:basis-1/2">
+          <div className="w-full basis-full lg:basis-1/2 py-0 lg:py-2">
             <ProductDescription product={product} />
           </div>
         </div>

@@ -3,10 +3,10 @@
 import { Button } from '@/components/ui/button'
 import type { Product, Variant } from '@/payload-types'
 
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 import clsx from 'clsx'
 import { useSearchParams } from 'next/navigation'
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 type Props = {
   product: Product
@@ -14,7 +14,9 @@ type Props = {
 
 export function AddToCart({ product }: Props) {
   const { addItem, cart, isLoading } = useCart()
+  const { currency } = useCurrency()
   const searchParams = useSearchParams()
+  const [quantity, setQuantity] = useState(1)
 
   const variants = product.variants?.docs || []
 
@@ -44,68 +46,86 @@ export function AddToCart({ product }: Props) {
       addItem({
         product: product.id,
         variant: selectedVariant?.id ?? undefined,
-      }).then(() => {
-        toast.success('Item added to cart.')
+      }, quantity).then(() => {
+        toast.success(`Added ${quantity} item(s) to cart.`)
+        setQuantity(1)
       })
     },
-    [addItem, product, selectedVariant],
+    [addItem, product, selectedVariant, quantity],
   )
 
-  const disabled = useMemo<boolean>(() => {
+  const maxQuantity = useMemo<number>(() => {
+    let limit = 10; // reasonable max per order
+    const inventory = product.enableVariants ? (selectedVariant?.inventory || 0) : (product.inventory || 0)
+    if (inventory > 0 && inventory < limit) limit = inventory;
+
     const existingItem = cart?.items?.find((item) => {
       const productID = typeof item.product === 'object' ? item.product?.id : item.product
-      const variantID = item.variant
-        ? typeof item.variant === 'object'
-          ? item.variant?.id
-          : item.variant
-        : undefined
-
+      const variantID = item.variant ? (typeof item.variant === 'object' ? item.variant?.id : item.variant) : undefined
+      
       if (productID === product.id) {
-        if (product.enableVariants) {
-          return variantID === selectedVariant?.id
-        }
+        if (product.enableVariants) return variantID === selectedVariant?.id
         return true
       }
+      return false
     })
 
     if (existingItem) {
-      const existingQuantity = existingItem.quantity
-
-      if (product.enableVariants) {
-        return existingQuantity >= (selectedVariant?.inventory || 0)
-      }
-      return existingQuantity >= (product.inventory || 0)
+      limit -= existingItem.quantity
     }
+    return Math.max(0, limit)
+  }, [selectedVariant, product, cart?.items])
 
+  const disabled = useMemo<boolean>(() => {
+    if (maxQuantity === 0) return true;
+    
     if (product.enableVariants) {
       if (!selectedVariant) {
-        return true
-      }
-
-      if (selectedVariant.inventory === 0) {
-        return true
-      }
-    } else {
-      if (product.inventory === 0) {
         return true
       }
     }
 
     return false
-  }, [selectedVariant, cart?.items, product])
+  }, [selectedVariant, product, maxQuantity])
+
+  const priceField = `priceIn${currency.code}` as keyof Product | keyof Variant
+  const unitPrice = product.enableVariants ? (selectedVariant ? selectedVariant[priceField as keyof Variant] : 0) : product[priceField as keyof Product]
+  const displayPrice = (typeof unitPrice === 'number' ? unitPrice : 0).toFixed(2)
 
   return (
-    <Button
-      aria-label="Add to cart"
-      variant={'outline'}
-      className={clsx({
-        'hover:opacity-90': true,
-      })}
-      disabled={disabled || isLoading}
-      onClick={addToCart}
-      type="submit"
-    >
-      Add To Cart
-    </Button>
+    <div className="flex flex-col gap-6 mt-6">
+      <div className="flex flex-col gap-2">
+        <label htmlFor="quantity" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Quantity</label>
+        <select 
+          id="quantity" 
+          value={quantity} 
+          onChange={(e) => setQuantity(Number(e.target.value))}
+          className="flex h-10 w-full items-center justify-between rounded-sm border border-border bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground focus:border-foreground disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+          disabled={maxQuantity === 0 || disabled || isLoading}
+        >
+          {maxQuantity === 0 ? (
+            <option value={1}>Out of stock</option>
+          ) : (
+            Array.from({ length: maxQuantity }, (_, i) => i + 1).map((num) => (
+              <option key={num} value={num}>
+                {num} ({currency.symbol}{displayPrice} / unit)
+              </option>
+            ))
+          )}
+        </select>
+      </div>
+
+      <Button
+        aria-label="Add to cart"
+        className={clsx('w-full rounded-sm font-semibold tracking-widest uppercase h-12', {
+          'hover:opacity-90': true,
+        })}
+        disabled={disabled || isLoading || maxQuantity === 0}
+        onClick={addToCart}
+        type="button"
+      >
+        {maxQuantity === 0 ? 'Out of Stock' : 'Add To Cart'}
+      </Button>
+    </div>
   )
 }
