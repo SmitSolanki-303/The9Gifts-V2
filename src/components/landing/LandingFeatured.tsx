@@ -19,12 +19,12 @@ type Props = {
 }
 
 function productPrice(product: Product): number | null {
-  let price = product.priceInUSD
+  let price = product.priceInINR
 
   if (product.enableVariants && product.variants?.docs?.length) {
     const variant = product.variants.docs[0]
-    if (variant && typeof variant === 'object' && variant.priceInUSD) {
-      price = variant.priceInUSD
+    if (variant && typeof variant === 'object' && variant.priceInINR) {
+      price = variant.priceInINR
     }
   }
 

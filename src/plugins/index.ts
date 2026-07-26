@@ -127,6 +127,17 @@ export const plugins: Plugin[] = [
     products: {
       productsCollectionOverride: ProductsCollection,
     },
+    currencies: {
+      defaultCurrency: 'INR',
+      supportedCurrencies: [
+        {
+          code: 'INR',
+          decimals: 2,
+          label: 'Indian Rupee',
+          symbol: '₹',
+        },
+      ],
+    },
   }),
   s3Storage({
     collections: {
