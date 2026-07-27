@@ -354,7 +354,7 @@ export const seed = async ({
   const pendingTransaction = await payload.create({
     collection: 'transactions',
     data: {
-      currency: 'USD',
+      currency: 'INR',
       customer: customer.id,
       paymentMethod: 'stripe',
       stripe: {
@@ -369,7 +369,7 @@ export const seed = async ({
   const succeededTransaction = await payload.create({
     collection: 'transactions',
     data: {
-      currency: 'USD',
+      currency: 'INR',
       customer: customer.id,
       paymentMethod: 'stripe',
       stripe: {
@@ -394,7 +394,7 @@ export const seed = async ({
     collection: 'carts',
     data: {
       customer: customer.id,
-      currency: 'USD',
+      currency: 'INR',
       items: [
         {
           product: productTshirt.id,
@@ -411,7 +411,7 @@ export const seed = async ({
   const abandonedCart = await payload.create({
     collection: 'carts',
     data: {
-      currency: 'USD',
+      currency: 'INR',
       createdAt: oldTimestamp,
       items: [
         {
@@ -427,7 +427,7 @@ export const seed = async ({
     collection: 'carts',
     data: {
       customer: customer.id,
-      currency: 'USD',
+      currency: 'INR',
       purchasedAt: new Date().toISOString(),
       subtotal: 7499,
       items: [
@@ -457,7 +457,7 @@ export const seed = async ({
     collection: 'orders',
     data: {
       amount: 7499,
-      currency: 'USD',
+      currency: 'INR',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
       items: [
@@ -481,7 +481,7 @@ export const seed = async ({
     collection: 'orders',
     data: {
       amount: 7499,
-      currency: 'USD',
+      currency: 'INR',
       customer: customer.id,
       shippingAddress: baseAddressUSData,
       items: [
