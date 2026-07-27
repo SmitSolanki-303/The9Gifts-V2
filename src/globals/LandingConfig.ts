@@ -1,12 +1,16 @@
 import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
+import { revalidateGlobal } from './hooks/revalidateGlobal'
 
 export const LandingConfig: GlobalConfig = {
   slug: 'landing-config',
   access: {
     read: () => true,
     update: adminOnly,
+  },
+  hooks: {
+    afterChange: [revalidateGlobal('landing-config')],
   },
   admin: {
     group: 'Content',
