@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 import './index.scss'
 
@@ -11,10 +12,25 @@ export const BeforeDashboard: React.FC = () => {
       {/* Brand Header */}
       <div className={`${baseClass}__brand`}>
         <div className={`${baseClass}__brand-lockup`}>
-          <span className={`${baseClass}__brand-icon`}>✦</span>
+          <Image
+            src="/images/the9gifts-logo.png"
+            alt="The9Gifts Logo"
+            width={48}
+            height={48}
+            priority
+            style={{
+              width: '48px',
+              height: '48px',
+              objectFit: 'contain',
+              borderRadius: '6px',
+              marginRight: '12px',
+            }}
+          />
           <div>
             <h1 className={`${baseClass}__brand-name`}>The9Gifts</h1>
-            <p className={`${baseClass}__brand-tagline`}>Premium Corporate Gifting & Custom Merchandise</p>
+            <p className={`${baseClass}__brand-tagline`}>
+              Premium Corporate Gifting & Custom Merchandise
+            </p>
           </div>
         </div>
         <div className={`${baseClass}__brand-meta`}>

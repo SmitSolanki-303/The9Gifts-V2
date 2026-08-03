@@ -79,11 +79,11 @@ export function HeaderClient({ header }: Props) {
             {/* Left/Center: Logo */}
             <div className="flex justify-center lg:justify-start lg:w-1/4">
               <Link
-                className="flex items-center space-x-2 py-1"
+                className="flex items-center space-x-3 py-1 group"
                 href="/"
                 aria-label="The9Gifts home"
               >
-                <LogoIcon className="h-8 w-8 rounded-full" />
+                <LogoIcon className="h-9 w-9 rounded-sm object-contain transition-transform duration-300 group-hover:scale-105" />
                 <span className="font-serif italic text-xl tracking-wide text-foreground">
                   The9Gifts
                 </span>
@@ -177,10 +177,10 @@ export function HeaderClient({ header }: Props) {
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-3"
             aria-label="The9Gifts home"
           >
-            <LogoIcon className="h-7 w-7 rounded-full" />
+            <LogoIcon className="h-8 w-8 rounded-sm object-contain" />
             <span className="font-serif italic text-lg tracking-wide text-foreground">
               The9Gifts
             </span>

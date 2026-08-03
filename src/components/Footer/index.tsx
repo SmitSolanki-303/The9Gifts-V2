@@ -23,8 +23,8 @@ export async function Footer() {
       <div className="container mx-auto">
         <div className="flex w-full flex-col gap-10 py-14 md:flex-row md:items-start md:justify-between md:gap-12">
           <div className="max-w-xs">
-            <Link className="group flex items-center gap-3 text-foreground" href="/">
-              <LogoIcon className="h-9 w-9 transition-transform group-hover:scale-105" />
+            <Link className="group flex items-center gap-3.5 text-foreground" href="/">
+              <LogoIcon className="h-10 w-10 rounded-sm transition-transform duration-300 group-hover:scale-105" />
               <div>
                 <p className="font-serif text-lg text-primary">The9Gifts</p>
                 <p className="text-[10px] uppercase tracking-atelier text-muted-foreground">
@@ -62,11 +62,20 @@ export async function Footer() {
             &copy; {copyrightDate} {copyrightName}
             {copyrightName.length && !copyrightName.endsWith('.') ? '.' : ''} All rights reserved.
           </p>
-          <p className="md:ml-auto">
-            <Link className="text-foreground hover:text-primary transition-colors" href="/privacy-policy">Privacy Policy</Link>
-            <span className="mx-3 opacity-30">|</span>
-            <Link className="text-foreground hover:text-primary transition-colors" href="/terms">Terms of Service</Link>
-          </p>
+          <div className="flex items-center gap-6">
+            <Link
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              href="/privacy-policy"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              href="/terms-of-service"
+            >
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

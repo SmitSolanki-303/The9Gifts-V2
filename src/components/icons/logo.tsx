@@ -1,36 +1,34 @@
 import clsx from 'clsx'
+import Image from 'next/image'
 import React from 'react'
 
-/** The9Gifts monogram — liquid gold “9” */
-export function LogoIcon(props: React.ComponentProps<'svg'>) {
+export interface LogoIconProps {
+  className?: string
+  width?: number
+  height?: number
+  alt?: string
+  priority?: boolean
+  style?: React.CSSProperties
+}
+
+/** The9Gifts luxury gold emblem logo */
+export function LogoIcon({
+  className = 'h-9 w-9',
+  width = 80,
+  height = 80,
+  alt = 'The9Gifts Logo',
+  priority = true,
+  style,
+}: LogoIconProps) {
   return (
-    <svg
-      aria-label="The9Gifts monogram"
-      viewBox="0 0 40 40"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-      className={clsx('text-primary', props.className)}
-    >
-      <circle
-        cx="20"
-        cy="20"
-        r="18.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        opacity="0.55"
-      />
-      <text
-        x="20"
-        y="26"
-        textAnchor="middle"
-        fill="currentColor"
-        fontFamily="var(--font-playfair), Georgia, serif"
-        fontSize="22"
-        fontWeight="500"
-      >
-        9
-      </text>
-    </svg>
+    <Image
+      src="/images/the9gifts-logo.png"
+      alt={alt}
+      width={width}
+      height={height}
+      priority={priority}
+      style={style}
+      className={clsx('object-contain shrink-0 rounded-sm', className)}
+    />
   )
 }

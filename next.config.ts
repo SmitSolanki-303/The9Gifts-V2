@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      {
+        pathname: '/images/**',
+      },
+      {
+        pathname: '/**',
+      },
     ],
     qualities: [90, 100],
     // unoptimized: true,

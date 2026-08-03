@@ -39,6 +39,10 @@ export default buildConfig({
       beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
       // Dashboard link in the sidebar nav
       beforeNavLinks: ['@/components/DashboardNavLink#DashboardNavLink'],
+      graphics: {
+        Logo: '@/components/Logo/Logo#Logo',
+        Icon: '@/components/icons/logo#LogoIcon',
+      },
     },
     user: Users.slug,
   },

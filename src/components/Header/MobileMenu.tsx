@@ -3,6 +3,7 @@
 import type { Header } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
+import { LogoIcon } from '@/components/icons/logo'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -51,10 +52,15 @@ export function MobileMenu({ menu }: Props) {
 
       <SheetContent side="left" className="border-border bg-background px-4">
         <SheetHeader className="px-0 pt-4 pb-0">
-          <SheetTitle className="font-serif text-primary">The9Gifts</SheetTitle>
-          <SheetDescription className="uppercase tracking-atelier text-xs">
-            The Gilded Atelier
-          </SheetDescription>
+          <div className="flex items-center gap-3">
+            <LogoIcon className="h-8 w-8 rounded-sm object-contain" />
+            <div>
+              <SheetTitle className="font-serif text-primary text-lg">The9Gifts</SheetTitle>
+              <SheetDescription className="uppercase tracking-atelier text-[10px]">
+                The Gilded Atelier
+              </SheetDescription>
+            </div>
+          </div>
         </SheetHeader>
 
         <div className="py-6">
