@@ -110,6 +110,23 @@
   .shadow-inset-dark {
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
   }
+
+  /* GPU Hardware Accelerated Infinite Marquee */
+  @keyframes marquee-scroll {
+    0% {
+      transform: translate3d(0%, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .animate-marquee {
+    animation-name: marquee-scroll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
 }
 
 /* Base Light Theme (Transactional) */

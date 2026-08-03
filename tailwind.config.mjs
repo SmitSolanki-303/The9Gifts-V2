@@ -153,7 +153,7 @@ export default {
         },
         marquee: {
           '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
         blink: {
           '0%': { opacity: 0.2 },
@@ -167,6 +167,7 @@ export default {
         fadeIn: 'fadeIn .3s ease-in-out',
         fadeOut: 'fadeOut .3s ease-in-out',
         carousel: 'marquee 60s linear infinite',
+        marquee: 'marquee 30s linear infinite',
         'slide-in-from-left': 'slide-in-from-left 0.2s ease-out',
         'slide-out-to-left': 'slide-out-to-left 0.2s ease-out',
         'slide-in-from-right': 'slide-in-from-right 0.2s ease-out',

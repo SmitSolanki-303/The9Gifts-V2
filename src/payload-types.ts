@@ -1032,9 +1032,41 @@ export interface TestimonialsBlock {
  * via the `definition` "MarqueeBlock".
  */
 export interface MarqueeBlock {
+  /**
+   * Choose whether this marquee displays scrolling text or partner company logos.
+   */
+  type: 'text' | 'logos';
+  /**
+   * Background color theme for the marquee strip.
+   */
+  theme?: ('accent' | 'background' | 'muted' | 'primary') | null;
+  /**
+   * Scroll speed of the marquee animation.
+   */
+  speed?: ('slow' | 'normal' | 'fast') | null;
+  pauseOnHover?: boolean | null;
+  /**
+   * Add phrases, value propositions, or announcements to scroll continuously.
+   */
   items?:
     | {
         text: string;
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional heading displayed above the scrolling logos.
+   */
+  title?: string | null;
+  /**
+   * Upload logos of your partner companies or corporate clients.
+   */
+  logos?:
+    | {
+        logo: number | Media;
+        name: string;
+        link?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1213,6 +1245,9 @@ export interface TimelineBlock {
  * via the `definition` "StatsBlock".
  */
 export interface StatsBlock {
+  /**
+   * Note: Add only up to 3 stats items (e.g. "10k+", "500+", "100%") for clean 3-column visual alignment.
+   */
   stats: {
     value: string;
     label: string;
@@ -1881,10 +1916,24 @@ export interface TestimonialsBlockSelect<T extends boolean = true> {
  * via the `definition` "MarqueeBlock_select".
  */
 export interface MarqueeBlockSelect<T extends boolean = true> {
+  type?: T;
+  theme?: T;
+  speed?: T;
+  pauseOnHover?: T;
   items?:
     | T
     | {
         text?: T;
+        link?: T;
+        id?: T;
+      };
+  title?: T;
+  logos?:
+    | T
+    | {
+        logo?: T;
+        name?: T;
+        link?: T;
         id?: T;
       };
   id?: T;
