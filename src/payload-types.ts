@@ -76,6 +76,7 @@ export interface Config {
     pages: Page;
     categories: Category;
     media: Media;
+    'cron-logs': CronLog;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -109,6 +110,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'cron-logs': CronLogsSelect<false> | CronLogsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1377,6 +1379,41 @@ export interface Address {
   createdAt: string;
 }
 /**
+ * Logs of automated keep-alive cron job executions to keep the Supabase database active.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cron-logs".
+ */
+export interface CronLog {
+  id: number;
+  executedAt: string;
+  status: 'success' | 'failed';
+  /**
+   * Origin trigger of this cron job (e.g. GitHub Actions, Vercel Cron, manual, curl)
+   */
+  source?: string | null;
+  message?: string | null;
+  /**
+   * Time taken to execute database read/write queries in milliseconds
+   */
+  durationMs?: number | null;
+  ip?: string | null;
+  /**
+   * Additional diagnostic information, headers, or query details
+   */
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
@@ -1432,6 +1469,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'cron-logs';
+        value: number | CronLog;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2031,6 +2072,21 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cron-logs_select".
+ */
+export interface CronLogsSelect<T extends boolean = true> {
+  executedAt?: T;
+  status?: T;
+  source?: T;
+  message?: T;
+  durationMs?: T;
+  ip?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

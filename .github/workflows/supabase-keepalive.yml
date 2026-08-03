@@ -1,0 +1,61 @@
+name: Supabase Keep-Alive Cron
+
+on:
+  schedule:
+    # Runs at 00:00 UTC every 3 days to prevent Supabase inactivity auto-pause (free tier pauses after 7 days)
+    - cron: '0 0 */3 * *'
+  workflow_dispatch:
+    inputs:
+      custom_url:
+        description: 'Optional custom endpoint URL to ping (e.g. https://the9gifts.com/api/cron/keepalive)'
+        required: false
+        default: ''
+
+jobs:
+  keepalive:
+    name: Ping Keep-Alive API & Database
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Keep-Alive Request
+        id: ping
+        shell: bash
+        run: |
+          # Priority: Input URL -> PROJECT_URL secret -> NEXT_PUBLIC_SERVER_URL secret
+          TARGET_URL="${{ github.event.inputs.custom_url }}"
+          if [ -z "$TARGET_URL" ]; then
+            BASE_URL="${{ secrets.PROJECT_URL || secrets.NEXT_PUBLIC_SERVER_URL || 'https://the9gifts.vercel.app' }}"
+            # Remove trailing slash if present
+            BASE_URL="${BASE_URL%/}"
+            TARGET_URL="${BASE_URL}/api/cron/keepalive"
+          fi
+
+          echo "Pinging keep-alive endpoint: $TARGET_URL"
+
+          # Prepare authorization header if secret is present
+          AUTH_HEADER=""
+          if [ -n "${{ secrets.CRON_SECRET }}" ]; then
+            AUTH_HEADER="Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+          fi
+
+          # Execute HTTP request
+          HTTP_RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}\nTIME_TOTAL:%{time_total}s" \
+            -X POST "$TARGET_URL" \
+            -H "User-Agent: GitHubActions-KeepAlive/1.0" \
+            -H "Content-Type: application/json" \
+            ${AUTH_HEADER:+-H "$AUTH_HEADER"} \
+            ${{ secrets.CRON_SECRET:+-H "x-cron-secret: ${{ secrets.CRON_SECRET }}" }})
+
+          BODY=$(echo "$HTTP_RESPONSE" | sed -e '$d' -e '$d')
+          HTTP_STATUS=$(echo "$HTTP_RESPONSE" | grep "HTTP_STATUS:" | cut -d':' -f2)
+          TIME_TOTAL=$(echo "$HTTP_RESPONSE" | grep "TIME_TOTAL:" | cut -d':' -f2)
+
+          echo "Response Status: $HTTP_STATUS"
+          echo "Response Time: $TIME_TOTAL"
+          echo "Response Body: $BODY"
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "::notice title=Supabase Keep-Alive Success::Database ping and logging completed successfully in $TIME_TOTAL."
+          else
+            echo "::error title=Supabase Keep-Alive Failed::Received HTTP status $HTTP_STATUS from $TARGET_URL."
+            exit 1
+          fi

@@ -99,6 +99,20 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   Primary collections for product details such as pricing per currency and optionally supports variants per product. Added by the [ecommerce plugin](https://payloadcms.com/docs/ecommerce/plugin#products).
 
+- ### Cron Logs
+
+  Stores historical execution logs of automated keep-alive cron job runs (executed every 3 days) to prevent free-tier Supabase database pausing from inactivity. Accessible to administrators in the Payload Admin panel under the **System** group.
+
+### Automated Supabase Keep-Alive Cron Job
+
+Free-tier Supabase projects automatically pause after 7 days of inactivity. To prevent this, the project includes an automated keep-alive system that pings the database every 3 days:
+
+- **Endpoint:** `/api/cron/keepalive` (supports `GET` and `POST`)
+- **Action:** Executes read & write database queries and logs execution metrics into the `cron-logs` collection.
+- **GitHub Actions Workflow:** Configured in `.github/workflows/supabase-keepalive.yml` to trigger every 3 days (`0 0 */3 * *`) and on manual trigger (`workflow_dispatch`). Set `PROJECT_URL` and `CRON_SECRET` in your GitHub Repository Secrets.
+- **Vercel Cron:** Pre-configured in `vercel.json` to automatically invoke `/api/cron/keepalive` on `0 0 */3 * *`.
+
+
 ### Globals
 
 See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for details on how to extend this functionality.
