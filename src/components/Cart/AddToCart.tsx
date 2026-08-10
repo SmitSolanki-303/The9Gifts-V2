@@ -6,7 +6,7 @@ import type { Product, Variant } from '@/payload-types'
 import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 import clsx from 'clsx'
 import { useSearchParams } from 'next/navigation'
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon, Check } from 'lucide-react'
 import { RequestQuoteModal } from '@/components/RequestQuoteModal'
@@ -21,6 +21,28 @@ export function AddToCart({ product }: Props) {
   const searchParams = useSearchParams()
   const [quantity, setQuantity] = useState(1)
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false)
+  
+  const [showStickyBar, setShowStickyBar] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.boundingClientRect.top < 0 && !entry.isIntersecting) {
+          setShowStickyBar(true)
+        } else {
+          setShowStickyBar(false)
+        }
+      },
+      { threshold: 0 }
+    )
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [])
 
   const variants = product.variants?.docs || []
 
@@ -220,7 +242,7 @@ export function AddToCart({ product }: Props) {
         {maxQuantity === 0 && <span className="text-xs text-destructive font-semibold mt-1">Out of stock</span>}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 mt-2">
+      <div className="flex flex-col sm:flex-row gap-3 mt-2" ref={containerRef}>
         <Button
           aria-label="Add to cart"
           className={clsx('w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12', {
@@ -240,6 +262,31 @@ export function AddToCart({ product }: Props) {
           type="button"
         >
           Request Bulk Quote
+        </Button>
+      </div>
+
+      {/* Sticky Mobile Add To Cart Bar */}
+      <div 
+        className={clsx(
+          "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border p-4 flex items-center justify-between transition-transform duration-300",
+          {
+            "translate-y-0 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]": showStickyBar,
+            "translate-y-full": !showStickyBar
+          }
+        )}
+      >
+        <div className="flex flex-col">
+          <span className="text-sm font-semibold truncate max-w-[150px]">{product.title}</span>
+          <span className="text-primary font-bold">{formatCurrency(totalPrice)}</span>
+        </div>
+        <Button
+          aria-label="Add to cart sticky"
+          className="rounded-sm font-semibold tracking-widest uppercase h-10 px-6"
+          disabled={disabled || isLoading || maxQuantity === 0}
+          onClick={addToCart}
+          type="button"
+        >
+          {maxQuantity === 0 ? 'Out of Stock' : 'Add To Cart'}
         </Button>
       </div>
 

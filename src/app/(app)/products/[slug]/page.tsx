@@ -4,6 +4,8 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { GridTileImage } from '@/components/Grid/tile'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductDescription } from '@/components/product/ProductDescription'
+import { CrossSellBlock } from '@/components/CrossSellBlock'
+import { ProductReviews } from '@/components/ProductReviews'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
@@ -109,6 +111,20 @@ export default async function ProductPage({ params }: Args) {
   const relatedProducts =
     product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
 
+  const payload = await getPayload({ config: configPromise })
+  const reviewsRes = await payload.find({
+    collection: 'reviews',
+    where: {
+      and: [
+        { product: { equals: product.id } },
+        { isApproved: { equals: true } }
+      ]
+    },
+    limit: 100,
+    sort: '-createdAt'
+  })
+  const reviews = reviewsRes.docs || []
+
   return (
     <React.Fragment>
       <script
@@ -162,42 +178,11 @@ export default async function ProductPage({ params }: Args) {
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
-      {relatedProducts.length ? (
-        <div className="container">
-          <RelatedProducts products={relatedProducts as Product[]} />
-        </div>
-      ) : (
-        <></>
-      )}
+      <div className="container">
+        <CrossSellBlock products={relatedProducts as Product[]} />
+        <ProductReviews productId={product.id} reviews={reviews} />
+      </div>
     </React.Fragment>
-  )
-}
-
-function RelatedProducts({ products }: { products: Product[] }) {
-  if (!products.length) return null
-
-  return (
-    <div className="py-8">
-      <h2 className="mb-4 text-2xl font-bold">Related Products</h2>
-      <ul className="flex w-full gap-4 overflow-x-auto pt-1">
-        {products.map((product) => (
-          <li
-            className="aspect-square w-full flex-none min-[475px]:w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5"
-            key={product.id}
-          >
-            <Link className="relative h-full w-full" href={`/products/${product.slug}`}>
-              <GridTileImage
-                label={{
-                  amount: product.priceInINR!,
-                  title: product.title,
-                }}
-                media={product.meta?.image as Media}
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 

@@ -18,6 +18,15 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
   const searchParams = useSearchParams()
   const [current, setCurrent] = React.useState(0)
   const [api, setApi] = React.useState<CarouselApi>()
+  const [isHovering, setIsHovering] = React.useState(false)
+  const [mousePos, setMousePos] = React.useState({ x: 50, y: 50 })
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - left) / width) * 100
+    const y = ((e.clientY - top) / height) * 100
+    setMousePos({ x, y })
+  }
 
   useEffect(() => {
     if (!api) {
@@ -49,12 +58,22 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
 
   return (
     <div>
-      <div className="relative w-full aspect-[4/5] overflow-hidden rounded-lg mb-4 bg-accent/20">
-        <Media
-          resource={gallery[current].image}
-          className="w-full h-full"
-          imgClassName="w-full h-full object-cover"
-        />
+      <div 
+        className="relative w-full aspect-[4/5] overflow-hidden rounded-lg mb-4 bg-accent/20 cursor-zoom-in group"
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+        onMouseMove={handleMouseMove}
+      >
+        <div 
+          className={`w-full h-full transition-transform duration-200 ease-out ${isHovering ? 'scale-[2.5]' : 'scale-100'}`}
+          style={{ transformOrigin: `${mousePos.x}% ${mousePos.y}%` }}
+        >
+          <Media
+            resource={gallery[current].image}
+            className="w-full h-full"
+            imgClassName="w-full h-full object-cover"
+          />
+        </div>
       </div>
 
       <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false }}>

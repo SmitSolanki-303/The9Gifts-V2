@@ -1,0 +1,62 @@
+import type { CollectionConfig } from 'payload'
+import { adminOnly } from '@/access/adminOnly'
+
+export const Reviews: CollectionConfig = {
+  slug: 'reviews',
+  admin: {
+    useAsTitle: 'headline',
+    defaultColumns: ['product', 'rating', 'authorName', 'isApproved', 'createdAt'],
+    group: 'Shop',
+  },
+  access: {
+    read: () => true,
+    create: () => true, // Anyone can submit a review
+    update: adminOnly, // Only admin can approve/edit
+    delete: adminOnly,
+  },
+  fields: [
+    {
+      name: 'product',
+      type: 'relationship',
+      relationTo: 'products',
+      required: true,
+      index: true,
+    },
+    {
+      name: 'rating',
+      type: 'number',
+      required: true,
+      min: 1,
+      max: 5,
+    },
+    {
+      name: 'authorName',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'headline',
+      type: 'text',
+    },
+    {
+      name: 'comment',
+      type: 'textarea',
+      required: true,
+    },
+    {
+      name: 'isApproved',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Only approved reviews will be visible on the storefront.',
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'photos',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+    },
+  ],
+}
