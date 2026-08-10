@@ -156,6 +156,46 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               return field
             }) as Field[]),
             {
+              name: 'enableBulkPricing',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description: 'Enable tiered discounts based on order quantity.',
+              }
+            },
+            {
+              name: 'bulkPricingTiers',
+              type: 'array',
+              admin: {
+                condition: (data) => Boolean(data?.enableBulkPricing),
+              },
+              fields: [
+                {
+                  name: 'minQuantity',
+                  type: 'number',
+                  required: true,
+                  admin: {
+                    description: 'Minimum quantity to trigger this discount (e.g. 11)',
+                  }
+                },
+                {
+                  name: 'maxQuantity',
+                  type: 'number',
+                  admin: {
+                    description: 'Maximum quantity for this tier (leave blank for unlimited)',
+                  }
+                },
+                {
+                  name: 'discountPercentage',
+                  type: 'number',
+                  required: true,
+                  admin: {
+                    description: 'Percentage discount (e.g. 13 for 13%)',
+                  }
+                }
+              ]
+            },
+            {
               name: 'relatedProducts',
               type: 'relationship',
               filterOptions: ({ id }) => {

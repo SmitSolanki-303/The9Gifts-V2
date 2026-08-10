@@ -12,7 +12,7 @@ import { Elements } from '@stripe/react-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { Suspense, useCallback, useEffect, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useState, useMemo } from 'react'
 
 import { cssVariables } from '@/cssVariables'
 import { CheckoutForm } from '@/components/forms/CheckoutForm'
@@ -98,8 +98,40 @@ export const CheckoutPage: React.FC = () => {
   )
 
   const subtotal = cart?.subtotal || 0
-  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0
-  const grandTotal = Math.max(0, subtotal - discountAmount)
+  
+  // Calculate volume discount from cart items
+  const volumeDiscountAmount = useMemo(() => {
+    let discount = 0
+    if (!cart?.items) return 0
+    cart.items.forEach((item: any) => {
+      if (typeof item.product === 'object' && item.product?.enableBulkPricing && item.product?.bulkPricingTiers) {
+        const qty = item.quantity || 1
+        const tiers = item.product.bulkPricingTiers
+        let activeDiscountPct = 0
+        tiers.forEach((tier: any) => {
+          if (qty >= tier.minQuantity) {
+            if (!tier.maxQuantity || qty <= tier.maxQuantity) {
+              activeDiscountPct = tier.discountPercentage
+            }
+          }
+        })
+
+        if (activeDiscountPct > 0) {
+          const price = typeof item.variant === 'object' && item.variant?.priceInINR 
+            ? item.variant.priceInINR 
+            : item.product.priceInINR
+          
+          if (price) {
+            discount += (price * qty) * (activeDiscountPct / 100)
+          }
+        }
+      }
+    })
+    return discount
+  }, [cart?.items])
+
+  const couponDiscountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0
+  const grandTotal = Math.max(0, subtotal - volumeDiscountAmount - couponDiscountAmount)
 
   // Pre-load Razorpay script on mount
   useEffect(() => {
@@ -184,7 +216,8 @@ export const CheckoutPage: React.FC = () => {
           shippingAddress: activeAddress,
           billingAddress,
           couponCode: appliedCoupon?.code,
-          couponDiscount: discountAmount,
+          couponDiscount: couponDiscountAmount,
+          volumeDiscount: volumeDiscountAmount,
           totalAmount: grandTotal,
         }),
       })
@@ -222,6 +255,9 @@ export const CheckoutPage: React.FC = () => {
           amount: grandTotal,
           customerEmail: effectiveEmail,
           customerPhone: (activeAddress as any)?.phone || '',
+          notes: {
+            volumeDiscountAmount
+          }
         }),
       })
 
@@ -727,10 +763,17 @@ export const CheckoutPage: React.FC = () => {
                 <span>{formatCurrency(subtotal)}</span>
               </div>
 
+              {volumeDiscountAmount > 0 && (
+                <div className="flex justify-between text-primary font-medium">
+                  <span>Volume Discount (Bulk Pricing)</span>
+                  <span>-{formatCurrency(volumeDiscountAmount)}</span>
+                </div>
+              )}
+
               {appliedCoupon && (
                 <div className="flex justify-between text-emerald-600 font-medium">
                   <span>Coupon Discount ({appliedCoupon.code})</span>
-                  <span>-{formatCurrency(discountAmount)}</span>
+                  <span>-{formatCurrency(couponDiscountAmount)}</span>
                 </div>
               )}
 

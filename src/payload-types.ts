@@ -308,6 +308,27 @@ export interface Product {
   };
   priceInINREnabled?: boolean | null;
   priceInINR?: number | null;
+  /**
+   * Enable tiered discounts based on order quantity.
+   */
+  enableBulkPricing?: boolean | null;
+  bulkPricingTiers?:
+    | {
+        /**
+         * Minimum quantity to trigger this discount (e.g. 11)
+         */
+        minQuantity: number;
+        /**
+         * Maximum quantity for this tier (leave blank for unlimited)
+         */
+        maxQuantity?: number | null;
+        /**
+         * Percentage discount (e.g. 13 for 13%)
+         */
+        discountPercentage: number;
+        id?: string | null;
+      }[]
+    | null;
   relatedProducts?: (number | Product)[] | null;
   /**
    * Define the custom text or file uploads required for this product (e.g. "Enter Name", "Upload Photo").
@@ -2449,6 +2470,15 @@ export interface ProductsSelect<T extends boolean = true> {
   variants?: T;
   priceInINREnabled?: T;
   priceInINR?: T;
+  enableBulkPricing?: T;
+  bulkPricingTiers?:
+    | T
+    | {
+        minQuantity?: T;
+        maxQuantity?: T;
+        discountPercentage?: T;
+        id?: T;
+      };
   relatedProducts?: T;
   customizationFields?:
     | T

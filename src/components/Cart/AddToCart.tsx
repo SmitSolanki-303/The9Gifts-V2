@@ -8,6 +8,8 @@ import clsx from 'clsx'
 import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { MinusIcon, PlusIcon, Check } from 'lucide-react'
+
 type Props = {
   product: Product
 }
@@ -55,7 +57,7 @@ export function AddToCart({ product }: Props) {
   )
 
   const maxQuantity = useMemo<number>(() => {
-    let limit = 10; // reasonable max per order
+    let limit = 500; // new reasonable bulk limit
     const inventory = product.enableVariants ? (selectedVariant?.inventory || 0) : (product.inventory || 0)
     if (inventory > 0 && inventory < limit) limit = inventory;
 
@@ -89,29 +91,131 @@ export function AddToCart({ product }: Props) {
   }, [selectedVariant, product, maxQuantity])
 
   const priceField = `priceIn${currency.code}` as keyof Product | keyof Variant
-  const unitPrice = product.enableVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
+  const baseUnitPrice = product.enableVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
+
+  // Calculate active discount based on quantity
+  const activeDiscountPercentage = useMemo(() => {
+    // @ts-ignore (in case Payload types aren't perfectly synced yet)
+    if (!product.enableBulkPricing || !product.bulkPricingTiers) return 0
+    // @ts-ignore
+    const tiers = product.bulkPricingTiers || []
+    
+    let discount = 0
+    tiers.forEach((tier: any) => {
+      if (quantity >= tier.minQuantity) {
+        if (!tier.maxQuantity || quantity <= tier.maxQuantity) {
+          discount = tier.discountPercentage
+        } else if (quantity > tier.maxQuantity) {
+           // Wait, if quantity is greater than this tier's max, we should look for the next tier
+           // Assuming tiers are processed in order, we let the loop continue
+        }
+      }
+    })
+    return discount
+  }, [product, quantity])
+
+  const finalUnitPrice = baseUnitPrice * (1 - (activeDiscountPercentage / 100))
+  const totalPrice = finalUnitPrice * quantity
+
+  const increaseQuantity = () => setQuantity((prev) => (prev < maxQuantity ? prev + 1 : prev))
+  const decreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1))
 
   return (
     <div className="flex flex-col gap-6 mt-6">
+      
+      {/* Dynamic Tiered Pricing Table */}
+      {/* @ts-ignore */}
+      {product.enableBulkPricing && product.bulkPricingTiers && product.bulkPricingTiers.length > 0 && (
+        <div className="border border-border rounded-sm overflow-hidden bg-accent/20">
+          <div className="bg-accent/40 p-2 border-b border-border text-center">
+            <span className="text-xs uppercase tracking-widest font-semibold text-foreground">Bulk Volume Pricing</span>
+          </div>
+          <div className="flex divide-x divide-border overflow-x-auto">
+            {/* @ts-ignore */}
+            {product.bulkPricingTiers.map((tier: any, idx: number) => {
+              const isActive = activeDiscountPercentage === tier.discountPercentage && quantity >= tier.minQuantity && (!tier.maxQuantity || quantity <= tier.maxQuantity)
+              return (
+                <div key={idx} className={clsx("flex flex-col items-center justify-center p-3 grow text-center transition-colors min-w-[90px]", {
+                  "bg-primary/10": isActive
+                })}>
+                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
+                    {tier.maxQuantity ? `${tier.minQuantity} - ${tier.maxQuantity}` : `${tier.minQuantity}+`} pcs
+                  </span>
+                  <span className="text-sm font-semibold text-foreground">
+                    {tier.discountPercentage}% OFF
+                  </span>
+                  {isActive && <Check className="w-3 h-3 text-primary mt-1" />}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col gap-2">
         <label htmlFor="quantity" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Quantity</label>
-        <select 
-          id="quantity" 
-          value={quantity} 
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          className="flex h-10 w-full items-center justify-between rounded-sm border border-border bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-foreground focus:border-foreground disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
-          disabled={maxQuantity === 0 || disabled || isLoading}
-        >
-          {maxQuantity === 0 ? (
-            <option value={1}>Out of stock</option>
-          ) : (
-            Array.from({ length: maxQuantity }, (_, i) => i + 1).map((num) => (
-              <option key={num} value={num}>
-                {num} ({typeof unitPrice === 'number' ? formatCurrency(unitPrice) : `${currency.symbol}0.00`} / unit)
-              </option>
-            ))
-          )}
-        </select>
+        
+        <div className="flex items-center gap-4">
+          <div className="flex items-center border border-border rounded-sm bg-transparent overflow-hidden h-12 w-32 shrink-0">
+            <button 
+              type="button"
+              onClick={decreaseQuantity}
+              disabled={quantity <= 1 || disabled || isLoading}
+              className="w-10 h-full flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <MinusIcon className="w-4 h-4" />
+            </button>
+            <input 
+              id="quantity"
+              type="number"
+              min={1}
+              max={maxQuantity}
+              value={quantity}
+              onChange={(e) => {
+                let val = parseInt(e.target.value)
+                if (isNaN(val) || val < 1) val = 1
+                if (val > maxQuantity) val = maxQuantity
+                setQuantity(val)
+              }}
+              className="grow h-full w-full bg-transparent text-center text-sm font-semibold focus:outline-none appearance-none"
+              style={{ MozAppearance: 'textfield' }}
+              disabled={disabled || isLoading}
+            />
+            <button 
+              type="button"
+              onClick={increaseQuantity}
+              disabled={quantity >= maxQuantity || disabled || isLoading}
+              className="w-10 h-full flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <PlusIcon className="w-4 h-4" />
+            </button>
+          </div>
+          
+          <div className="flex flex-col">
+            <div className="flex items-end gap-2">
+              <span className="text-xl font-bold text-foreground leading-none">
+                {formatCurrency(totalPrice)}
+              </span>
+              {activeDiscountPercentage > 0 && (
+                <span className="text-sm line-through text-muted-foreground/60 leading-none mb-[2px]">
+                  {formatCurrency(baseUnitPrice * quantity)}
+                </span>
+              )}
+            </div>
+            <span className="text-xs text-muted-foreground mt-1">
+              {activeDiscountPercentage > 0 ? (
+                <>
+                  <span className="text-primary font-semibold">{formatCurrency(finalUnitPrice)}</span> per unit 
+                  <span className="text-primary/70"> (Saved {activeDiscountPercentage}%)</span>
+                </>
+              ) : (
+                `${formatCurrency(baseUnitPrice)} per unit`
+              )}
+            </span>
+          </div>
+        </div>
+        
+        {maxQuantity === 0 && <span className="text-xs text-destructive font-semibold mt-1">Out of stock</span>}
       </div>
 
       <Button
