@@ -56,8 +56,36 @@ export const AddressForm: React.FC<Props> = ({
     formState: { errors },
     setValue,
   } = useForm<AddressFormValues>({
-    defaultValues: initialData,
+    defaultValues: {
+      country: 'IN',
+      ...initialData,
+    },
   })
+
+  const [isLoadingPincode, setIsLoadingPincode] = React.useState(false)
+
+  const handlePostalCodeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const code = e.target.value.trim()
+    setValue('postalCode', code)
+    if (code.length === 6 && /^\d{6}$/.test(code)) {
+      setIsLoadingPincode(true)
+      try {
+        const res = await fetch(`/api/pincode/${code}`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            if (data.city) setValue('city', data.city, { shouldValidate: true })
+            if (data.state) setValue('state', data.state, { shouldValidate: true })
+            setValue('country', 'IN', { shouldValidate: true })
+          }
+        }
+      } catch (err) {
+        // Silently ignore network lookup error
+      } finally {
+        setIsLoadingPincode(false)
+      }
+    }
+  }
 
   const { createAddress, updateAddress } = useAddresses()
 
@@ -174,10 +202,22 @@ export const AddressForm: React.FC<Props> = ({
         </FormItem>
 
         <FormItem>
-          <Label htmlFor="postalCode">Zip Code*</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="postalCode">PIN / Postal Code*</Label>
+            {isLoadingPincode && (
+              <span className="text-[11px] text-primary animate-pulse font-medium">
+                Detecting city & state...
+              </span>
+            )}
+          </div>
           <Input
             id="postalCode"
-            {...register('postalCode', { required: 'Postal code is required.' })}
+            maxLength={6}
+            placeholder="e.g. 400001"
+            {...register('postalCode', {
+              required: 'Postal code is required.',
+              onChange: handlePostalCodeChange,
+            })}
           />
           {errors.postalCode && <FormError message={errors.postalCode.message} />}
         </FormItem>

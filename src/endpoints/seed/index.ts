@@ -501,6 +501,46 @@ export const seed = async ({
     },
   })
 
+  payload.logger.info(`— Seeding coupons...`)
+
+  await Promise.all([
+    payload.create({
+      collection: 'coupons',
+      data: {
+        code: 'WELCOME10',
+        description: '10% off on first order',
+        discountType: 'percentage',
+        discountValue: 10,
+        minimumOrderValue: 999,
+        maxDiscountAmount: 1000,
+        isActive: true,
+      },
+    }),
+    payload.create({
+      collection: 'coupons',
+      data: {
+        code: 'LUXURY500',
+        description: 'Flat ₹500 discount on orders above ₹2,999',
+        discountType: 'fixed_amount',
+        discountValue: 500,
+        minimumOrderValue: 2999,
+        isActive: true,
+      },
+    }),
+    payload.create({
+      collection: 'coupons',
+      data: {
+        code: 'FESTIVE15',
+        description: '15% festive discount on luxury hampers',
+        discountType: 'percentage',
+        discountValue: 15,
+        minimumOrderValue: 1999,
+        maxDiscountAmount: 2500,
+        isActive: true,
+      },
+    }),
+  ])
+
   payload.logger.info(`— Seeding globals...`)
 
   await Promise.all([

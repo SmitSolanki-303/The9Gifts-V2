@@ -77,6 +77,7 @@ export interface Config {
     categories: Category;
     media: Media;
     'cron-logs': CronLog;
+    coupons: Coupon;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -111,6 +112,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'cron-logs': CronLogsSelect<false> | CronLogsSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1450,6 +1452,56 @@ export interface CronLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: number;
+  /**
+   * The coupon promo code entered at checkout (e.g., WELCOME10, LUXURY500). Auto-capitalized.
+   */
+  code: string;
+  /**
+   * Internal description (e.g., "10% off for first time buyers").
+   */
+  description?: string | null;
+  discountType: 'percentage' | 'fixed_amount' | 'free_shipping';
+  /**
+   * Enter percentage number (e.g., 10 for 10%) or fixed INR amount (e.g., 500 for ₹500).
+   */
+  discountValue: number;
+  /**
+   * Minimum cart subtotal in INR required to apply this coupon (0 for no minimum).
+   */
+  minimumOrderValue?: number | null;
+  /**
+   * Optional maximum discount cap in INR for percentage discounts (e.g., 1000).
+   */
+  maxDiscountAmount?: number | null;
+  /**
+   * Maximum number of times this coupon can be redeemed across all users (leave empty for unlimited).
+   */
+  maxUsageLimit?: number | null;
+  /**
+   * Number of times this coupon has been used.
+   */
+  usageCount?: number | null;
+  /**
+   * Optional starting date from which coupon is valid.
+   */
+  startDate?: string | null;
+  /**
+   * Optional expiry date after which coupon cannot be used.
+   */
+  endDate?: string | null;
+  /**
+   * Toggle to immediately enable or disable this coupon.
+   */
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1508,6 +1560,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cron-logs';
         value: number | CronLog;
+      } | null)
+    | ({
+        relationTo: 'coupons';
+        value: number | Coupon;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2134,6 +2190,25 @@ export interface CronLogsSelect<T extends boolean = true> {
   durationMs?: T;
   ip?: T;
   metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  code?: T;
+  description?: T;
+  discountType?: T;
+  discountValue?: T;
+  minimumOrderValue?: T;
+  maxDiscountAmount?: T;
+  maxUsageLimit?: T;
+  usageCount?: T;
+  startDate?: T;
+  endDate?: T;
+  isActive?: T;
   updatedAt?: T;
   createdAt?: T;
 }

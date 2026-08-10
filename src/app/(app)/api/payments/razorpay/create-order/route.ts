@@ -1,0 +1,83 @@
+import { NextResponse, type NextRequest } from 'next/server'
+
+export const dynamic = 'force-dynamic'
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json()
+    const { amount, currency = 'INR', receipt, notes = {}, customerEmail, customerPhone } = body
+
+    if (!amount || typeof amount !== 'number' || amount <= 0) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid order amount.' },
+        { status: 400 },
+      )
+    }
+
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+    const keySecret = process.env.RAZORPAY_KEY_SECRET
+
+    // Amount is already in paise (smallest currency unit from ecommerce plugin)
+    const amountInPaise = Math.round(amount)
+    const orderReceipt = receipt || `order_rcpt_${Date.now()}`
+
+    // 1. Live Razorpay API Call if credentials are configured
+    if (keyId && keySecret && !keyId.includes('placeholder')) {
+      const authHeader = 'Basic ' + Buffer.from(`${keyId}:${keySecret}`).toString('base64')
+
+      const response = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountInPaise,
+          currency,
+          receipt: orderReceipt,
+          notes: {
+            ...notes,
+            customerEmail: customerEmail || '',
+            customerPhone: customerPhone || '',
+          },
+        }),
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Razorpay Order Creation Error:', errorText)
+        return NextResponse.json(
+          { success: false, message: 'Failed to create order with Razorpay.', details: errorText },
+          { status: response.status },
+        )
+      }
+
+      const orderData = await response.json()
+      return NextResponse.json({
+        success: true,
+        orderId: orderData.id,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        keyId,
+        isMock: false,
+      })
+    }
+
+    // 2. Safe Fallback / Dev Mode (when Razorpay credentials are not yet configured)
+    const mockOrderId = `order_mock_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+    return NextResponse.json({
+      success: true,
+      orderId: mockOrderId,
+      amount: amountInPaise,
+      currency,
+      keyId: keyId || 'rzp_test_1DP5mmOlF5G5ag',
+      isMock: true,
+    })
+  } catch (error: any) {
+    console.error('Error in create-order route:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Internal Server Error' },
+      { status: 500 },
+    )
+  }
+}

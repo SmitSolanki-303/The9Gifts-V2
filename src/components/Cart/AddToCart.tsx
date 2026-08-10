@@ -14,7 +14,7 @@ type Props = {
 
 export function AddToCart({ product }: Props) {
   const { addItem, cart, isLoading } = useCart()
-  const { currency } = useCurrency()
+  const { currency, formatCurrency } = useCurrency()
   const searchParams = useSearchParams()
   const [quantity, setQuantity] = useState(1)
 
@@ -89,8 +89,7 @@ export function AddToCart({ product }: Props) {
   }, [selectedVariant, product, maxQuantity])
 
   const priceField = `priceIn${currency.code}` as keyof Product | keyof Variant
-  const unitPrice = product.enableVariants ? (selectedVariant ? selectedVariant[priceField as keyof Variant] : 0) : product[priceField as keyof Product]
-  const displayPrice = (typeof unitPrice === 'number' ? unitPrice : 0).toFixed(2)
+  const unitPrice = product.enableVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
 
   return (
     <div className="flex flex-col gap-6 mt-6">
@@ -108,7 +107,7 @@ export function AddToCart({ product }: Props) {
           ) : (
             Array.from({ length: maxQuantity }, (_, i) => i + 1).map((num) => (
               <option key={num} value={num}>
-                {num} ({currency.symbol}{displayPrice} / unit)
+                {num} ({typeof unitPrice === 'number' ? formatCurrency(unitPrice) : `${currency.symbol}0.00`} / unit)
               </option>
             ))
           )}

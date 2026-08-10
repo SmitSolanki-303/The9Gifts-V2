@@ -16,7 +16,7 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react'
 
 import { cssVariables } from '@/cssVariables'
 import { CheckoutForm } from '@/components/forms/CheckoutForm'
-import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
+import { useAddresses, useCart, useCurrency, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
 import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 import { Address, Product } from '@/payload-types'
@@ -25,74 +25,280 @@ import { AddressItem } from '@/components/addresses/AddressItem'
 import { FormItem } from '@/components/forms/FormItem'
 import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react'
 
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
-const stripe = loadStripe(apiKey)
+const stripe = apiKey && !apiKey.includes('pk_test_') ? loadStripe(apiKey) : null
+
+declare global {
+  interface Window {
+    Razorpay?: any
+  }
+}
+
+const loadRazorpayScript = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') return resolve(false)
+    if (window.Razorpay) return resolve(true)
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    script.onload = () => resolve(true)
+    script.onerror = () => resolve(false)
+    document.body.appendChild(script)
+  })
+}
 
 export const CheckoutPage: React.FC = () => {
   const { user } = useAuth()
   const router = useRouter()
-  const { cart } = useCart()
+  const { cart, clearCart } = useCart()
+  const { formatCurrency, currency } = useCurrency()
   const [error, setError] = useState<null | string>(null)
   const { theme } = useTheme()
-  /**
-   * State to manage the email input for guest checkout.
-   */
-  const [email, setEmail] = useState('')
-  const [emailEditable, setEmailEditable] = useState(true)
+
+  // Guest or logged in email
+  const [email, setEmail] = useState(user?.email || '')
+  const [emailEditable, setEmailEditable] = useState(!user?.email)
+
+  // Payment states
+  const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'stripe'>('razorpay')
   const [paymentData, setPaymentData] = useState<null | Record<string, unknown>>(null)
+  const [isProcessingPayment, setProcessingPayment] = useState(false)
+  const [showSimulatedModal, setShowSimulatedModal] = useState(false)
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null)
+
+  // Address states
   const { initiatePayment } = usePayments()
   const { addresses } = useAddresses()
   const [shippingAddress, setShippingAddress] = useState<Partial<Address>>()
   const [billingAddress, setBillingAddress] = useState<Partial<Address>>()
   const [billingAddressSameAsShipping, setBillingAddressSameAsShipping] = useState(true)
-  const [isProcessingPayment, setProcessingPayment] = useState(false)
+
+  // Coupon states
+  const [couponCodeInput, setCouponCodeInput] = useState('')
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false)
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string
+    discountAmount: number
+    discountType: string
+    discountValue: number
+    message: string
+  } | null>(null)
 
   const cartIsEmpty = !cart || !cart.items || !cart.items.length
 
+  const effectiveEmail = user?.email || email
+  const activeAddress = billingAddressSameAsShipping ? billingAddress : shippingAddress
+
   const canGoToPayment = Boolean(
-    (email || user) && billingAddress && (billingAddressSameAsShipping || shippingAddress),
+    effectiveEmail &&
+      billingAddress &&
+      (billingAddressSameAsShipping || shippingAddress),
   )
 
-  // On initial load wait for addresses to be loaded and check to see if we can prefill a default one
-  useEffect(() => {
-    if (!shippingAddress) {
-      if (addresses && addresses.length > 0) {
-        const defaultAddress = addresses[0]
-        if (defaultAddress) {
-          setBillingAddress(defaultAddress)
-        }
-      }
-    }
-  }, [addresses])
+  const subtotal = cart?.subtotal || 0
+  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0
+  const grandTotal = Math.max(0, subtotal - discountAmount)
 
+  // Pre-load Razorpay script on mount
   useEffect(() => {
-    return () => {
-      setShippingAddress(undefined)
-      setBillingAddress(undefined)
-      setBillingAddressSameAsShipping(true)
-      setEmail('')
-      setEmailEditable(true)
-    }
+    void loadRazorpayScript()
   }, [])
 
-  const initiatePaymentIntent = useCallback(
+  // Sync logged in user email
+  useEffect(() => {
+    if (user?.email) {
+      setEmail(user.email)
+      setEmailEditable(false)
+    }
+  }, [user])
+
+  // Prefill default address if available
+  useEffect(() => {
+    if (!billingAddress && addresses && addresses.length > 0) {
+      const defaultAddress = addresses[0]
+      if (defaultAddress) {
+        setBillingAddress(defaultAddress)
+      }
+    }
+  }, [addresses, billingAddress])
+
+  // Apply Coupon Handler
+  const handleApplyCoupon = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!couponCodeInput.trim()) return
+
+    setIsApplyingCoupon(true)
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: couponCodeInput.trim(),
+          cartSubtotal: subtotal,
+        }),
+      })
+
+      const data = await res.json()
+      if (res.ok && data.valid) {
+        setAppliedCoupon({
+          code: data.code,
+          discountAmount: data.discountAmount,
+          discountType: data.discountType,
+          discountValue: data.discountValue,
+          message: data.message,
+        })
+        toast.success(data.message)
+      } else {
+        toast.error(data.message || 'Invalid coupon code.')
+      }
+    } catch (err) {
+      toast.error('Failed to validate coupon code.')
+    } finally {
+      setIsApplyingCoupon(false)
+    }
+  }
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null)
+    setCouponCodeInput('')
+    toast.info('Coupon removed.')
+  }
+
+  // Complete Payment Verification helper
+  const completePaymentVerification = async (paymentDetails: {
+    razorpay_order_id?: string
+    razorpay_payment_id?: string
+    razorpay_signature?: string
+    isMock?: boolean
+  }) => {
+    try {
+      const verifyRes = await fetch('/api/payments/razorpay/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...paymentDetails,
+          cart,
+          customerEmail: effectiveEmail,
+          shippingAddress: activeAddress,
+          billingAddress,
+          couponCode: appliedCoupon?.code,
+          couponDiscount: discountAmount,
+          totalAmount: grandTotal,
+        }),
+      })
+
+      const verifyData = await verifyRes.json()
+      if (verifyRes.ok && verifyData.success) {
+        toast.success('Payment verified! Order placed successfully.')
+        if (clearCart) clearCart()
+        router.push(`/find-order?orderId=${verifyData.orderId}&email=${encodeURIComponent(effectiveEmail)}`)
+      } else {
+        throw new Error(verifyData.message || 'Payment verification failed.')
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Payment verification failed.')
+      setProcessingPayment(false)
+    }
+  }
+
+  // --- 1. Razorpay Payment Handler ---
+  const handleRazorpayPayment = async () => {
+    if (!canGoToPayment) {
+      toast.error('Please provide your contact email and delivery address.')
+      return
+    }
+
+    setProcessingPayment(true)
+    setError(null)
+
+    try {
+      // 1. Create order on backend
+      const orderRes = await fetch('/api/payments/razorpay/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: grandTotal,
+          customerEmail: effectiveEmail,
+          customerPhone: (activeAddress as any)?.phone || '',
+        }),
+      })
+
+      const orderData = await orderRes.json()
+      if (!orderRes.ok || !orderData.success) {
+        throw new Error(orderData.message || 'Failed to initiate payment.')
+      }
+
+      setPendingOrderId(orderData.orderId)
+
+      // 2. Ensure Razorpay script is loaded
+      const isScriptLoaded = await loadRazorpayScript()
+
+      // 3. If live Razorpay keys are configured and script loaded, open standard modal
+      if (isScriptLoaded && typeof window !== 'undefined' && window.Razorpay && !orderData.isMock) {
+        const options = {
+          key: orderData.keyId,
+          amount: orderData.amount,
+          currency: orderData.currency || 'INR',
+          name: 'The 9 Gifts',
+          description: 'Luxury Bespoke Gifting & Merchandise',
+          order_id: orderData.orderId,
+          prefill: {
+            email: effectiveEmail,
+            contact: (activeAddress as any)?.phone || '',
+            name: `${(activeAddress as any)?.firstName || ''} ${(activeAddress as any)?.lastName || ''}`.trim(),
+          },
+          theme: {
+            color: '#c79a42', // The9Gifts Gold
+          },
+          handler: async function (response: any) {
+            await completePaymentVerification({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            })
+          },
+          modal: {
+            ondismiss: function () {
+              setProcessingPayment(false)
+              toast.info('Payment cancelled.')
+            },
+          },
+        }
+
+        const rzp = new window.Razorpay(options)
+        rzp.open()
+      } else {
+        // Mock / Sandbox mode: Open Interactive Luxury UPI & Card Modal
+        setShowSimulatedModal(true)
+      }
+    } catch (err: any) {
+      const msg = err.message || 'Payment processing failed.'
+      setError(msg)
+      toast.error(msg)
+      setProcessingPayment(false)
+    }
+  }
+
+  // --- 3. Stripe Payment Initiation ---
+  const initiateStripePayment = useCallback(
     async (paymentID: string) => {
       try {
-        const paymentData = (await initiatePayment(paymentID, {
+        const pData = (await initiatePayment(paymentID, {
           additionalData: {
-            ...(email ? { customerEmail: email } : {}),
+            ...(effectiveEmail ? { customerEmail: effectiveEmail } : {}),
             billingAddress,
-            shippingAddress: billingAddressSameAsShipping ? billingAddress : shippingAddress,
+            shippingAddress: activeAddress,
           },
         })) as Record<string, unknown>
 
-        if (paymentData) {
-          setPaymentData(paymentData)
+        if (pData) {
+          setPaymentData(pData)
         }
       } catch (error) {
         const errorData = error instanceof Error ? JSON.parse(error.message) : {}
-        let errorMessage = 'An error occurred while initiating payment.'
+        let errorMessage = 'An error occurred while initiating Stripe payment.'
 
         if (errorData?.cause?.code === 'OutOfStock') {
           errorMessage = 'One or more items in your cart are out of stock.'
@@ -102,344 +308,538 @@ export const CheckoutPage: React.FC = () => {
         toast.error(errorMessage)
       }
     },
-    [billingAddress, billingAddressSameAsShipping, shippingAddress],
+    [billingAddress, activeAddress, effectiveEmail, initiatePayment],
   )
-
-  if (!stripe) return null
 
   if (cartIsEmpty && isProcessingPayment) {
     return (
-      <div className="py-12 w-full items-center justify-center">
-        <div className="prose dark:prose-invert text-center max-w-none self-center mb-8">
-          <p>Processing your payment...</p>
-        </div>
+      <div className="py-20 w-full flex flex-col items-center justify-center">
         <LoadingSpinner />
+        <p className="mt-4 text-muted-foreground font-medium">Finalizing your order...</p>
       </div>
     )
   }
 
   if (cartIsEmpty) {
     return (
-      <div className="prose dark:prose-invert py-12 w-full items-center">
-        <p>Your cart is empty.</p>
-        <Link href="/search">Continue shopping?</Link>
+      <div className="py-20 w-full text-center flex flex-col items-center justify-center gap-4">
+        <h2 className="font-serif italic text-3xl md:text-4xl text-foreground">Your Cart is Empty</h2>
+        <p className="text-muted-foreground max-w-md">
+          Explore our collection of bespoke corporate gifts, customized merchandise, and festive hampers.
+        </p>
+        <Button asChild className="mt-4">
+          <Link href="/shop">Explore Collection</Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col items-stretch justify-stretch my-8 md:flex-row grow gap-10 md:gap-6 lg:gap-8">
-      <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
-        <h2 className="font-medium text-3xl">Contact</h2>
-        {!user && (
-          <div className=" bg-accent dark:bg-black rounded-lg p-4 w-full flex items-center">
-            <div className="prose dark:prose-invert">
-              <Button asChild className="no-underline text-inherit" variant="outline">
-                <Link href="/login">Log in</Link>
-              </Button>
-              <p className="mt-0">
-                <span className="mx-2">or</span>
-                <Link href="/create-account">create an account</Link>
-              </p>
-            </div>
-          </div>
-        )}
-        {user ? (
-          <div className="bg-accent dark:bg-card rounded-lg p-4 ">
-            <div>
-              <p>{user.email}</p>{' '}
-              <p>
-                Not you?{' '}
-                <Link className="underline" href="/logout">
+    <>
+      <div className="flex flex-col items-stretch justify-stretch my-8 md:flex-row grow gap-10 md:gap-8 lg:gap-12">
+        {/* Left Column: Customer Details, Addresses & Payment */}
+        <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
+          {/* 1. Contact Section */}
+          <div className="border border-border/80 rounded-sm p-6 bg-card">
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">1. Contact Information</h2>
+            {!user ? (
+              <div className="flex flex-col gap-4">
+                <p className="text-sm text-muted-foreground">
+                  Enter your email address for order confirmation & tracking.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Input
+                    disabled={!emailEditable}
+                    id="email"
+                    name="email"
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    type="email"
+                    className="grow"
+                  />
+                  {emailEditable ? (
+                    <Button
+                      disabled={!email}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        if (email.includes('@')) setEmailEditable(false)
+                        else toast.error('Please enter a valid email.')
+                      }}
+                    >
+                      Continue
+                    </Button>
+                  ) : (
+                    <Button variant="outline" onClick={() => setEmailEditable(true)}>
+                      Edit
+                    </Button>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
+                  <span>Already have an account?</span>
+                  <Link href="/login" className="text-primary hover:underline font-semibold">
+                    Log in
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{user.email}</p>
+                  <p className="text-xs text-muted-foreground">Logged in account</p>
+                </div>
+                <Link href="/logout" className="text-xs text-muted-foreground hover:text-foreground underline">
                   Log out
                 </Link>
-              </p>
-            </div>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="bg-accent dark:bg-black rounded-lg p-4 ">
-            <div>
-              <p className="mb-4">Enter your email to checkout as a guest.</p>
 
-              <FormItem className="mb-6">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  disabled={!emailEditable}
-                  id="email"
-                  name="email"
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  type="email"
-                />
-              </FormItem>
-
-              <Button
-                disabled={!email || !emailEditable}
-                onClick={(e) => {
-                  e.preventDefault()
-                  setEmailEditable(false)
-                }}
-                variant="default"
-              >
-                Continue as guest
-              </Button>
-            </div>
-          </div>
-        )}
-
-        <h2 className="font-medium text-3xl">Address</h2>
-
-        {billingAddress ? (
-          <div>
-            <AddressItem
-              actions={
-                <Button
-                  variant={'outline'}
-                  disabled={Boolean(paymentData)}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    setBillingAddress(undefined)
-                  }}
-                >
-                  Remove
-                </Button>
-              }
-              address={billingAddress}
-            />
-          </div>
-        ) : user ? (
-          <CheckoutAddresses heading="Billing address" setAddress={setBillingAddress} />
-        ) : (
-          <CreateAddressModal
-            disabled={!email || Boolean(emailEditable)}
-            callback={(address) => {
-              setBillingAddress(address)
-            }}
-            skipSubmission={true}
-          />
-        )}
-
-        <div className="flex gap-4 items-center">
-          <Checkbox
-            id="shippingTheSameAsBilling"
-            checked={billingAddressSameAsShipping}
-            disabled={Boolean(paymentData || (!user && (!email || Boolean(emailEditable))))}
-            onCheckedChange={(state) => {
-              setBillingAddressSameAsShipping(state as boolean)
-            }}
-          />
-          <Label htmlFor="shippingTheSameAsBilling">Shipping is the same as billing</Label>
-        </div>
-
-        {!billingAddressSameAsShipping && (
-          <>
-            {shippingAddress ? (
-              <div>
+          {/* 2. Shipping & Billing Address Section */}
+          <div className="border border-border/80 rounded-sm p-6 bg-card">
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">2. Delivery Address</h2>
+            {billingAddress ? (
+              <div className="mb-4">
                 <AddressItem
                   actions={
                     <Button
                       variant={'outline'}
-                      disabled={Boolean(paymentData)}
+                      size="sm"
+                      disabled={isProcessingPayment}
                       onClick={(e) => {
                         e.preventDefault()
-                        setShippingAddress(undefined)
+                        setBillingAddress(undefined)
                       }}
                     >
-                      Remove
+                      Change Address
                     </Button>
                   }
-                  address={shippingAddress}
+                  address={billingAddress}
                 />
               </div>
             ) : user ? (
-              <CheckoutAddresses
-                heading="Shipping address"
-                description="Please select a shipping address."
-                setAddress={setShippingAddress}
-              />
+              <CheckoutAddresses heading="Shipping address" setAddress={setBillingAddress} />
             ) : (
               <CreateAddressModal
+                buttonText="Enter Delivery Address"
+                modalTitle="Add Delivery Address"
+                disabled={!effectiveEmail || Boolean(emailEditable)}
                 callback={(address) => {
-                  setShippingAddress(address)
+                  setBillingAddress(address)
                 }}
-                disabled={!email || Boolean(emailEditable)}
                 skipSubmission={true}
               />
             )}
-          </>
-        )}
 
-        {!paymentData && (
-          <Button
-            className="self-start"
-            disabled={!canGoToPayment}
-            onClick={(e) => {
-              e.preventDefault()
-              void initiatePaymentIntent('stripe')
-            }}
-          >
-            Go to payment
-          </Button>
-        )}
+            {billingAddress && (
+              <div className="flex gap-3 items-center mt-4 pt-4 border-t border-border/60">
+                <Checkbox
+                  id="shippingTheSameAsBilling"
+                  checked={billingAddressSameAsShipping}
+                  disabled={isProcessingPayment}
+                  onCheckedChange={(state) => {
+                    setBillingAddressSameAsShipping(state as boolean)
+                  }}
+                />
+                <Label htmlFor="shippingTheSameAsBilling" className="text-sm cursor-pointer">
+                  Billing address is the same as shipping address
+                </Label>
+              </div>
+            )}
 
-        {!paymentData?.['clientSecret'] && error && (
-          <div className="my-8">
-            <Message error={error} />
-
-            <Button
-              onClick={(e) => {
-                e.preventDefault()
-                router.refresh()
-              }}
-              variant="default"
-            >
-              Try again
-            </Button>
-          </div>
-        )}
-
-        <Suspense fallback={<React.Fragment />}>
-          {/* @ts-ignore */}
-          {paymentData && paymentData?.['clientSecret'] && (
-            <div className="pb-16">
-              <h2 className="font-medium text-3xl">Payment</h2>
-              {error && <p>{`Error: ${error}`}</p>}
-              <Elements
-                options={{
-                  appearance: {
-                    theme: 'stripe',
-                    variables: {
-                      borderRadius: '6px',
-                      colorPrimary: '#858585',
-                      gridColumnSpacing: '20px',
-                      gridRowSpacing: '20px',
-                      colorBackground: theme === 'dark' ? '#0a0a0a' : cssVariables.colors.base0,
-                      colorDanger: cssVariables.colors.error500,
-                      colorDangerText: cssVariables.colors.error500,
-                      colorIcon:
-                        theme === 'dark' ? cssVariables.colors.base0 : cssVariables.colors.base1000,
-                      colorText: theme === 'dark' ? '#858585' : cssVariables.colors.base1000,
-                      colorTextPlaceholder: '#858585',
-                      fontFamily: 'Geist, sans-serif',
-                      fontSizeBase: '16px',
-                      fontWeightBold: '600',
-                      fontWeightNormal: '500',
-                      spacingUnit: '4px',
-                    },
-                  },
-                  clientSecret: paymentData['clientSecret'] as string,
-                }}
-                stripe={stripe}
-              >
-                <div className="flex flex-col gap-8">
-                  <CheckoutForm
-                    customerEmail={email}
-                    billingAddress={billingAddress}
-                    setProcessingPayment={setProcessingPayment}
+            {!billingAddressSameAsShipping && (
+              <div className="mt-6 pt-4 border-t border-border/60">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                  Billing Address
+                </h3>
+                {shippingAddress ? (
+                  <AddressItem
+                    actions={
+                      <Button
+                        variant={'outline'}
+                        size="sm"
+                        disabled={isProcessingPayment}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          setShippingAddress(undefined)
+                        }}
+                      >
+                        Change
+                      </Button>
+                    }
+                    address={shippingAddress}
                   />
-                  <Button
-                    variant="ghost"
-                    className="self-start"
-                    onClick={() => setPaymentData(null)}
-                  >
-                    Cancel payment
-                  </Button>
+                ) : (
+                  <CreateAddressModal
+                    buttonText="Add Separate Billing Address"
+                    modalTitle="Add Billing Address"
+                    callback={(address) => setShippingAddress(address)}
+                    skipSubmission={true}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 3. Payment Method Selection */}
+          <div className="border border-border/80 rounded-sm p-6 bg-card">
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">3. Payment Method</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+              {/* Razorpay Option */}
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('razorpay')}
+                className={`flex flex-col items-start p-4 border rounded-sm transition-all text-left ${
+                  paymentMethod === 'razorpay'
+                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary'
+                    : 'border-border hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <QrCode className="w-5 h-5 text-primary" />
+                  <span className="font-semibold text-sm">UPI & Cards (India)</span>
                 </div>
-              </Elements>
+                <p className="text-xs text-muted-foreground">
+                  GPay, PhonePe, Paytm, NetBanking & Indian Cards.
+                </p>
+              </button>
+
+
+              {/* Stripe Option */}
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('stripe')}
+                className={`flex flex-col items-start p-4 border rounded-sm transition-all text-left ${
+                  paymentMethod === 'stripe'
+                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary'
+                    : 'border-border hover:border-primary/50'
+                }`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <CreditCard className="w-5 h-5 text-primary" />
+                  <span className="font-semibold text-sm">International Cards</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Visa, MasterCard & Amex via Stripe.
+                </p>
+              </button>
             </div>
-          )}
-        </Suspense>
-      </div>
 
-      {!cartIsEmpty && (
-        <div className="basis-full lg:basis-1/3 lg:pl-8 p-8 border-none bg-primary/5 flex flex-col gap-8 rounded-lg">
-          <h2 className="text-3xl font-medium">Your cart</h2>
-          {cart?.items?.map((item, index) => {
-            if (typeof item.product === 'object' && item.product) {
-              const {
-                product,
-                product: { id, meta, title, gallery },
-                quantity,
-                variant,
-              } = item
-
-              if (!quantity) return null
-
-              let image = gallery?.[0]?.image || meta?.image
-              let price = product?.priceInINR
-
-              const isVariant = Boolean(variant) && typeof variant === 'object'
-
-              if (isVariant) {
-                price = variant?.priceInINR
-
-                const imageVariant = product.gallery?.find(
-                  (item: NonNullable<Product['gallery']>[0]) => {
-                    if (!item.variantOption) return false
-                    const variantOptionID =
-                      typeof item.variantOption === 'object'
-                        ? item.variantOption.id
-                        : item.variantOption
-
-                    const hasMatch = variant?.options?.some(
-                      (option: { id: string | number } | string | number) => {
-                        if (typeof option === 'object' && option !== null)
-                          return String(option.id) === String(variantOptionID)
-                        else return String(option) === String(variantOptionID)
-                      }
-                    )
-
-                    return hasMatch
-                  }
-                )
-
-                if (imageVariant && typeof imageVariant.image !== 'string') {
-                  image = imageVariant.image
-                }
-              }
-
-              return (
-                <div className="flex items-start gap-4" key={index}>
-                  <div className="flex items-stretch justify-stretch h-20 w-20 p-2 rounded-lg border">
-                    <div className="relative w-full h-full">
-                      {image && typeof image !== 'string' && (
-                        <Media className="" fill imgClassName="rounded-lg" resource={image} />
-                      )}
+            {/* Payment Action Buttons */}
+            {paymentMethod === 'razorpay' && (
+              <div className="flex flex-col gap-3">
+                <Button
+                  size="lg"
+                  disabled={!canGoToPayment || isProcessingPayment}
+                  onClick={handleRazorpayPayment}
+                  className="w-full py-6 text-base tracking-wider uppercase font-semibold cursor-pointer"
+                >
+                  {isProcessingPayment ? (
+                    <div className="flex items-center gap-2">
+                      <LoadingSpinner /> Processing...
                     </div>
-                  </div>
-                  <div className="flex grow justify-between items-center">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-medium text-lg">{title}</p>
-                      {variant && typeof variant === 'object' && (
-                        <p className="text-sm font-mono text-primary/50 tracking-widest">
-                          {variant.options
-                            ?.map((option: { label?: string; id?: string | number } | string | number | null) => {
-                              if (typeof option === 'object' && option !== null) return option.label
-                              return null
-                            })
-                            .join(', ')}
-                        </p>
-                      )}
-                      <div>
-                        {'x'}
-                        {quantity}
+                  ) : (
+                    `Pay ${formatCurrency(grandTotal)} with UPI / Cards`
+                  )}
+                </Button>
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>100% Encrypted & Bank-Grade Secure Payment</span>
+                </div>
+              </div>
+            )}
+
+
+            {paymentMethod === 'stripe' && (
+              <div className="flex flex-col gap-4">
+                {!paymentData && (
+                  <Button
+                    size="lg"
+                    disabled={!canGoToPayment || isProcessingPayment}
+                    onClick={() => void initiateStripePayment('stripe')}
+                    className="w-full py-6 text-base tracking-wider uppercase font-semibold cursor-pointer"
+                  >
+                    Continue to Card Payment
+                  </Button>
+                )}
+
+                <Suspense fallback={<LoadingSpinner />}>
+                  {paymentData && typeof paymentData.clientSecret === 'string' && stripe && (
+                    <div className="pt-4">
+                      <Elements
+                        options={{
+                          appearance: {
+                            theme: 'stripe',
+                            variables: {
+                              borderRadius: '4px',
+                              colorPrimary: '#c79a42',
+                              colorBackground: theme === 'dark' ? '#0a0a0a' : cssVariables.colors.base0,
+                              colorText: theme === 'dark' ? '#ffffff' : cssVariables.colors.base1000,
+                            },
+                          },
+                          clientSecret: paymentData.clientSecret as string,
+                        }}
+                        stripe={stripe}
+                      >
+                        <div className="flex flex-col gap-6">
+                          <CheckoutForm
+                            customerEmail={effectiveEmail}
+                            billingAddress={billingAddress}
+                            setProcessingPayment={setProcessingPayment}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="self-start"
+                            onClick={() => setPaymentData(null)}
+                          >
+                            Cancel & Choose another payment method
+                          </Button>
+                        </div>
+                      </Elements>
+                    </div>
+                  )}
+                </Suspense>
+              </div>
+            )}
+
+            {error && (
+              <div className="mt-4">
+                <Message error={error} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Order Summary & Promo Code Engine */}
+        <div className="basis-full lg:basis-1/3 flex flex-col gap-6">
+          <div className="border border-border/80 rounded-sm p-6 bg-card sticky top-24">
+            <h2 className="font-serif italic text-2xl text-foreground mb-6">Order Summary</h2>
+
+            {/* Cart Items List */}
+            <div className="flex flex-col gap-4 max-h-[380px] overflow-y-auto pr-1 mb-6 divide-y divide-border/40">
+              {cart?.items?.map((item, index) => {
+                if (typeof item.product === 'object' && item.product) {
+                  const {
+                    product,
+                    product: { meta, title, gallery },
+                    quantity,
+                    variant,
+                  } = item
+
+                  if (!quantity) return null
+
+                  let image = gallery?.[0]?.image || meta?.image
+                  let price = product?.priceInINR
+
+                  const isVariant = Boolean(variant) && typeof variant === 'object'
+                  if (isVariant) {
+                    price = variant?.priceInINR
+                  }
+
+                  return (
+                    <div className="flex items-center gap-4 pt-3 first:pt-0" key={index}>
+                      <div className="relative h-16 w-16 shrink-0 rounded-sm border border-border overflow-hidden bg-muted">
+                        {image && typeof image !== 'string' && (
+                          <Media fill imgClassName="object-contain p-1" resource={image} />
+                        )}
+                      </div>
+                      <div className="flex grow justify-between items-start gap-2">
+                        <div className="flex flex-col">
+                          <p className="font-medium text-sm text-foreground line-clamp-1">{title}</p>
+                          {isVariant && (
+                            <p className="text-xs text-muted-foreground">
+                              {variant?.options
+                                ?.map((opt: any) => (typeof opt === 'object' ? opt?.label : opt))
+                                .filter(Boolean)
+                                .join(', ')}
+                            </p>
+                          )}
+                          <span className="text-xs text-muted-foreground mt-0.5">Qty: {quantity}</span>
+                        </div>
+                        {typeof price === 'number' && (
+                          <span className="text-sm font-semibold text-foreground shrink-0">
+                            {formatCurrency(price * quantity)}
+                          </span>
+                        )}
                       </div>
                     </div>
+                  )
+                }
+                return null
+              })}
+            </div>
 
-                    {typeof price === 'number' && <Price amount={price} />}
+            {/* Promo Code Input Form */}
+            <div className="pt-4 border-t border-border/60 mb-6">
+              <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground block mb-2">
+                Have a Promo Code?
+              </label>
+              {appliedCoupon ? (
+                <div className="flex items-center justify-between p-3 rounded-sm bg-emerald-500/10 border border-emerald-500/30">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <span className="font-mono font-bold text-xs text-emerald-700 dark:text-emerald-400">
+                        {appliedCoupon.code}
+                      </span>
+                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                        -{formatCurrency(appliedCoupon.discountAmount)} Discount Applied
+                      </p>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-muted-foreground hover:text-destructive p-1 cursor-pointer"
+                    title="Remove coupon"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-              )
-            }
-            return null
-          })}
-          <hr />
-          <div className="flex justify-between items-center gap-2">
-            <span className="uppercase">Total</span>{' '}
-            <Price className="text-3xl font-medium" amount={cart.subtotal || 0} />
+              ) : (
+                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                  <Input
+                    placeholder="Enter code (e.g. WELCOME10)"
+                    value={couponCodeInput}
+                    onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}
+                    className="font-mono uppercase text-xs"
+                  />
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={!couponCodeInput.trim() || isApplyingCoupon}
+                    size="sm"
+                    className="shrink-0"
+                  >
+                    {isApplyingCoupon ? '...' : 'Apply'}
+                  </Button>
+                </form>
+              )}
+            </div>
+
+            {/* Calculations Breakdown */}
+            <div className="flex flex-col gap-2.5 pt-4 border-t border-border/60 text-sm">
+              <div className="flex justify-between text-muted-foreground">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal)}</span>
+              </div>
+
+              {appliedCoupon && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>Coupon Discount ({appliedCoupon.code})</span>
+                  <span>-{formatCurrency(discountAmount)}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between text-muted-foreground">
+                <span>Shipping</span>
+                <span className="text-emerald-600 font-medium">FREE (Complimentary)</span>
+              </div>
+
+              <div className="flex justify-between text-muted-foreground text-xs">
+                <span>Estimated GST (18%)</span>
+                <span>Included</span>
+              </div>
+
+              <div className="flex justify-between items-baseline pt-4 mt-2 border-t border-border font-serif">
+                <span className="text-lg font-bold text-foreground">Total</span>
+                <span className="text-2xl font-bold text-primary">
+                  {formatCurrency(grandTotal)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Simulated / Sandbox UPI Payment Modal Popup */}
+      {showSimulatedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-card border border-border/80 rounded-lg shadow-2xl max-w-md w-full p-6 flex flex-col gap-6 relative">
+            <button
+              onClick={() => {
+                setShowSimulatedModal(false)
+                setProcessingPayment(false)
+              }}
+              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex flex-col items-center text-center gap-1">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-1">
+                <Smartphone className="w-6 h-6" />
+              </div>
+              <h3 className="font-serif italic text-2xl text-foreground">Razorpay UPI & Cards</h3>
+              <p className="text-xs text-muted-foreground">
+                Pay <strong className="text-foreground">{formatCurrency(grandTotal)}</strong> to <span className="text-primary font-semibold">The 9 Gifts</span>
+              </p>
+            </div>
+
+            {/* UPI Apps Grid */}
+            <div className="flex flex-col gap-3">
+              <span className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">
+                Select UPI App to Authorize:
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { name: 'Google Pay', icon: '🟢' },
+                  { name: 'PhonePe', icon: '🟣' },
+                  { name: 'Paytm', icon: '🔵' },
+                  { name: 'BHIM / Any UPI', icon: '🟠' },
+                ].map((app) => (
+                  <button
+                    key={app.name}
+                    type="button"
+                    onClick={async () => {
+                      setShowSimulatedModal(false)
+                      toast.loading('Simulating UPI Authorization...')
+                      await completePaymentVerification({
+                        razorpay_order_id: pendingOrderId || `order_mock_${Date.now()}`,
+                        razorpay_payment_id: `pay_${app.name.toLowerCase().replace(/[^a-z]/g, '')}_${Date.now()}`,
+                        razorpay_signature: 'simulated_success_sig',
+                        isMock: true,
+                      })
+                    }}
+                    className="flex items-center gap-2.5 p-3 border border-border hover:border-primary/80 hover:bg-primary/5 rounded-md transition-all text-left text-sm font-medium cursor-pointer"
+                  >
+                    <span className="text-lg">{app.icon}</span>
+                    <span>{app.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Test Card Option */}
+            <div className="pt-3 border-t border-border flex flex-col gap-2">
+              <Button
+                variant="outline"
+                className="w-full text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                onClick={async () => {
+                  setShowSimulatedModal(false)
+                  toast.loading('Processing Test Card Transaction...')
+                  await completePaymentVerification({
+                    razorpay_order_id: pendingOrderId || `order_mock_${Date.now()}`,
+                    razorpay_payment_id: `pay_card_${Date.now()}`,
+                    razorpay_signature: 'simulated_success_sig',
+                    isMock: true,
+                  })
+                }}
+              >
+                Simulate Instant Test Card Payment
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Razorpay Secured 256-bit SSL Gateway</span>
+            </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

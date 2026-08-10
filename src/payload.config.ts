@@ -16,6 +16,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from '@/collections/Categories'
+import { Coupons } from '@/collections/Coupons'
 import { CronLogs } from '@/collections/CronLogs'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
@@ -46,7 +47,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, CronLogs],
+  collections: [Users, Pages, Categories, Media, CronLogs, Coupons],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
