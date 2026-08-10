@@ -78,6 +78,7 @@ export interface Config {
     media: Media;
     'cron-logs': CronLog;
     coupons: Coupon;
+    quotes: Quote;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -113,6 +114,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'cron-logs': CronLogsSelect<false> | CronLogsSelect<true>;
     coupons: CouponsSelect<false> | CouponsSelect<true>;
+    quotes: QuotesSelect<false> | QuotesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1523,6 +1525,40 @@ export interface Coupon {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes".
+ */
+export interface Quote {
+  id: number;
+  quoteNumber: string;
+  status?: ('new' | 'under_review' | 'quote_sent' | 'approved' | 'closed') | null;
+  customerName: string;
+  companyName?: string | null;
+  email: string;
+  phone: string;
+  product: number | Product;
+  quantity: number;
+  /**
+   * Estimated budget per unit in INR (optional)
+   */
+  budgetPerUnit?: number | null;
+  targetDeliveryDate?: string | null;
+  /**
+   * Logo placement, colors, and specific requirements from the customer.
+   */
+  customizationNotes?: string | null;
+  /**
+   * Optional logo or artwork file uploaded by the customer.
+   */
+  logoAttachment?: (number | null) | Media;
+  /**
+   * Private notes for the sales team. Customer will not see this.
+   */
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1585,6 +1621,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'coupons';
         value: number | Coupon;
+      } | null)
+    | ({
+        relationTo: 'quotes';
+        value: number | Quote;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2230,6 +2270,27 @@ export interface CouponsSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes_select".
+ */
+export interface QuotesSelect<T extends boolean = true> {
+  quoteNumber?: T;
+  status?: T;
+  customerName?: T;
+  companyName?: T;
+  email?: T;
+  phone?: T;
+  product?: T;
+  quantity?: T;
+  budgetPerUnit?: T;
+  targetDeliveryDate?: T;
+  customizationNotes?: T;
+  logoAttachment?: T;
+  internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }

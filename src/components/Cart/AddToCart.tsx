@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon, Check } from 'lucide-react'
+import { RequestQuoteModal } from '@/components/RequestQuoteModal'
 
 type Props = {
   product: Product
@@ -19,6 +20,7 @@ export function AddToCart({ product }: Props) {
   const { currency, formatCurrency } = useCurrency()
   const searchParams = useSearchParams()
   const [quantity, setQuantity] = useState(1)
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false)
 
   const variants = product.variants?.docs || []
 
@@ -218,17 +220,30 @@ export function AddToCart({ product }: Props) {
         {maxQuantity === 0 && <span className="text-xs text-destructive font-semibold mt-1">Out of stock</span>}
       </div>
 
-      <Button
-        aria-label="Add to cart"
-        className={clsx('w-full rounded-sm font-semibold tracking-widest uppercase h-12', {
-          'hover:opacity-90': true,
-        })}
-        disabled={disabled || isLoading || maxQuantity === 0}
-        onClick={addToCart}
-        type="button"
-      >
-        {maxQuantity === 0 ? 'Out of Stock' : 'Add To Cart'}
-      </Button>
+      <div className="flex flex-col sm:flex-row gap-3 mt-2">
+        <Button
+          aria-label="Add to cart"
+          className={clsx('w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12', {
+            'hover:opacity-90': true,
+          })}
+          disabled={disabled || isLoading || maxQuantity === 0}
+          onClick={addToCart}
+          type="button"
+        >
+          {maxQuantity === 0 ? 'Out of Stock' : 'Add To Cart'}
+        </Button>
+        <Button
+          aria-label="Request Bulk Quote"
+          variant="outline"
+          className="w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12 border-primary text-primary hover:bg-primary hover:!text-primary-foreground transition-all"
+          onClick={() => setIsQuoteModalOpen(true)}
+          type="button"
+        >
+          Request Bulk Quote
+        </Button>
+      </div>
+
+      <RequestQuoteModal isOpen={isQuoteModalOpen} setIsOpen={setIsQuoteModalOpen} product={product} />
     </div>
   )
 }

@@ -21,6 +21,7 @@ import { CronLogs } from '@/collections/CronLogs'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { Users } from '@/collections/Users'
+import { Quotes } from '@/collections/Quotes'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { LandingConfig } from '@/globals/LandingConfig'
@@ -47,7 +48,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, CronLogs, Coupons],
+  collections: [Users, Pages, Categories, Media, CronLogs, Coupons, Quotes],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
