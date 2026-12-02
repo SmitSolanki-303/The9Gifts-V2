@@ -45,9 +45,10 @@ export function AddToCart({ product }: Props) {
   }, [])
 
   const variants = product.variants?.docs || []
+  const hasVariants = product.enableVariants && variants.length > 0
 
   const selectedVariant = useMemo<Variant | undefined>(() => {
-    if (product.enableVariants && variants.length) {
+    if (hasVariants) {
       const variantId = searchParams.get('variant')
 
       const validVariant = variants.find((variant) => {
@@ -63,7 +64,7 @@ export function AddToCart({ product }: Props) {
     }
 
     return undefined
-  }, [product.enableVariants, searchParams, variants])
+  }, [hasVariants, searchParams, variants])
 
   const addToCart = useCallback(
     (e: React.FormEvent<HTMLButtonElement>) => {
@@ -82,7 +83,7 @@ export function AddToCart({ product }: Props) {
 
   const maxQuantity = useMemo<number>(() => {
     let limit = 500; // new reasonable bulk limit
-    const inventory = product.enableVariants ? (selectedVariant?.inventory || 0) : (product.inventory || 0)
+    const inventory = hasVariants ? (selectedVariant?.inventory || 0) : (product.inventory || 0)
     if (inventory > 0 && inventory < limit) limit = inventory;
 
     const existingItem = cart?.items?.find((item) => {
@@ -90,7 +91,7 @@ export function AddToCart({ product }: Props) {
       const variantID = item.variant ? (typeof item.variant === 'object' ? item.variant?.id : item.variant) : undefined
       
       if (productID === product.id) {
-        if (product.enableVariants) return variantID === selectedVariant?.id
+        if (hasVariants) return variantID === selectedVariant?.id
         return true
       }
       return false
@@ -100,22 +101,22 @@ export function AddToCart({ product }: Props) {
       limit -= existingItem.quantity
     }
     return Math.max(0, limit)
-  }, [selectedVariant, product, cart?.items])
+  }, [selectedVariant, product, cart?.items, hasVariants])
 
   const disabled = useMemo<boolean>(() => {
     if (maxQuantity === 0) return true;
     
-    if (product.enableVariants) {
+    if (hasVariants) {
       if (!selectedVariant) {
         return true
       }
     }
 
     return false
-  }, [selectedVariant, product, maxQuantity])
+  }, [selectedVariant, hasVariants, maxQuantity])
 
   const priceField = `priceIn${currency.code}` as keyof Product | keyof Variant
-  const baseUnitPrice = product.enableVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
+  const baseUnitPrice = hasVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
 
   // Calculate active discount based on quantity
   const activeDiscountPercentage = useMemo(() => {

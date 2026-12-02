@@ -75,6 +75,10 @@ export const CheckoutPage: React.FC = () => {
   const [billingAddress, setBillingAddress] = useState<Partial<Address>>()
   const [billingAddressSameAsShipping, setBillingAddressSameAsShipping] = useState(true)
 
+  // B2B Details
+  const [companyName, setCompanyName] = useState('')
+  const [gstin, setGstin] = useState('')
+
   // Coupon states
   const [couponCodeInput, setCouponCodeInput] = useState('')
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false)
@@ -219,6 +223,8 @@ export const CheckoutPage: React.FC = () => {
           couponDiscount: couponDiscountAmount,
           volumeDiscount: volumeDiscountAmount,
           totalAmount: grandTotal,
+          companyName,
+          gstin,
         }),
       })
 
@@ -256,7 +262,9 @@ export const CheckoutPage: React.FC = () => {
           customerEmail: effectiveEmail,
           customerPhone: (activeAddress as any)?.phone || '',
           notes: {
-            volumeDiscountAmount
+            volumeDiscountAmount,
+            companyName,
+            gstin,
           }
         }),
       })
@@ -518,9 +526,40 @@ export const CheckoutPage: React.FC = () => {
             )}
           </div>
 
-          {/* 3. Payment Method Selection */}
+          {/* 3. Corporate B2B Invoicing */}
           <div className="border border-border/80 rounded-sm p-6 bg-card">
-            <h2 className="font-serif italic text-2xl text-foreground mb-4">3. Payment Method</h2>
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">3. Corporate B2B Invoicing (Optional)</h2>
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted-foreground">
+                Enter your company details if you require a GST tax invoice for this order.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="companyName">Company Name</Label>
+                  <Input 
+                    id="companyName" 
+                    value={companyName} 
+                    onChange={(e) => setCompanyName(e.target.value)} 
+                    placeholder="Acme Corp" 
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="gstin">GSTIN</Label>
+                  <Input 
+                    id="gstin" 
+                    value={gstin} 
+                    onChange={(e) => setGstin(e.target.value.toUpperCase())} 
+                    placeholder="22AAAAA0000A1Z5" 
+                    className="uppercase"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Payment Method Selection */}
+          <div className="border border-border/80 rounded-sm p-6 bg-card">
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">4. Payment Method</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
               {/* Razorpay Option */}

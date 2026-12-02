@@ -7,7 +7,7 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeftIcon } from 'lucide-react'
+import { ChevronLeftIcon, Check } from 'lucide-react'
 import { ProductItem } from '@/components/ProductItem'
 import { headers as getHeaders } from 'next/headers.js'
 import configPromise from '@payload-config'
@@ -83,6 +83,11 @@ export default async function Order({ params, searchParams }: PageProps) {
         createdAt: true,
         updatedAt: true,
         shippingAddress: true,
+        fulfillmentStatus: true,
+        awbNumber: true,
+        trackingUrl: true,
+        companyName: true,
+        gstin: true,
       },
     })
 
@@ -151,11 +156,72 @@ export default async function Order({ params, searchParams }: PageProps) {
 
           {order.status && (
             <div className="grow max-w-1/3">
-              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Status</p>
+              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Payment</p>
               <OrderStatus className="text-sm" status={order.status} />
             </div>
           )}
+
+          {/* B2B Details */}
+          {(order.companyName || order.gstin) && (
+            <div className="grow max-w-1/3">
+              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">B2B Details</p>
+              <div className="text-sm">
+                {order.companyName && <div className="font-semibold">{order.companyName}</div>}
+                {order.gstin && <div className="text-muted-foreground uppercase">{order.gstin}</div>}
+              </div>
+            </div>
+          )}
         </div>
+
+        {/* Order Tracking Stepper */}
+        {order.fulfillmentStatus && (
+          <div>
+            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Order Progress</h2>
+            <div className="bg-accent/10 border border-border/60 rounded-md p-6 lg:p-8">
+              <div className="relative">
+                <div className="absolute left-4 lg:left-1/2 top-0 bottom-0 w-0.5 bg-border/50 lg:-translate-x-1/2" />
+                <div className="flex flex-col gap-8">
+                  {[
+                    { value: 'confirmed', label: 'Order Confirmed' },
+                    { value: 'artwork_approved', label: 'Artwork / Customization Approved' },
+                    { value: 'in_production', label: 'In Production & Engraving' },
+                    { value: 'quality_check', label: 'Quality Check & Luxury Packaging' },
+                    { value: 'dispatched', label: 'Dispatched with Courier' },
+                    { value: 'delivered', label: 'Delivered' }
+                  ].map((s, idx) => {
+                    const statusList = ['confirmed', 'artwork_approved', 'in_production', 'quality_check', 'dispatched', 'delivered']
+                    const currentIdx = statusList.indexOf(order.fulfillmentStatus as string)
+                    const isActive = idx === currentIdx
+                    const isCompleted = idx < currentIdx
+                    return (
+                      <div key={s.value} className="relative flex items-center lg:justify-center gap-6 lg:w-full">
+                        <div className={`hidden lg:block w-1/2 text-right text-sm ${isActive ? 'font-bold text-primary' : isCompleted ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                          {idx % 2 === 0 ? s.label : ''}
+                        </div>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 z-10 bg-background transition-all ${isCompleted ? 'border-primary bg-primary text-primary-foreground' : isActive ? 'border-primary ring-4 ring-primary/20 scale-110' : 'border-border text-muted-foreground'}`}>
+                          {isCompleted ? <Check className="w-4 h-4" /> : <span className="text-xs font-bold">{idx + 1}</span>}
+                        </div>
+                        <div className={`lg:w-1/2 text-sm ${isActive ? 'font-bold text-primary' : isCompleted ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                          <span className="lg:hidden">{s.label}</span>
+                          <span className="hidden lg:inline">{idx % 2 !== 0 ? s.label : ''}</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+              {order.trackingUrl && (order.fulfillmentStatus === 'dispatched' || order.fulfillmentStatus === 'delivered') && (
+                <div className="mt-10 flex justify-center relative z-20">
+                  <Button asChild className="uppercase tracking-widest text-xs h-12 px-8 font-semibold shadow-xl">
+                    <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
+                      Track Courier {order.awbNumber ? `(AWB: ${order.awbNumber})` : ''}
+                    </a>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {order.items && (
           <div>

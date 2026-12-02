@@ -267,6 +267,12 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'INR' | null;
+  fulfillmentStatus?:
+    ('confirmed' | 'artwork_approved' | 'in_production' | 'quality_check' | 'dispatched' | 'delivered') | null;
+  companyName?: string | null;
+  gstin?: string | null;
+  awbNumber?: string | null;
+  trackingUrl?: string | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2709,6 +2715,11 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  fulfillmentStatus?: T;
+  companyName?: T;
+  gstin?: T;
+  awbNumber?: T;
+  trackingUrl?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -90,8 +90,67 @@ export const plugins: Plugin[] = [
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
         ...defaultCollection,
+        hooks: {
+          ...defaultCollection.hooks,
+          afterChange: [
+            ...(defaultCollection.hooks?.afterChange || []),
+            async ({ doc, previousDoc, req }) => {
+              if (doc.fulfillmentStatus && doc.fulfillmentStatus !== previousDoc.fulfillmentStatus) {
+                const subject = `Update on your order #${doc.id || doc.stripePaymentIntentID || 'The9Gifts'}`
+                const html = `<p>Hello, your order status has been updated to: <strong>${doc.fulfillmentStatus}</strong>.</p>
+                              <p>You can track your order here: <a href="${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/find-order">Track Order</a></p>`
+                try {
+                  // Get email from doc.customerEmail (if we add it) or doc.orderedBy (populated user)
+                  let email = doc.customerEmail
+                  if (!email && doc.orderedBy) {
+                     email = typeof doc.orderedBy === 'object' ? doc.orderedBy.email : ''
+                  }
+                  
+                  if (email) {
+                    await req.payload.sendEmail({
+                      to: email,
+                      subject,
+                      html,
+                    })
+                  }
+                } catch (err) {
+                  req.payload.logger.error(`Error sending email for order ${doc.id}`)
+                }
+              }
+              return doc
+            }
+          ]
+        },
         fields: [
           ...defaultCollection.fields,
+          {
+            name: 'fulfillmentStatus',
+            type: 'select',
+            options: [
+              { label: 'Order Confirmed', value: 'confirmed' },
+              { label: 'Artwork / Customization Approved', value: 'artwork_approved' },
+              { label: 'In Production & Engraving', value: 'in_production' },
+              { label: 'Quality Check & Luxury Packaging', value: 'quality_check' },
+              { label: 'Dispatched with Courier', value: 'dispatched' },
+              { label: 'Delivered', value: 'delivered' }
+            ],
+            defaultValue: 'confirmed',
+            admin: { position: 'sidebar' }
+          },
+          {
+            type: 'row',
+            fields: [
+              { name: 'companyName', type: 'text', label: 'B2B Company Name' },
+              { name: 'gstin', type: 'text', label: 'GSTIN' },
+            ]
+          },
+          {
+            type: 'row',
+            fields: [
+              { name: 'awbNumber', type: 'text', label: 'Tracking AWB Number' },
+              { name: 'trackingUrl', type: 'text', label: 'Courier Tracking URL' },
+            ]
+          },
           {
             name: 'accessToken',
             type: 'text',

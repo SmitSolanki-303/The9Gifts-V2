@@ -20,6 +20,8 @@ export async function POST(req: NextRequest) {
       couponCode,
       couponDiscount = 0,
       totalAmount,
+      companyName,
+      gstin,
     } = body
 
     const keySecret = process.env.RAZORPAY_KEY_SECRET
@@ -110,6 +112,9 @@ export async function POST(req: NextRequest) {
         customerEmail,
         shippingAddress: shippingAddress || billingAddress,
         accessToken,
+        companyName,
+        gstin,
+        fulfillmentStatus: 'confirmed',
       } as any,
     })
 
