@@ -103,8 +103,8 @@ export default async function ProductPage({ params }: Args) {
     offers: {
       '@type': 'AggregateOffer',
       availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      price: price,
-      priceCurrency: 'usd',
+      price: typeof price === 'number' ? price / 100 : undefined,
+      priceCurrency: 'INR',
     },
   }
 

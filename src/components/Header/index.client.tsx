@@ -15,7 +15,8 @@ import {
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu'
 import { cn } from '@/utilities/cn'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Search, User } from 'lucide-react'
+import { SearchModal } from '@/components/SearchModal'
 import { usePathname } from 'next/navigation'
 import type { Header } from 'src/payload-types'
 
@@ -27,6 +28,7 @@ export function HeaderClient({ header }: Props) {
   const menu = header.navItems || []
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
 
   // Mirrors CMSLink's href resolution so active detection always matches the rendered URL
   const getNavHref = (link: any): string | null => {
@@ -144,8 +146,25 @@ export function HeaderClient({ header }: Props) {
               })}
             </div>
 
-            {/* Right: Cart & Actions */}
-            <div className="flex justify-end items-center gap-4 lg:w-1/4">
+            {/* Right: Search, Account & Cart */}
+            <div className="flex justify-end items-center gap-3 lg:w-1/4">
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(true)}
+                className="p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                aria-label="Search products"
+                title="Search (Ctrl+K)"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+              <Link
+                href="/account"
+                className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="My Account"
+                title="My Account & Orders"
+              >
+                <User className="w-4 h-4" />
+              </Link>
               <Suspense fallback={<OpenCartButton />}>
                 <Cart />
               </Suspense>
@@ -247,6 +266,8 @@ export function HeaderClient({ header }: Props) {
           </p>
         </div>
       </div>
+
+      <SearchModal isOpen={isSearchOpen} setIsOpen={setIsSearchOpen} />
     </>
   )
 }

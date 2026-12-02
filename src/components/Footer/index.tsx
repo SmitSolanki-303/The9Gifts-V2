@@ -62,7 +62,7 @@ export async function Footer() {
             &copy; {copyrightDate} {copyrightName}
             {copyrightName.length && !copyrightName.endsWith('.') ? '.' : ''} All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <Link
               className="text-muted-foreground hover:text-foreground transition-colors"
               href="/privacy-policy"
@@ -74,6 +74,18 @@ export async function Footer() {
               href="/terms-of-service"
             >
               Terms of Service
+            </Link>
+            <Link
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              href="/refund-policy"
+            >
+              Refund Policy
+            </Link>
+            <Link
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              href="/shipping-policy"
+            >
+              Shipping Policy
             </Link>
           </div>
         </div>
