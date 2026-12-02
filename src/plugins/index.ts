@@ -15,6 +15,7 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
+import { buildOrderStatusEmail, sendEmailSafe } from '@/lib/emails'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | The9Gifts` : 'The9Gifts | Luxury Corporate & Bespoke Gifting'
@@ -126,25 +127,23 @@ export const plugins: Plugin[] = [
             ...(defaultCollection.hooks?.afterChange || []),
             async ({ doc, previousDoc, req }) => {
               if (doc.fulfillmentStatus && previousDoc?.fulfillmentStatus && doc.fulfillmentStatus !== previousDoc.fulfillmentStatus) {
-                const subject = `Update on your order #${doc.id || doc.stripePaymentIntentID || 'The9Gifts'}`
-                const html = `<p>Hello, your order status has been updated to: <strong>${doc.fulfillmentStatus}</strong>.</p>
-                              <p>You can track your order here: <a href="${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/find-order">Track Order</a></p>`
-                try {
-                  // Get email from doc.customerEmail (if we add it) or doc.orderedBy (populated user)
-                  let email = doc.customerEmail
-                  if (!email && doc.orderedBy) {
-                     email = typeof doc.orderedBy === 'object' ? doc.orderedBy.email : ''
-                  }
-                  
-                  if (email) {
-                    await req.payload.sendEmail({
-                      to: email,
-                      subject,
-                      html,
-                    })
-                  }
-                } catch (err) {
-                  req.payload.logger.error(`Error sending email for order ${doc.id}`)
+                let email = doc.customerEmail
+                if (!email && doc.orderedBy) {
+                  email = typeof doc.orderedBy === 'object' ? doc.orderedBy.email : ''
+                }
+                if (email) {
+                  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+                  const qs = doc.accessToken
+                    ? `?email=${encodeURIComponent(email)}&accessToken=${encodeURIComponent(doc.accessToken)}`
+                    : ''
+                  const { subject, html } = buildOrderStatusEmail({
+                    orderId: doc.id,
+                    fulfillmentStatus: doc.fulfillmentStatus,
+                    awbNumber: doc.awbNumber,
+                    trackingUrl: doc.trackingUrl,
+                    orderUrl: `${baseUrl}/orders/${doc.id}${qs}`,
+                  })
+                  await sendEmailSafe(req.payload, { to: email, subject, html })
                 }
               }
               return doc

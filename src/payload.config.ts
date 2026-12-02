@@ -92,18 +92,23 @@ export default buildConfig({
       ]
     },
   }),
-  // email: nodemailerAdapter({
-  //   defaultFromAddress: process.env.SMTP_USER || 'info@the9gifts.com',
-  //   defaultFromName: 'The9Gifts Website',
-  //   transportOptions: {
-  //     host: process.env.SMTP_HOST,
-  //     port: 587,
-  //     auth: {
-  //       user: process.env.SMTP_USER,
-  //       pass: process.env.SMTP_PASS,
-  //     },
-  //   },
-  // }),
+  ...(process.env.SMTP_HOST && process.env.SMTP_USER
+    ? {
+        email: nodemailerAdapter({
+          defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'info@the9gifts.com',
+          defaultFromName: 'The9Gifts',
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT || 587),
+            secure: Number(process.env.SMTP_PORT) === 465,
+            auth: {
+              user: process.env.SMTP_USER,
+              pass: process.env.SMTP_PASS,
+            },
+          },
+        }),
+      }
+    : {}),
 
   endpoints: [],
   globals: [Header, Footer, LandingConfig],

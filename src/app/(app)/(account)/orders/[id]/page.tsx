@@ -154,9 +154,20 @@ export default async function Order({ params, searchParams }: PageProps) {
           <div></div>
         )}
 
-        <h1 className="text-sm uppercase font-mono px-2 bg-primary/10 rounded tracking-[0.07em]">
-          <span className="">{`Order #${order.id}`}</span>
-        </h1>
+        <div className="flex items-center gap-3">
+          <Button asChild variant="outline" size="sm" className="uppercase tracking-widest text-xs rounded-none">
+            <a
+              href={`/api/orders/${order.id}/invoice${email && accessToken ? `?email=${encodeURIComponent(email)}&accessToken=${encodeURIComponent(accessToken)}` : ''}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download GST Invoice
+            </a>
+          </Button>
+          <h1 className="text-sm uppercase font-mono px-2 bg-primary/10 rounded tracking-[0.07em]">
+            <span className="">{`Order #${order.id}`}</span>
+          </h1>
+        </div>
       </div>
 
       <div className="bg-card border rounded-lg px-6 py-4 flex flex-col gap-12">

@@ -3,6 +3,7 @@ import crypto from 'crypto'
 import { getPayload, type Payload } from 'payload'
 import configPromise from '@payload-config'
 import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
+import { buildOrderConfirmationEmail, sendEmailSafe } from '@/lib/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -384,6 +385,19 @@ export async function POST(req: NextRequest) {
         console.error('Error clearing cart:', cartErr)
       }
     }
+
+    // 10. Send Order Confirmation Email (non-blocking if SMTP not configured)
+    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+    const authQs = `email=${encodeURIComponent(normalizedEmail)}&accessToken=${encodeURIComponent(accessToken)}`
+    const { subject, html } = buildOrderConfirmationEmail({
+      orderId: createdOrder.id,
+      amount: breakdown.grandTotal,
+      gstAmount: breakdown.gstAmount,
+      shippingAmount: breakdown.shippingAmount,
+      orderUrl: `${baseUrl}/orders/${createdOrder.id}?${authQs}`,
+      invoiceUrl: `${baseUrl}/api/orders/${createdOrder.id}/invoice?${authQs}`,
+    })
+    await sendEmailSafe(payload, { to: normalizedEmail, subject, html })
 
     return NextResponse.json({
       success: true,

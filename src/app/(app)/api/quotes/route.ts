@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { buildQuoteConfirmationEmail, sendEmailSafe } from '@/lib/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,10 +61,19 @@ export async function POST(req: NextRequest) {
       },
     } as any)
 
+    const quoteNumber = (createdQuote as any).quoteNumber || `QT-${createdQuote.id}`
+    const { subject, html } = buildQuoteConfirmationEmail({
+      quoteNumber,
+      customerName,
+      companyName,
+      quantity: parseInt(quantity, 10),
+    })
+    await sendEmailSafe(payload, { to: email, subject, html })
+
     return NextResponse.json({
       success: true,
       quoteId: createdQuote.id,
-      quoteNumber: (createdQuote as any).quoteNumber,
+      quoteNumber,
       message: 'Quote request submitted successfully!',
     })
   } catch (error: any) {
