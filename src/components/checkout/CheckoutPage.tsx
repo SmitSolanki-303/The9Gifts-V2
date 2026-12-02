@@ -26,6 +26,7 @@ import { FormItem } from '@/components/forms/FormItem'
 import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react'
+import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
 
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
 const stripe = apiKey && !apiKey.includes('pk_test_') ? loadStripe(apiKey) : null
@@ -135,7 +136,30 @@ export const CheckoutPage: React.FC = () => {
   }, [cart?.items])
 
   const couponDiscountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0
-  const grandTotal = Math.max(0, subtotal - volumeDiscountAmount - couponDiscountAmount)
+  const giftWrapFee = useMemo(
+    () => calculateGiftWrapFee((cart?.items as any[]) || []),
+    [cart?.items],
+  )
+  const breakdown = useMemo(
+    () =>
+      calculateOrderBreakdown({
+        subtotal,
+        volumeDiscount: volumeDiscountAmount,
+        couponDiscount: couponDiscountAmount,
+        giftWrapFee,
+        isFreeShippingCoupon: appliedCoupon?.discountType === 'free_shipping',
+        shippingState: activeAddress?.state,
+      }),
+    [
+      subtotal,
+      volumeDiscountAmount,
+      couponDiscountAmount,
+      giftWrapFee,
+      appliedCoupon?.discountType,
+      activeAddress?.state,
+    ],
+  )
+  const grandTotal = breakdown.grandTotal
 
   // Pre-load Razorpay script on mount
   useEffect(() => {
@@ -822,15 +846,39 @@ export const CheckoutPage: React.FC = () => {
                 </div>
               )}
 
+              {giftWrapFee > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Luxury Gift Packaging</span>
+                  <span>{formatCurrency(giftWrapFee)}</span>
+                </div>
+              )}
+
               <div className="flex justify-between text-muted-foreground">
                 <span>Shipping</span>
-                <span className="text-emerald-600 font-medium">FREE (Complimentary)</span>
+                {breakdown.shippingAmount === 0 ? (
+                  <span className="text-emerald-600 font-medium">FREE (Complimentary)</span>
+                ) : (
+                  <span>{formatCurrency(breakdown.shippingAmount)}</span>
+                )}
               </div>
 
-              <div className="flex justify-between text-muted-foreground text-xs">
-                <span>Estimated GST (18%)</span>
-                <span>Included</span>
-              </div>
+              {breakdown.isIntraState ? (
+                <>
+                  <div className="flex justify-between text-muted-foreground text-xs">
+                    <span>CGST (9%)</span>
+                    <span>{formatCurrency(breakdown.cgstAmount)}</span>
+                  </div>
+                  <div className="flex justify-between text-muted-foreground text-xs">
+                    <span>SGST (9%)</span>
+                    <span>{formatCurrency(breakdown.sgstAmount)}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex justify-between text-muted-foreground text-xs">
+                  <span>IGST (18%)</span>
+                  <span>{formatCurrency(breakdown.igstAmount)}</span>
+                </div>
+              )}
 
               <div className="flex justify-between items-baseline pt-4 mt-2 border-t border-border font-serif">
                 <span className="text-lg font-bold text-foreground">Total</span>

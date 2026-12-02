@@ -11,6 +11,7 @@ type Props = {
   style?: 'compact' | 'default'
   variant?: Variant
   quantity?: number
+  customizationData?: any
   /**
    * Force all formatting to a particular currency.
    */
@@ -22,6 +23,7 @@ export const ProductItem: React.FC<Props> = ({
   style = 'default',
   quantity,
   variant,
+  customizationData,
   currencyCode,
 }) => {
   const { title } = product
@@ -86,6 +88,40 @@ export const ProductItem: React.FC<Props> = ({
             {'x'}
             {quantity}
           </div>
+          {customizationData && (
+            <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
+              {Object.entries(customizationData.fields || {}).map(([key, val]) =>
+                val ? (
+                  <span key={key}>
+                    {key}: <strong className="text-foreground">{String(val)}</strong>
+                  </span>
+                ) : null,
+              )}
+              {Object.entries(customizationData.uploadedFiles || {}).map(([key, file]: [string, any]) =>
+                file?.url ? (
+                  <span key={key}>
+                    {key}:{' '}
+                    <a
+                      href={file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-primary"
+                    >
+                      {file.filename || 'View Artwork'}
+                    </a>
+                  </span>
+                ) : null,
+              )}
+              {customizationData.font && <span>Font: {customizationData.font}</span>}
+              {customizationData.placement && <span>Placement: {customizationData.placement}</span>}
+              {customizationData.giftWrap && (
+                <span className="text-primary font-medium">+ Luxury Gift Wrap (₹199)</span>
+              )}
+              {customizationData.giftMessage && (
+                <span className="italic">Note: &ldquo;{customizationData.giftMessage}&rdquo;</span>
+              )}
+            </div>
+          )}
         </div>
 
         {itemPrice && quantity && (

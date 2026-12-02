@@ -224,28 +224,96 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           label: 'Customization',
           fields: [
             {
-              name: 'customizationFields',
-              type: 'blocks',
+              name: 'enableCustomization',
+              type: 'checkbox',
+              defaultValue: false,
               admin: {
-                description: 'Define the custom text or file uploads required for this product (e.g. "Enter Name", "Upload Photo").',
+                description:
+                  'Enable custom printing, engraving, or logo upload options on this product page.',
               },
-              blocks: [
+            },
+            {
+              name: 'enableNameInput',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                condition: (data) => Boolean(data?.enableCustomization),
+                description: 'Allow customers to enter a single custom name or engraving text.',
+              },
+            },
+            {
+              type: 'row',
+              admin: {
+                condition: (data) => Boolean(data?.enableCustomization && data?.enableNameInput),
+              },
+              fields: [
                 {
-                  slug: 'textInput',
-                  fields: [
-                    { name: 'label', type: 'text', required: true, admin: { description: 'e.g. "Enter Name"' } },
-                    { name: 'required', type: 'checkbox', defaultValue: false },
-                    { name: 'maxLength', type: 'number' },
-                  ],
+                  name: 'nameInputLabel',
+                  type: 'text',
+                  defaultValue: 'Enter Name / Custom Text',
+                  admin: { width: '50%' },
                 },
                 {
-                  slug: 'fileUpload',
-                  fields: [
-                    { name: 'label', type: 'text', required: true, admin: { description: 'e.g. "Upload Logo"' } },
-                    { name: 'required', type: 'checkbox', defaultValue: false },
-                  ],
+                  name: 'nameInputMaxLength',
+                  type: 'number',
+                  defaultValue: 50,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'nameInputRequired',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: { width: '25%' },
                 },
               ],
+            },
+            {
+              name: 'enableLogoUpload',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                condition: (data) => Boolean(data?.enableCustomization),
+                description: 'Allow customers to upload a single logo or artwork file.',
+              },
+            },
+            {
+              type: 'row',
+              admin: {
+                condition: (data) => Boolean(data?.enableCustomization && data?.enableLogoUpload),
+              },
+              fields: [
+                {
+                  name: 'logoUploadLabel',
+                  type: 'text',
+                  defaultValue: 'Upload Logo / Artwork',
+                  admin: { width: '75%' },
+                },
+                {
+                  name: 'logoUploadRequired',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: { width: '25%' },
+                },
+              ],
+            },
+            {
+              name: 'enableFontAndPlacement',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                condition: (data) => Boolean(data?.enableCustomization),
+                description:
+                  'Show Font Style and Logo/Text Placement selectors on the product page.',
+              },
+            },
+            {
+              name: 'enableGiftWrap',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Allow customers to add Luxury Gift Packaging & Wax-Sealed Note (+₹199) for this product.',
+              },
             },
           ],
         },

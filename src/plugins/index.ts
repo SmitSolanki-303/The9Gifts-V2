@@ -87,6 +87,36 @@ export const plugins: Plugin[] = [
     customers: {
       slug: 'users',
     },
+    carts: {
+      cartItemMatcher: ({ existingItem, newItem }) => {
+        const productMatch = existingItem.product === newItem.product
+        const variantMatch = (existingItem.variant ?? null) === (newItem.variant ?? null)
+        const existingCustom = JSON.stringify((existingItem as any).customizationData ?? null)
+        const newCustom = JSON.stringify((newItem as any).customizationData ?? null)
+        return productMatch && variantMatch && existingCustom === newCustom
+      },
+      cartsCollectionOverride: ({ defaultCollection }) => ({
+        ...defaultCollection,
+        fields: defaultCollection.fields.map((field) => {
+          if ('name' in field && field.name === 'items' && field.type === 'array') {
+            return {
+              ...field,
+              fields: [
+                ...field.fields,
+                {
+                  name: 'customizationData',
+                  type: 'json' as const,
+                  admin: {
+                    description: 'Custom text, uploaded logo, font, placement, and gift wrap options.',
+                  },
+                },
+              ],
+            }
+          }
+          return field
+        }),
+      }),
+    },
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
         ...defaultCollection,
@@ -122,7 +152,40 @@ export const plugins: Plugin[] = [
           ]
         },
         fields: [
-          ...defaultCollection.fields,
+          ...defaultCollection.fields.map((field) => {
+            if ('name' in field && field.name === 'items' && field.type === 'array') {
+              return {
+                ...field,
+                fields: [
+                  ...field.fields,
+                  {
+                    name: 'customizationData',
+                    type: 'json' as const,
+                    admin: {
+                      description: 'Custom text, uploaded logo, font, placement, and gift wrap options.',
+                    },
+                  },
+                ],
+              }
+            }
+            return field
+          }),
+          {
+            type: 'row',
+            fields: [
+              { name: 'subtotalAmount', type: 'number', label: 'Subtotal (Paise)', admin: { readOnly: true } },
+              { name: 'discountAmount', type: 'number', label: 'Total Discount (Paise)', admin: { readOnly: true } },
+              { name: 'giftWrapAmount', type: 'number', label: 'Gift Wrap Fee (Paise)', admin: { readOnly: true } },
+              { name: 'shippingAmount', type: 'number', label: 'Shipping Fee (Paise)', admin: { readOnly: true } },
+              { name: 'gstAmount', type: 'number', label: 'GST 18% (Paise)', admin: { readOnly: true } },
+            ],
+          },
+          {
+            name: 'couponCode',
+            type: 'text',
+            label: 'Applied Coupon Code',
+            admin: { position: 'sidebar', readOnly: true },
+          },
           {
             name: 'fulfillmentStatus',
             type: 'select',

@@ -144,6 +144,31 @@ export function CartModal() {
                                   .join(', ')}
                               </p>
                             ) : null}
+                            {(item as any).customizationData && (
+                              <div className="mt-1 flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+                                {Object.entries((item as any).customizationData.fields || {}).map(
+                                  ([key, val]) =>
+                                    val ? (
+                                      <span key={key}>
+                                        {key}: <strong className="text-foreground">{String(val)}</strong>
+                                      </span>
+                                    ) : null,
+                                )}
+                                {Object.entries((item as any).customizationData.uploadedFiles || {}).map(
+                                  ([key, file]: [string, any]) =>
+                                    file?.filename ? (
+                                      <span key={key}>
+                                        {key}: <strong className="text-foreground">{file.filename}</strong>
+                                      </span>
+                                    ) : null,
+                                )}
+                                {(item as any).customizationData.giftWrap && (
+                                  <span className="text-primary font-medium">
+                                    + Luxury Gift Wrap (₹199)
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </Link>
                         <div className="flex h-16 flex-col justify-between">

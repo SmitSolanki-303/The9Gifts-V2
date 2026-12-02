@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import crypto from 'crypto'
 import { getPayload, type Payload } from 'payload'
 import configPromise from '@payload-config'
+import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,6 +17,7 @@ async function calculateServerTotals(
   payload: Payload,
   rawItems: any[],
   couponCode?: string,
+  shippingState?: string | null,
 ) {
   let subtotal = 0
   let volumeDiscount = 0
@@ -23,6 +25,7 @@ async function calculateServerTotals(
     product: number | string
     variant?: number | string
     quantity: number
+    customizationData?: any
     inventoryTarget?: { collection: 'products' | 'variants'; id: number | string; currentInventory: number }
   }> = []
 
@@ -110,6 +113,7 @@ async function calculateServerTotals(
       product: product.id,
       ...(variantId ? { variant: variantId } : {}),
       quantity,
+      ...(item.customizationData ? { customizationData: item.customizationData } : {}),
       inventoryTarget,
     })
   }
@@ -154,14 +158,20 @@ async function calculateServerTotals(
     }
   }
 
-  const grandTotal = Math.max(
-    0,
-    Math.round(subtotal - volumeDiscount - Math.round(couponDiscount)),
-  )
+  const giftWrapFee = calculateGiftWrapFee(validatedItems)
+  const breakdown = calculateOrderBreakdown({
+    subtotal,
+    volumeDiscount,
+    couponDiscount: Math.round(couponDiscount),
+    giftWrapFee,
+    isFreeShippingCoupon: appliedCouponDoc?.discountType === 'free_shipping',
+    shippingState,
+  })
 
   return {
     validatedItems,
-    grandTotal,
+    breakdown,
+    grandTotal: breakdown.grandTotal,
     appliedCouponDoc,
   }
 }
@@ -256,11 +266,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. Server-side authoritative calculation of prices, stock, bulk tiers, and coupons
-    const { validatedItems, grandTotal, appliedCouponDoc } = await calculateServerTotals(
+    // 3. Server-side authoritative calculation of prices, stock, bulk tiers, coupons, gift wrap, GST, and shipping
+    const activeAddress = shippingAddress || billingAddress
+    const { validatedItems, breakdown, grandTotal, appliedCouponDoc } = await calculateServerTotals(
       payload,
       cart.items,
       couponCode,
+      activeAddress?.state,
     )
 
     // 4. Verify paid amount against Razorpay order when using live keys
@@ -323,6 +335,12 @@ export async function POST(req: NextRequest) {
       data: {
         items: validatedItems.map(({ inventoryTarget: _inv, ...item }) => item),
         amount: grandTotal,
+        subtotalAmount: breakdown.subtotal,
+        discountAmount: breakdown.volumeDiscount + breakdown.couponDiscount,
+        giftWrapAmount: breakdown.giftWrapFee,
+        shippingAmount: breakdown.shippingAmount,
+        gstAmount: breakdown.gstAmount,
+        couponCode: appliedCouponDoc?.code || undefined,
         currency: 'INR',
         status: 'processing',
         customer: customerId,

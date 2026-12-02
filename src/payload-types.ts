@@ -267,6 +267,12 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'INR' | null;
+  subtotalAmount?: number | null;
+  discountAmount?: number | null;
+  giftWrapAmount?: number | null;
+  shippingAmount?: number | null;
+  gstAmount?: number | null;
+  couponCode?: string | null;
   fulfillmentStatus?:
     ('confirmed' | 'artwork_approved' | 'in_production' | 'quality_check' | 'dispatched' | 'delivered') | null;
   companyName?: string | null;
@@ -345,33 +351,30 @@ export interface Product {
     | null;
   relatedProducts?: (number | Product)[] | null;
   /**
-   * Define the custom text or file uploads required for this product (e.g. "Enter Name", "Upload Photo").
+   * Enable custom printing, engraving, or logo upload options on this product page.
    */
-  customizationFields?:
-    | (
-        | {
-            /**
-             * e.g. "Enter Name"
-             */
-            label: string;
-            required?: boolean | null;
-            maxLength?: number | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'textInput';
-          }
-        | {
-            /**
-             * e.g. "Upload Logo"
-             */
-            label: string;
-            required?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fileUpload';
-          }
-      )[]
-    | null;
+  enableCustomization?: boolean | null;
+  /**
+   * Allow customers to enter a single custom name or engraving text.
+   */
+  enableNameInput?: boolean | null;
+  nameInputLabel?: string | null;
+  nameInputMaxLength?: number | null;
+  nameInputRequired?: boolean | null;
+  /**
+   * Allow customers to upload a single logo or artwork file.
+   */
+  enableLogoUpload?: boolean | null;
+  logoUploadLabel?: string | null;
+  logoUploadRequired?: boolean | null;
+  /**
+   * Show Font Style and Logo/Text Placement selectors on the product page.
+   */
+  enableFontAndPlacement?: boolean | null;
+  /**
+   * Allow customers to add Luxury Gift Packaging & Wax-Sealed Note (+₹199) for this product.
+   */
+  enableGiftWrap?: boolean | null;
   meta?: {
     title?: string | null;
     /**
@@ -1394,6 +1397,18 @@ export interface Cart {
         product?: (number | null) | Product;
         variant?: (number | null) | Variant;
         quantity: number;
+        /**
+         * Custom text, uploaded logo, font, placement, and gift wrap options.
+         */
+        customizationData?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2624,27 +2639,16 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   relatedProducts?: T;
-  customizationFields?:
-    | T
-    | {
-        textInput?:
-          | T
-          | {
-              label?: T;
-              required?: T;
-              maxLength?: T;
-              id?: T;
-              blockName?: T;
-            };
-        fileUpload?:
-          | T
-          | {
-              label?: T;
-              required?: T;
-              id?: T;
-              blockName?: T;
-            };
-      };
+  enableCustomization?: T;
+  enableNameInput?: T;
+  nameInputLabel?: T;
+  nameInputMaxLength?: T;
+  nameInputRequired?: T;
+  enableLogoUpload?: T;
+  logoUploadLabel?: T;
+  logoUploadRequired?: T;
+  enableFontAndPlacement?: T;
+  enableGiftWrap?: T;
   meta?:
     | T
     | {
@@ -2672,6 +2676,7 @@ export interface CartsSelect<T extends boolean = true> {
         product?: T;
         variant?: T;
         quantity?: T;
+        customizationData?: T;
         id?: T;
       };
   secret?: T;
@@ -2717,6 +2722,12 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  subtotalAmount?: T;
+  discountAmount?: T;
+  giftWrapAmount?: T;
+  shippingAmount?: T;
+  gstAmount?: T;
+  couponCode?: T;
   fulfillmentStatus?: T;
   companyName?: T;
   gstin?: T;

@@ -10,12 +10,14 @@ import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon, Check } from 'lucide-react'
 import { RequestQuoteModal } from '@/components/RequestQuoteModal'
+import { GIFT_WRAP_FEE_PAISE, type CustomizationData } from '@/lib/pricing'
 
 type Props = {
   product: Product
+  customizationData?: CustomizationData
 }
 
-export function AddToCart({ product }: Props) {
+export function AddToCart({ product, customizationData }: Props) {
   const { addItem, cart, isLoading } = useCart()
   const { currency, formatCurrency } = useCurrency()
   const searchParams = useSearchParams()
@@ -70,15 +72,45 @@ export function AddToCart({ product }: Props) {
     (e: React.FormEvent<HTMLButtonElement>) => {
       e.preventDefault()
 
-      addItem({
-        product: product.id,
-        variant: selectedVariant?.id ?? undefined,
-      }, quantity).then(() => {
+      // Validate required customization fields only when enabled by admin
+      const p = product as any
+      if (p.enableCustomization) {
+        if (p.enableNameInput && p.nameInputRequired) {
+          const textLabel = p.nameInputLabel?.trim() || 'Enter Name / Custom Text'
+          if (!customizationData?.fields?.[textLabel]?.trim()) {
+            toast.error(`Please fill in "${textLabel}".`)
+            return
+          }
+        }
+        if (p.enableLogoUpload && p.logoUploadRequired) {
+          const logoLabel = p.logoUploadLabel?.trim() || 'Upload Logo / Artwork'
+          if (!customizationData?.uploadedFiles?.[logoLabel]?.url) {
+            toast.error(`Please upload "${logoLabel}".`)
+            return
+          }
+        }
+      }
+
+      const hasCustomization = Boolean(
+        customizationData &&
+          (customizationData.giftWrap ||
+            Object.keys(customizationData.fields || {}).length > 0 ||
+            Object.keys(customizationData.uploadedFiles || {}).length > 0),
+      )
+
+      addItem(
+        {
+          product: product.id,
+          variant: selectedVariant?.id ?? undefined,
+          ...(hasCustomization ? { customizationData } : {}),
+        } as any,
+        quantity,
+      ).then(() => {
         toast.success(`Added ${quantity} item(s) to cart.`)
         setQuantity(1)
       })
     },
-    [addItem, product, selectedVariant, quantity],
+    [addItem, product, selectedVariant, quantity, customizationData],
   )
 
   const maxQuantity = useMemo<number>(() => {
@@ -116,7 +148,20 @@ export function AddToCart({ product }: Props) {
   }, [selectedVariant, hasVariants, maxQuantity])
 
   const priceField = `priceIn${currency.code}` as keyof Product | keyof Variant
-  const baseUnitPrice = hasVariants ? (selectedVariant ? (selectedVariant[priceField as keyof Variant] as number) : 0) : (product[priceField as keyof Product] as number)
+  const productPrice = (product[priceField as keyof Product] as number | null | undefined) ?? 0
+  const lowestVariantPrice = useMemo(() => {
+    if (!hasVariants) return productPrice
+    const prices = variants
+      .filter((v): v is Variant => typeof v === 'object' && v !== null)
+      .map((v) => v[priceField as keyof Variant] as number | null | undefined)
+      .filter((p): p is number => typeof p === 'number' && p > 0)
+    return prices.length > 0 ? Math.min(...prices) : productPrice
+  }, [hasVariants, variants, priceField, productPrice])
+
+  const baseUnitPrice = hasVariants
+    ? ((selectedVariant?.[priceField as keyof Variant] as number | null | undefined) ??
+        (productPrice > 0 ? productPrice : lowestVariantPrice))
+    : productPrice
 
   // Calculate active discount based on quantity
   const activeDiscountPercentage = useMemo(() => {
@@ -140,7 +185,8 @@ export function AddToCart({ product }: Props) {
   }, [product, quantity])
 
   const finalUnitPrice = baseUnitPrice * (1 - (activeDiscountPercentage / 100))
-  const totalPrice = finalUnitPrice * quantity
+  const giftWrapAddon = customizationData?.giftWrap ? GIFT_WRAP_FEE_PAISE : 0
+  const totalPrice = finalUnitPrice * quantity + giftWrapAddon
 
   const increaseQuantity = () => setQuantity((prev) => (prev < maxQuantity ? prev + 1 : prev))
   const decreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1))

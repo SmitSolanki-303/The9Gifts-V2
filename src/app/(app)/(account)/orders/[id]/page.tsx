@@ -266,6 +266,7 @@ export default async function Order({ params, searchParams }: PageProps) {
                       product={item.product}
                       quantity={item.quantity}
                       variant={variant}
+                      customizationData={(item as any).customizationData}
                     />
                   </li>
                 )

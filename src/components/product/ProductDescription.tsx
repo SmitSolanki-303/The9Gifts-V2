@@ -4,7 +4,8 @@ import type { Product, Variant } from '@/payload-types'
 import { RichText } from '@/components/RichText'
 import { AddToCart } from '@/components/Cart/AddToCart'
 import { Price } from '@/components/Price'
-import React, { Suspense } from 'react'
+import React, { Suspense, useState } from 'react'
+import type { CustomizationData } from '@/lib/pricing'
 
 import { VariantSelector } from './VariantSelector'
 import { CustomizationFields } from './CustomizationFields'
@@ -13,6 +14,11 @@ import { StockIndicator } from '@/components/product/StockIndicator'
 
 export function ProductDescription({ product }: { product: Product }) {
   const { currency } = useCurrency()
+  const enableFontAndPlacement = Boolean((product as any).enableFontAndPlacement)
+  const [customizationData, setCustomizationData] = useState<CustomizationData>({
+    ...(enableFontAndPlacement ? { font: 'Classic Serif', placement: 'Front Center' } : {}),
+    giftWrap: false,
+  })
   let amount = 0,
     lowestAmount = 0,
     highestAmount = 0
@@ -80,7 +86,20 @@ export function ProductDescription({ product }: { product: Product }) {
       )}
 
       <Suspense fallback={null}>
-        <CustomizationFields customizationFields={(product as any).customizationFields} />
+        <CustomizationFields
+          enableCustomization={(product as any).enableCustomization}
+          enableNameInput={(product as any).enableNameInput}
+          nameInputLabel={(product as any).nameInputLabel}
+          nameInputRequired={(product as any).nameInputRequired}
+          nameInputMaxLength={(product as any).nameInputMaxLength}
+          enableLogoUpload={(product as any).enableLogoUpload}
+          logoUploadLabel={(product as any).logoUploadLabel}
+          logoUploadRequired={(product as any).logoUploadRequired}
+          enableFontAndPlacement={(product as any).enableFontAndPlacement}
+          enableGiftWrap={(product as any).enableGiftWrap}
+          value={customizationData}
+          onChange={setCustomizationData}
+        />
       </Suspense>
 
       <div className="flex items-center justify-between mt-4">
@@ -91,7 +110,7 @@ export function ProductDescription({ product }: { product: Product }) {
 
       <div className="flex items-center justify-between">
         <Suspense fallback={null}>
-          <AddToCart product={product} />
+          <AddToCart product={product} customizationData={customizationData} />
         </Suspense>
       </div>
     </div>
