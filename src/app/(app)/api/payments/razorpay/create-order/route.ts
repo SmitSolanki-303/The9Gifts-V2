@@ -63,7 +63,14 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    // 2. Safe Fallback / Dev Mode (when Razorpay credentials are not yet configured)
+    // 2. Safe Fallback / Dev Mode (strictly disallowed in production)
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { success: false, message: 'Payment gateway is not configured.' },
+        { status: 503 },
+      )
+    }
+
     const mockOrderId = `order_mock_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
     return NextResponse.json({
       success: true,

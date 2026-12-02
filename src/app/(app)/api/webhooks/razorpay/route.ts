@@ -5,51 +5,82 @@ import configPromise from '@payload-config'
 
 export const dynamic = 'force-dynamic'
 
+function timingSafeHexEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8')
+  const bufB = Buffer.from(b, 'utf8')
+  if (bufA.length !== bufB.length) return false
+  return crypto.timingSafeEqual(bufA, bufB)
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.text()
-    const signature = req.headers.get('x-razorpay-signature')
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET
+    if (!webhookSecret) {
+      console.error('RAZORPAY_WEBHOOK_SECRET is not configured.')
+      return NextResponse.json({ message: 'Webhook secret not configured' }, { status: 500 })
+    }
 
-    if (webhookSecret && signature) {
-      const expectedSignature = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex')
+    const signature = req.headers.get('x-razorpay-signature')
+    if (!signature) {
+      return NextResponse.json({ message: 'Missing webhook signature' }, { status: 400 })
+    }
 
-      if (expectedSignature !== signature) {
-        return NextResponse.json({ message: 'Invalid webhook signature' }, { status: 400 })
-      }
+    const rawBody = await req.text()
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(rawBody)
+      .digest('hex')
+
+    if (!timingSafeHexEqual(expectedSignature, signature)) {
+      return NextResponse.json({ message: 'Invalid webhook signature' }, { status: 400 })
     }
 
     const event = JSON.parse(rawBody)
     const payload = await getPayload({ config: configPromise })
 
-    if (event.event === 'payment.captured' || event.event === 'order.paid') {
-      const paymentEntity = event.payload?.payment?.entity
-      const orderId = paymentEntity?.order_id
-      const paymentId = paymentEntity?.id
+    const paymentEntity = event.payload?.payment?.entity
+    const refundEntity = event.payload?.refund?.entity
+    const razorpayOrderId = paymentEntity?.order_id || event.payload?.order?.entity?.id
+    const razorpayPaymentId = paymentEntity?.id || refundEntity?.payment_id
 
-      if (orderId || paymentId) {
-        // Find existing order by paymentID
-        const orders = await payload.find({
-          collection: 'orders' as any,
-          where: {
-            or: [
-              { paymentID: { equals: paymentId } },
-              { paymentID: { equals: orderId } },
-            ],
-          },
-          limit: 1,
-        })
+    if (razorpayOrderId || razorpayPaymentId) {
+      const orConditions: any[] = []
+      if (razorpayPaymentId) {
+        orConditions.push({ razorpayPaymentId: { equals: razorpayPaymentId } })
+      }
+      if (razorpayOrderId) {
+        orConditions.push({ razorpayOrderId: { equals: razorpayOrderId } })
+      }
 
-        if (orders.docs.length > 0) {
+      const orders = await payload.find({
+        collection: 'orders' as any,
+        where: { or: orConditions },
+        limit: 1,
+      })
+
+      if (orders.docs.length > 0) {
+        const order = orders.docs[0]
+
+        if (event.event === 'payment.captured' || event.event === 'order.paid') {
           await payload.update({
             collection: 'orders' as any,
-            id: orders.docs[0].id,
+            id: order.id,
             data: {
               status: 'processing',
+              ...(razorpayPaymentId && !order.razorpayPaymentId ? { razorpayPaymentId } : {}),
             } as any,
+          })
+        } else if (event.event === 'payment.failed') {
+          await payload.update({
+            collection: 'orders' as any,
+            id: order.id,
+            data: { status: 'cancelled' } as any,
+          })
+        } else if (event.event === 'refund.processed') {
+          await payload.update({
+            collection: 'orders' as any,
+            id: order.id,
+            data: { status: 'refunded' } as any,
           })
         }
       }

@@ -273,6 +273,8 @@ export interface Order {
   gstin?: string | null;
   awbNumber?: string | null;
   trackingUrl?: string | null;
+  razorpayOrderId?: string | null;
+  razorpayPaymentId?: string | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2720,6 +2722,8 @@ export interface OrdersSelect<T extends boolean = true> {
   gstin?: T;
   awbNumber?: T;
   trackingUrl?: T;
+  razorpayOrderId?: T;
+  razorpayPaymentId?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;

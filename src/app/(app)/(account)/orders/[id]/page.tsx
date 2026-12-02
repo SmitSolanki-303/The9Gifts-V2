@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 type PageProps = {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ email?: string; accessToken?: string }>
+  searchParams: Promise<{ email?: string; accessToken?: string; confirmed?: string }>
 }
 
 export default async function Order({ params, searchParams }: PageProps) {
@@ -28,7 +28,7 @@ export default async function Order({ params, searchParams }: PageProps) {
   const { user } = await payload.auth({ headers })
 
   const { id } = await params
-  const { email = '', accessToken = '' } = await searchParams
+  const { email = '', accessToken = '', confirmed } = await searchParams
 
   let order: Order | null = null
 
@@ -119,6 +119,27 @@ export default async function Order({ params, searchParams }: PageProps) {
 
   return (
     <div className="">
+      {confirmed === 'true' && (
+        <div className="mb-8 p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <Check className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-serif italic text-2xl text-foreground">
+                Thank you! Your order is confirmed.
+              </h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Order <span className="font-mono font-semibold text-foreground">#{order.id}</span> has been received and is now being prepared.
+              </p>
+            </div>
+          </div>
+          <Button asChild variant="outline" className="uppercase tracking-widest text-xs shrink-0 rounded-none">
+            <Link href="/shop">Continue Shopping</Link>
+          </Button>
+        </div>
+      )}
+
       <div className="flex gap-8 justify-between items-center mb-6">
         {user ? (
           <div className="flex gap-4">

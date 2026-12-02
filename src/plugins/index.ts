@@ -17,7 +17,7 @@ import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
+  return doc?.title ? `${doc.title} | The9Gifts` : 'The9Gifts | Luxury Corporate & Bespoke Gifting'
 }
 
 const generateURL: GenerateURL<Product | Page> = ({ doc }) => {
@@ -95,7 +95,7 @@ export const plugins: Plugin[] = [
           afterChange: [
             ...(defaultCollection.hooks?.afterChange || []),
             async ({ doc, previousDoc, req }) => {
-              if (doc.fulfillmentStatus && doc.fulfillmentStatus !== previousDoc.fulfillmentStatus) {
+              if (doc.fulfillmentStatus && previousDoc?.fulfillmentStatus && doc.fulfillmentStatus !== previousDoc.fulfillmentStatus) {
                 const subject = `Update on your order #${doc.id || doc.stripePaymentIntentID || 'The9Gifts'}`
                 const html = `<p>Hello, your order status has been updated to: <strong>${doc.fulfillmentStatus}</strong>.</p>
                               <p>You can track your order here: <a href="${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/find-order">Track Order</a></p>`
@@ -150,6 +150,23 @@ export const plugins: Plugin[] = [
               { name: 'awbNumber', type: 'text', label: 'Tracking AWB Number' },
               { name: 'trackingUrl', type: 'text', label: 'Courier Tracking URL' },
             ]
+          },
+          {
+            type: 'row',
+            fields: [
+              {
+                name: 'razorpayOrderId',
+                type: 'text',
+                index: true,
+                admin: { position: 'sidebar', readOnly: true },
+              },
+              {
+                name: 'razorpayPaymentId',
+                type: 'text',
+                index: true,
+                admin: { position: 'sidebar', readOnly: true },
+              },
+            ],
           },
           {
             name: 'accessToken',

@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { adminOnly } from '@/access/adminOnly'
+import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
+import { checkRole } from '@/access/utilities'
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -9,7 +11,10 @@ export const Reviews: CollectionConfig = {
     group: 'Shop',
   },
   access: {
-    read: () => true,
+    read: ({ req: { user } }) => {
+      if (user && checkRole(['admin'], user)) return true
+      return { isApproved: { equals: true } }
+    },
     create: () => true, // Anyone can submit a review
     update: adminOnly, // Only admin can approve/edit
     delete: adminOnly,
@@ -47,6 +52,10 @@ export const Reviews: CollectionConfig = {
       name: 'isApproved',
       type: 'checkbox',
       defaultValue: false,
+      access: {
+        create: adminOnlyFieldAccess,
+        update: adminOnlyFieldAccess,
+      },
       admin: {
         description: 'Only approved reviews will be visible on the storefront.',
         position: 'sidebar',

@@ -229,14 +229,20 @@ export const CheckoutPage: React.FC = () => {
       })
 
       const verifyData = await verifyRes.json()
+      toast.dismiss()
       if (verifyRes.ok && verifyData.success) {
         toast.success('Payment verified! Order placed successfully.')
         if (clearCart) clearCart()
-        router.push(`/find-order?orderId=${verifyData.orderId}&email=${encodeURIComponent(effectiveEmail)}`)
+        const queryParams = new URLSearchParams()
+        if (effectiveEmail) queryParams.set('email', effectiveEmail)
+        if (verifyData.accessToken) queryParams.set('accessToken', verifyData.accessToken)
+        queryParams.set('confirmed', 'true')
+        router.push(`/orders/${verifyData.orderId}?${queryParams.toString()}`)
       } else {
         throw new Error(verifyData.message || 'Payment verification failed.')
       }
     } catch (err: any) {
+      toast.dismiss()
       toast.error(err.message || 'Payment verification failed.')
       setProcessingPayment(false)
     }

@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { adminOnly } from '@/access/adminOnly'
+import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 
 export const Quotes: CollectionConfig = {
   slug: 'quotes',
@@ -7,10 +9,10 @@ export const Quotes: CollectionConfig = {
     defaultColumns: ['quoteNumber', 'customerName', 'companyName', 'status', 'createdAt'],
   },
   access: {
-    read: () => true,
+    read: adminOnly,
     create: () => true, // Allows public submission from the storefront
-    update: ({ req: { user } }) => Boolean(user), // Admin only
-    delete: ({ req: { user } }) => Boolean(user), // Admin only
+    update: adminOnly,
+    delete: adminOnly,
   },
   fields: [
     {
@@ -112,6 +114,10 @@ export const Quotes: CollectionConfig = {
     {
       name: 'internalNotes',
       type: 'textarea',
+      access: {
+        read: adminOnlyFieldAccess,
+        update: adminOnlyFieldAccess,
+      },
       admin: {
         description: 'Private notes for the sales team. Customer will not see this.',
       },
