@@ -36,8 +36,8 @@ export const AddressItem: React.FC<Props> = ({
   }
 
   return (
-    <div className="flex items-center">
-      <div className="grow">
+    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div className="grow min-w-0 text-sm space-y-0.5">
         <p className="font-medium">
           {address.title && <span>{address.title} </span>}
           {address.firstName} {address.lastName}
@@ -54,8 +54,8 @@ export const AddressItem: React.FC<Props> = ({
         <p>{address.country}</p>
       </div>
 
-      {!hideActions && address.id && (
-        <div className="shrink flex flex-col gap-2">
+      {!hideActions && (actions || address.id) && (
+        <div className="shrink-0 flex flex-col gap-2">
           {actions ? (
             actions
           ) : (

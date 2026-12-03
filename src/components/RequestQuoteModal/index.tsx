@@ -21,9 +21,15 @@ type RequestQuoteModalProps = {
   isOpen: boolean
   setIsOpen: (open: boolean) => void
   product: Product
+  mode?: 'bulk' | 'sample'
 }
 
-export function RequestQuoteModal({ isOpen, setIsOpen, product }: RequestQuoteModalProps) {
+export function RequestQuoteModal({
+  isOpen,
+  setIsOpen,
+  product,
+  mode = 'bulk',
+}: RequestQuoteModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
 
@@ -32,9 +38,7 @@ export function RequestQuoteModal({ isOpen, setIsOpen, product }: RequestQuoteMo
     companyName: '',
     email: '',
     phone: '',
-    quantity: '',
-    budgetPerUnit: '',
-    targetDeliveryDate: '',
+    quantity: mode === 'sample' ? '1' : '',
     customizationNotes: '',
   })
 
@@ -50,7 +54,7 @@ export function RequestQuoteModal({ isOpen, setIsOpen, product }: RequestQuoteMo
     setIsSubmitting(true)
 
     try {
-      const res = await fetch('/api/quotes', {
+      const res = await fetch('/api/b2b-quotes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -96,24 +100,38 @@ export function RequestQuoteModal({ isOpen, setIsOpen, product }: RequestQuoteMo
               <DialogHeader className="mb-6">
                 <div className="flex items-center gap-3 mb-2 text-primary">
                   <FileText className="w-5 h-5" />
-                  <span className="text-xs font-semibold uppercase tracking-widest">Corporate Gifting</span>
+                  <span className="text-xs font-semibold uppercase tracking-widest">
+                    {mode === 'sample' ? 'Direct Order Enquiry' : 'Corporate Gifting'}
+                  </span>
                 </div>
-                <DialogTitle className="font-serif italic text-3xl text-foreground">Request a Bulk Quote</DialogTitle>
+                <DialogTitle className="font-serif italic text-3xl text-foreground">
+                  {mode === 'sample' ? 'Quick Order Enquiry' : 'Request a Bulk Quote'}
+                </DialogTitle>
                 <DialogDescription className="text-sm text-muted-foreground">
-                  Provide your target requirements for <strong className="text-foreground">{product.title}</strong>, and our team will prepare a custom proforma invoice with volume pricing.
+                  {mode === 'sample' ? (
+                    <>
+                      Ordering a single or small quantity of <strong className="text-foreground">{product.title}</strong>? Share your details and our team will send a quick payment link and dispatch timeline.
+                    </>
+                  ) : (
+                    <>
+                      Provide your target requirements for <strong className="text-foreground">{product.title}</strong>, and our team will prepare a custom proforma invoice with volume pricing.
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className={mode === 'bulk' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-2'}>
                   <div className="space-y-2">
                     <Label htmlFor="customerName">Full Name *</Label>
                     <Input id="customerName" name="customerName" required value={formData.customerName} onChange={handleChange} placeholder="John Doe" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="companyName">Company Name</Label>
-                    <Input id="companyName" name="companyName" value={formData.companyName} onChange={handleChange} placeholder="Acme Corp (Optional)" />
-                  </div>
+                  {mode === 'bulk' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="companyName">Company Name</Label>
+                      <Input id="companyName" name="companyName" value={formData.companyName} onChange={handleChange} placeholder="Acme Corp (Optional)" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -127,19 +145,18 @@ export function RequestQuoteModal({ isOpen, setIsOpen, product }: RequestQuoteMo
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="quantity">Target Qty *</Label>
-                    <Input id="quantity" type="number" name="quantity" required min="1" value={formData.quantity} onChange={handleChange} placeholder="e.g. 100" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="budgetPerUnit">Budget / Unit</Label>
-                    <Input id="budgetPerUnit" type="number" name="budgetPerUnit" value={formData.budgetPerUnit} onChange={handleChange} placeholder="₹ (Optional)" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="targetDeliveryDate">Delivery Date</Label>
-                    <Input id="targetDeliveryDate" type="date" name="targetDeliveryDate" value={formData.targetDeliveryDate} onChange={handleChange} />
-                  </div>
+                <div className="space-y-2">
+                  <Label htmlFor="quantity">Quantity *</Label>
+                  <Input
+                    id="quantity"
+                    type="number"
+                    name="quantity"
+                    required
+                    min="1"
+                    value={formData.quantity}
+                    onChange={handleChange}
+                    placeholder={mode === 'sample' ? '1' : 'e.g. 100'}
+                  />
                 </div>
 
                 <div className="space-y-2">

@@ -11,6 +11,8 @@ import { OrderItem } from '@/components/OrderItem'
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
 
+export const dynamic = 'force-dynamic'
+
 export default async function AccountPage() {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
@@ -27,7 +29,9 @@ export default async function AccountPage() {
   try {
     const ordersResult = await payload.find({
       collection: 'orders',
+      depth: 2,
       limit: 5,
+      sort: '-createdAt',
       user,
       overrideAccess: false,
       pagination: false,
@@ -48,13 +52,13 @@ export default async function AccountPage() {
 
   return (
     <>
-      <div className="border p-8 rounded-lg bg-primary-foreground">
-        <h1 className="text-3xl font-medium mb-8">Account settings</h1>
+      <div className="border border-border p-8 rounded-sm bg-card text-card-foreground">
+        <h1 className="text-3xl font-serif italic text-foreground mb-8">Account settings</h1>
         <AccountForm />
       </div>
 
-      <div className=" border p-8 rounded-lg bg-primary-foreground">
-        <h2 className="text-3xl font-medium mb-8">Recent Orders</h2>
+      <div className="border border-border p-8 rounded-sm bg-card text-card-foreground">
+        <h2 className="text-3xl font-serif italic text-foreground mb-8">Recent Orders</h2>
 
         <div className="prose dark:prose-invert mb-8">
           <p>

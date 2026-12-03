@@ -7,13 +7,24 @@ import { formatDateTime } from '@/utilities/formatDateTime'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeftIcon, Check } from 'lucide-react'
+import {
+  ChevronLeftIcon,
+  Check,
+  Download,
+  Truck,
+  Package,
+  MapPin,
+  Receipt,
+  Building2,
+} from 'lucide-react'
 import { ProductItem } from '@/components/ProductItem'
 import { headers as getHeaders } from 'next/headers.js'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { OrderStatus } from '@/components/OrderStatus'
 import { AddressItem } from '@/components/addresses/AddressItem'
+import { BUSINESS_HOME_STATE } from '@/lib/pricing'
+import clsx from 'clsx'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,23 +33,34 @@ type PageProps = {
   searchParams: Promise<{ email?: string; accessToken?: string; confirmed?: string }>
 }
 
-export default async function Order({ params, searchParams }: PageProps) {
+const FULFILLMENT_STEPS = [
+  { value: 'confirmed', label: 'Confirmed' },
+  { value: 'artwork_approved', label: 'Artwork Approved' },
+  { value: 'in_production', label: 'In Production' },
+  { value: 'quality_check', label: 'Quality Check' },
+  { value: 'dispatched', label: 'Dispatched' },
+  { value: 'delivered', label: 'Delivered' },
+]
+
+export default async function OrderPage({ params, searchParams }: PageProps) {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers })
 
   const { id } = await params
   const { email = '', accessToken = '', confirmed } = await searchParams
+  const normalizedEmail = email.trim().toLowerCase()
 
-  let order: Order | null = null
+  let order: any = null
 
   try {
+    const useTokenAccess = Boolean(normalizedEmail && accessToken)
     const {
       docs: [orderResult],
     } = await payload.find({
       collection: 'orders',
       user,
-      overrideAccess: !Boolean(user),
+      overrideAccess: !Boolean(user) || useTokenAccess,
       depth: 2,
       where: {
         and: [
@@ -47,34 +69,47 @@ export default async function Order({ params, searchParams }: PageProps) {
               equals: id,
             },
           },
-          ...(user
+          ...(useTokenAccess
             ? [
-                {
-                  customer: {
-                    equals: user.id,
-                  },
-                },
-              ]
-            : [
                 {
                   accessToken: {
                     equals: accessToken,
                   },
                 },
-                ...(email
-                  ? [
-                      {
-                        customerEmail: {
-                          equals: email,
-                        },
-                      },
-                    ]
-                  : []),
-              ]),
+                {
+                  customerEmail: {
+                    equals: normalizedEmail,
+                  },
+                },
+              ]
+            : user
+              ? [
+                  {
+                    customer: {
+                      equals: user.id,
+                    },
+                  },
+                ]
+              : [
+                  {
+                    accessToken: {
+                      equals: accessToken,
+                    },
+                  },
+                ]),
         ],
       },
       select: {
         amount: true,
+        subtotalAmount: true,
+        discountAmount: true,
+        giftWrapAmount: true,
+        shippingAmount: true,
+        gstAmount: true,
+        couponCode: true,
+        razorpayPaymentId: true,
+        razorpayOrderId: true,
+        accessToken: true,
         currency: true,
         items: true,
         customerEmail: true,
@@ -88,23 +123,25 @@ export default async function Order({ params, searchParams }: PageProps) {
         trackingUrl: true,
         companyName: true,
         gstin: true,
-      },
+      } as any,
     })
 
-    const canAccessAsGuest =
-      !user &&
-      email &&
-      accessToken &&
-      orderResult &&
-      orderResult.customerEmail &&
-      orderResult.customerEmail === email
-    const canAccessAsUser =
+    const canAccessAsGuest = Boolean(
+      normalizedEmail &&
+        accessToken &&
+        orderResult &&
+        orderResult.accessToken === accessToken &&
+        orderResult.customerEmail &&
+        String(orderResult.customerEmail).trim().toLowerCase() === normalizedEmail,
+    )
+    const canAccessAsUser = Boolean(
       user &&
-      orderResult &&
-      orderResult.customer &&
-      (typeof orderResult.customer === 'object'
-        ? orderResult.customer.id
-        : orderResult.customer) === user.id
+        orderResult &&
+        orderResult.customer &&
+        (typeof orderResult.customer === 'object'
+          ? orderResult.customer.id
+          : orderResult.customer) === user.id,
+    )
 
     if (orderResult && (canAccessAsGuest || canAccessAsUser)) {
       order = orderResult
@@ -117,10 +154,30 @@ export default async function Order({ params, searchParams }: PageProps) {
     notFound()
   }
 
+  const invoiceUrl = `/api/orders/${order.id}/invoice${
+    email && accessToken
+      ? `?email=${encodeURIComponent(email)}&accessToken=${encodeURIComponent(accessToken)}`
+      : ''
+  }`
+
+  const statusList = FULFILLMENT_STEPS.map((s) => s.value)
+  const currentStepIdx = Math.max(0, statusList.indexOf(order.fulfillmentStatus || 'confirmed'))
+
+  const subtotal = order.subtotalAmount ?? order.amount ?? 0
+  const discount = order.discountAmount ?? 0
+  const giftWrap = order.giftWrapAmount ?? 0
+  const shipping = order.shippingAmount ?? 0
+  const gst = order.gstAmount ?? 0
+  const shippingState = order.shippingAddress?.state || ''
+  const isIntraState =
+    Boolean(shippingState) && String(shippingState).trim().toLowerCase() === BUSINESS_HOME_STATE
+  const cgst = isIntraState ? Math.round(gst / 2) : 0
+  const sgst = isIntraState ? gst - cgst : 0
+
   return (
-    <div className="">
+    <div className="flex flex-col gap-6 pb-12">
       {confirmed === 'true' && (
-        <div className="mb-8 p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
               <Check className="w-4 h-4" />
@@ -130,170 +187,318 @@ export default async function Order({ params, searchParams }: PageProps) {
                 Thank you! Your order is confirmed.
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                Order <span className="font-mono font-semibold text-foreground">#{order.id}</span> has been received and is now being prepared.
+                Order <span className="font-mono font-semibold text-foreground">#{order.id}</span>{' '}
+                has been received and is now being prepared.
               </p>
             </div>
           </div>
-          <Button asChild variant="outline" className="uppercase tracking-widest text-xs shrink-0 rounded-none">
+          <Button
+            asChild
+            variant="outline"
+            className="uppercase tracking-widest text-xs shrink-0 rounded-none"
+          >
             <Link href="/shop">Continue Shopping</Link>
           </Button>
         </div>
       )}
 
-      <div className="flex gap-8 justify-between items-center mb-6">
+      {/* Top Navigation & Invoice CTA */}
+      <div className="flex flex-wrap gap-4 justify-between items-center">
         {user ? (
-          <div className="flex gap-4">
-            <Button asChild variant="ghost">
-              <Link href="/orders">
-                <ChevronLeftIcon />
-                All orders
-              </Link>
-            </Button>
-          </div>
+          <Button
+            asChild
+            variant="ghost"
+            className="pl-0 text-muted-foreground hover:text-foreground"
+          >
+            <Link href="/orders" className="flex items-center gap-1.5">
+              <ChevronLeftIcon className="w-4 h-4" />
+              All Orders
+            </Link>
+          </Button>
         ) : (
-          <div></div>
+          <div />
         )}
 
-        <div className="flex items-center gap-3">
-          <Button asChild variant="outline" size="sm" className="uppercase tracking-widest text-xs rounded-none">
-            <a
-              href={`/api/orders/${order.id}/invoice${email && accessToken ? `?email=${encodeURIComponent(email)}&accessToken=${encodeURIComponent(accessToken)}` : ''}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Download GST Invoice
-            </a>
-          </Button>
-          <h1 className="text-sm uppercase font-mono px-2 bg-primary/10 rounded tracking-[0.07em]">
-            <span className="">{`Order #${order.id}`}</span>
-          </h1>
-        </div>
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="uppercase tracking-widest text-xs rounded-none font-semibold"
+        >
+          <a href={invoiceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+            <Download className="w-3.5 h-3.5" />
+            Download GST Invoice
+          </a>
+        </Button>
       </div>
 
-      <div className="bg-card border rounded-lg px-6 py-4 flex flex-col gap-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:justify-between">
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Order Date</p>
-            <p className="text-lg">
-              <time dateTime={order.createdAt}>
-                {formatDateTime({ date: order.createdAt, format: 'MMMM dd, yyyy' })}
-              </time>
+      {/* Order Header & Horizontal Progress */}
+      <div className="bg-card border border-border rounded-sm p-6 md:p-8 flex flex-col gap-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
+          <div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="font-serif italic text-3xl text-foreground">{`Order #${order.id}`}</h1>
+              {order.status && <OrderStatus className="text-xs" status={order.status} />}
+            </div>
+            <p className="text-xs text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>
+                Placed on{' '}
+                <time dateTime={order.createdAt} className="text-foreground font-medium">
+                  {formatDateTime({ date: order.createdAt, format: 'MMMM dd, yyyy' })}
+                </time>
+              </span>
+              {order.razorpayPaymentId && (
+                <span className="font-mono">
+                  Payment Ref: <span className="text-foreground">{order.razorpayPaymentId}</span>
+                </span>
+              )}
             </p>
           </div>
 
-          <div className="">
-            <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Total</p>
-            {order.amount && <Price className="text-lg" amount={order.amount} />}
+          <div className="text-left md:text-right">
+            <span className="text-[11px] uppercase tracking-widest text-muted-foreground block">
+              Total Paid
+            </span>
+            {typeof order.amount === 'number' && (
+              <Price
+                className="text-2xl font-serif font-bold text-foreground"
+                amount={order.amount}
+                currencyCode={order.currency ?? undefined}
+              />
+            )}
           </div>
-
-          {order.status && (
-            <div className="grow max-w-1/3">
-              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">Payment</p>
-              <OrderStatus className="text-sm" status={order.status} />
-            </div>
-          )}
-
-          {/* B2B Details */}
-          {(order.companyName || order.gstin) && (
-            <div className="grow max-w-1/3">
-              <p className="font-mono uppercase text-primary/50 mb-1 text-sm">B2B Details</p>
-              <div className="text-sm">
-                {order.companyName && <div className="font-semibold">{order.companyName}</div>}
-                {order.gstin && <div className="text-muted-foreground uppercase">{order.gstin}</div>}
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Order Tracking Stepper */}
+        {/* Horizontal 6-Step Progress Bar */}
         {order.fulfillmentStatus && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Order Progress</h2>
-            <div className="bg-accent/10 border border-border/60 rounded-md p-6 lg:p-8">
-              <div className="relative">
-                <div className="absolute left-4 lg:left-1/2 top-0 bottom-0 w-0.5 bg-border/50 lg:-translate-x-1/2" />
-                <div className="flex flex-col gap-8">
-                  {[
-                    { value: 'confirmed', label: 'Order Confirmed' },
-                    { value: 'artwork_approved', label: 'Artwork / Customization Approved' },
-                    { value: 'in_production', label: 'In Production & Engraving' },
-                    { value: 'quality_check', label: 'Quality Check & Luxury Packaging' },
-                    { value: 'dispatched', label: 'Dispatched with Courier' },
-                    { value: 'delivered', label: 'Delivered' }
-                  ].map((s, idx) => {
-                    const statusList = ['confirmed', 'artwork_approved', 'in_production', 'quality_check', 'dispatched', 'delivered']
-                    const currentIdx = statusList.indexOf(order.fulfillmentStatus as string)
-                    const isActive = idx === currentIdx
-                    const isCompleted = idx < currentIdx
-                    return (
-                      <div key={s.value} className="relative flex items-center lg:justify-center gap-6 lg:w-full">
-                        <div className={`hidden lg:block w-1/2 text-right text-sm ${isActive ? 'font-bold text-primary' : isCompleted ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
-                          {idx % 2 === 0 ? s.label : ''}
-                        </div>
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 z-10 bg-background transition-all ${isCompleted ? 'border-primary bg-primary text-primary-foreground' : isActive ? 'border-primary ring-4 ring-primary/20 scale-110' : 'border-border text-muted-foreground'}`}>
-                          {isCompleted ? <Check className="w-4 h-4" /> : <span className="text-xs font-bold">{idx + 1}</span>}
-                        </div>
-                        <div className={`lg:w-1/2 text-sm ${isActive ? 'font-bold text-primary' : isCompleted ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
-                          <span className="lg:hidden">{s.label}</span>
-                          <span className="hidden lg:inline">{idx % 2 !== 0 ? s.label : ''}</span>
-                        </div>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+                Fulfillment Progress
+              </span>
+              {order.trackingUrl &&
+                (order.fulfillmentStatus === 'dispatched' ||
+                  order.fulfillmentStatus === 'delivered') && (
+                  <a
+                    href={order.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold text-primary hover:underline"
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    Track Courier {order.awbNumber ? `(${order.awbNumber})` : ''}
+                  </a>
+                )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 pt-2">
+              {FULFILLMENT_STEPS.map((step, idx) => {
+                const isCompleted = idx < currentStepIdx
+                const isActive = idx === currentStepIdx
+                return (
+                  <div key={step.value} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={clsx(
+                          'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold border shrink-0 transition-colors',
+                          isCompleted
+                            ? 'bg-foreground text-background border-foreground'
+                            : isActive
+                              ? 'bg-primary text-primary-foreground border-primary ring-4 ring-primary/15'
+                              : 'bg-background text-muted-foreground border-border',
+                        )}
+                      >
+                        {isCompleted ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                       </div>
-                    )
-                  })}
-                </div>
-              </div>
-              {order.trackingUrl && (order.fulfillmentStatus === 'dispatched' || order.fulfillmentStatus === 'delivered') && (
-                <div className="mt-10 flex justify-center relative z-20">
-                  <Button asChild className="uppercase tracking-widest text-xs h-12 px-8 font-semibold shadow-xl">
-                    <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
-                      Track Courier {order.awbNumber ? `(AWB: ${order.awbNumber})` : ''}
-                    </a>
-                  </Button>
-                </div>
-              )}
+                      <div
+                        className={clsx(
+                          'h-[2px] flex-1 hidden md:block',
+                          idx === FULFILLMENT_STEPS.length - 1
+                            ? 'bg-transparent'
+                            : isCompleted
+                              ? 'bg-foreground'
+                              : 'bg-border',
+                        )}
+                      />
+                    </div>
+                    <span
+                      className={clsx(
+                        'text-xs leading-snug',
+                        isActive
+                          ? 'font-semibold text-foreground'
+                          : isCompleted
+                            ? 'font-medium text-foreground/80'
+                            : 'text-muted-foreground',
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           </div>
         )}
+      </div>
 
-        {order.items && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Items</h2>
-            <ul className="flex flex-col gap-6">
-              {order.items?.map((item, index) => {
-                if (typeof item.product === 'string') {
-                  return null
-                }
+      {/* Main 2-Column Grid: Items + Summary/Address */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Items Ordered */}
+        <div className="lg:col-span-8 bg-card border border-border rounded-sm p-6 md:p-8">
+          <div className="flex items-center gap-2 pb-4 mb-6 border-b border-border">
+            <Package className="w-4 h-4 text-muted-foreground" />
+            <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+              Items Ordered ({order.items?.length || 0})
+            </h2>
+          </div>
 
-                if (!item.product || typeof item.product !== 'object') {
-                  return <div key={index}>This item is no longer available.</div>
+          {order.items && order.items.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-border/70">
+              {order.items.map((item: any, index: number) => {
+                if (typeof item.product === 'string' || !item.product || typeof item.product !== 'object') {
+                  return (
+                    <li key={index} className="py-4 text-sm text-muted-foreground">
+                      This item is no longer available.
+                    </li>
+                  )
                 }
 
                 const variant =
                   item.variant && typeof item.variant === 'object' ? item.variant : undefined
 
                 return (
-                  <li key={item.id}>
+                  <li key={item.id || index} className="py-5 first:pt-0 last:pb-0">
                     <ProductItem
                       product={item.product}
                       quantity={item.quantity}
                       variant={variant}
-                      customizationData={(item as any).customizationData}
+                      customizationData={item.customizationData}
                     />
                   </li>
                 )
               })}
             </ul>
-          </div>
-        )}
+          ) : (
+            <p className="text-sm text-muted-foreground">No items found in this order.</p>
+          )}
+        </div>
 
-        {order.shippingAddress && (
-          <div>
-            <h2 className="font-mono text-primary/50 mb-4 uppercase text-sm">Shipping Address</h2>
+        {/* Right: Payment Breakdown & Shipping Address */}
+        <div className="lg:col-span-4 flex flex-col gap-6">
+          {/* Payment & Tax Summary */}
+          <div className="bg-card border border-border rounded-sm p-6">
+            <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+              <Receipt className="w-4 h-4 text-muted-foreground" />
+              <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+                Payment Summary
+              </h2>
+            </div>
 
-            {/* @ts-expect-error - some kind of type hell */}
-            <AddressItem address={order.shippingAddress} hideActions />
+            <div className="flex flex-col gap-2.5 text-sm">
+              <div className="flex justify-between text-muted-foreground">
+                <span>Subtotal</span>
+                <Price as="span" amount={subtotal} currencyCode={order.currency ?? undefined} />
+              </div>
+
+              {discount > 0 && (
+                <div className="flex justify-between text-emerald-600">
+                  <span>
+                    Discount{order.couponCode ? ` (${order.couponCode})` : ''}
+                  </span>
+                  <span>
+                    -<Price as="span" amount={discount} currencyCode={order.currency ?? undefined} />
+                  </span>
+                </div>
+              )}
+
+              {giftWrap > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Luxury Gift Wrap</span>
+                  <Price as="span" amount={giftWrap} currencyCode={order.currency ?? undefined} />
+                </div>
+              )}
+
+              <div className="flex justify-between text-muted-foreground">
+                <span>Shipping</span>
+                {shipping === 0 ? (
+                  <span className="text-emerald-600 font-medium">FREE</span>
+                ) : (
+                  <Price as="span" amount={shipping} currencyCode={order.currency ?? undefined} />
+                )}
+              </div>
+
+              {gst > 0 && (
+                isIntraState ? (
+                  <>
+                    <div className="flex justify-between text-muted-foreground text-xs">
+                      <span>CGST (9%)</span>
+                      <Price as="span" amount={cgst} currencyCode={order.currency ?? undefined} />
+                    </div>
+                    <div className="flex justify-between text-muted-foreground text-xs">
+                      <span>SGST (9%)</span>
+                      <Price as="span" amount={sgst} currencyCode={order.currency ?? undefined} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-muted-foreground text-xs">
+                    <span>IGST (18%)</span>
+                    <Price as="span" amount={gst} currencyCode={order.currency ?? undefined} />
+                  </div>
+                )
+              )}
+
+              <div className="flex justify-between items-baseline pt-3 mt-2 border-t border-border font-serif">
+                <span className="text-base font-semibold text-foreground">Total</span>
+                {typeof order.amount === 'number' && (
+                  <Price
+                    as="span"
+                    className="text-xl font-bold text-foreground"
+                    amount={order.amount}
+                    currencyCode={order.currency ?? undefined}
+                  />
+                )}
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Shipping Address */}
+          {order.shippingAddress && (
+            <div className="bg-card border border-border rounded-sm p-6">
+              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+                  Shipping Address
+                </h2>
+              </div>
+              <AddressItem address={order.shippingAddress} hideActions />
+              {order.customerEmail && (
+                <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/60">
+                  Contact: <span className="text-foreground">{order.customerEmail}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* B2B Details */}
+          {(order.companyName || order.gstin) && (
+            <div className="bg-card border border-border rounded-sm p-6">
+              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+                <Building2 className="w-4 h-4 text-muted-foreground" />
+                <h2 className="text-[11px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+                  B2B Tax Details
+                </h2>
+              </div>
+              <div className="text-sm flex flex-col gap-1">
+                {order.companyName && <p className="font-semibold text-foreground">{order.companyName}</p>}
+                {order.gstin && (
+                  <p className="font-mono text-xs text-muted-foreground uppercase">
+                    GSTIN: {order.gstin}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

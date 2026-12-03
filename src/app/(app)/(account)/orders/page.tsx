@@ -9,6 +9,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { redirect } from 'next/navigation'
 
+export const dynamic = 'force-dynamic'
+
 export default async function Orders() {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
@@ -23,7 +25,9 @@ export default async function Orders() {
   try {
     const ordersResult = await payload.find({
       collection: 'orders',
+      depth: 2,
       limit: 0,
+      sort: '-createdAt',
       pagination: false,
       user,
       overrideAccess: false,
@@ -39,8 +43,8 @@ export default async function Orders() {
 
   return (
     <>
-      <div className="border p-8 rounded-lg bg-primary-foreground w-full">
-        <h1 className="text-3xl font-medium mb-8">Orders</h1>
+      <div className="border border-border p-8 rounded-sm bg-card text-card-foreground w-full">
+        <h1 className="text-3xl font-serif italic text-foreground mb-8">Orders</h1>
         {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
           <p className="">You have no orders.</p>
         )}

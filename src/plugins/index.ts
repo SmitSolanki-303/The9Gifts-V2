@@ -241,8 +241,8 @@ export const plugins: Plugin[] = [
             },
             hooks: {
               beforeValidate: [
-                ({ value, operation }) => {
-                  if (operation === 'create' || !value) {
+                ({ value }) => {
+                  if (!value) {
                     return crypto.randomUUID()
                   }
                   return value

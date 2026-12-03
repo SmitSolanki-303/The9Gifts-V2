@@ -51,16 +51,23 @@ const loadRazorpayScript = (): Promise<boolean> => {
 }
 
 export const CheckoutPage: React.FC = () => {
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
   const router = useRouter()
   const { cart, clearCart } = useCart()
   const { formatCurrency, currency } = useCurrency()
   const [error, setError] = useState<null | string>(null)
   const { theme } = useTheme()
 
-  // Guest or logged in email
+  // Guest contact & inline delivery fields
+  const [guestName, setGuestName] = useState('')
   const [email, setEmail] = useState(user?.email || '')
-  const [emailEditable, setEmailEditable] = useState(!user?.email)
+  const [guestPhone, setGuestPhone] = useState('')
+  const [guestAddressLine1, setGuestAddressLine1] = useState('')
+  const [guestAddressLine2, setGuestAddressLine2] = useState('')
+  const [guestPostalCode, setGuestPostalCode] = useState('')
+  const [guestCity, setGuestCity] = useState('')
+  const [guestState, setGuestState] = useState('')
+  const [isLookingUpPincode, setIsLookingUpPincode] = useState(false)
 
   // Payment states
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'stripe'>('razorpay')
@@ -166,23 +173,86 @@ export const CheckoutPage: React.FC = () => {
     void loadRazorpayScript()
   }, [])
 
-  // Sync logged in user email
+  // Sync logged in user email & reset guest-only state
   useEffect(() => {
     if (user?.email) {
       setEmail(user.email)
-      setEmailEditable(false)
     }
   }, [user])
 
-  // Prefill default address if available
+  // Prefill default address ONLY for logged-in users (never leak saved addresses to guests)
   useEffect(() => {
-    if (!billingAddress && addresses && addresses.length > 0) {
+    if (user && !billingAddress && addresses && addresses.length > 0) {
       const defaultAddress = addresses[0]
       if (defaultAddress) {
         setBillingAddress(defaultAddress)
       }
+    } else if (!user && billingAddress && (billingAddress as any).id) {
+      setBillingAddress(undefined)
+      setShippingAddress(undefined)
     }
-  }, [addresses, billingAddress])
+  }, [user, addresses, billingAddress])
+
+  // Keep guest inline contact & address synced to billingAddress
+  useEffect(() => {
+    if (user) return
+    const nameParts = guestName.trim().split(/\s+/)
+    const firstName = nameParts[0] || ''
+    const lastName = nameParts.slice(1).join(' ')
+    if (
+      guestName.trim() &&
+      guestPhone.trim() &&
+      guestAddressLine1.trim() &&
+      guestPostalCode.trim() &&
+      guestCity.trim() &&
+      guestState.trim()
+    ) {
+      setBillingAddress({
+        firstName,
+        lastName,
+        phone: guestPhone.trim(),
+        addressLine1: guestAddressLine1.trim(),
+        addressLine2: guestAddressLine2.trim() || undefined,
+        postalCode: guestPostalCode.trim(),
+        city: guestCity.trim(),
+        state: guestState.trim(),
+        country: 'IN',
+      })
+    } else {
+      setBillingAddress(undefined)
+    }
+  }, [
+    user,
+    guestName,
+    guestPhone,
+    guestAddressLine1,
+    guestAddressLine2,
+    guestPostalCode,
+    guestCity,
+    guestState,
+  ])
+
+  const handleGuestPincodeChange = async (value: string) => {
+    const clean = value.replace(/\D/g, '').slice(0, 6)
+    setGuestPostalCode(clean)
+    if (clean.length === 6) {
+      setIsLookingUpPincode(true)
+      try {
+        const res = await fetch(`/api/pincode/${clean}`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            if (data.city) setGuestCity(data.city)
+            if (data.state) setGuestState(data.state)
+          }
+        }
+      } catch {
+        // Ignore network error; user can type city/state manually
+      } finally {
+        setIsLookingUpPincode(false)
+      }
+    }
+  }
 
   // Apply Coupon Handler
   const handleApplyCoupon = async (e: React.FormEvent) => {
@@ -261,7 +331,14 @@ export const CheckoutPage: React.FC = () => {
         if (effectiveEmail) queryParams.set('email', effectiveEmail)
         if (verifyData.accessToken) queryParams.set('accessToken', verifyData.accessToken)
         queryParams.set('confirmed', 'true')
-        router.push(`/orders/${verifyData.orderId}?${queryParams.toString()}`)
+        const targetUrl = `/orders/${verifyData.orderId}?${queryParams.toString()}`
+        if (verifyData.user) {
+          setUser(verifyData.user)
+          window.location.assign(targetUrl)
+        } else {
+          router.push(targetUrl)
+          router.refresh()
+        }
       } else {
         throw new Error(verifyData.message || 'Payment verification failed.')
       }
@@ -419,36 +496,44 @@ export const CheckoutPage: React.FC = () => {
             {!user ? (
               <div className="flex flex-col gap-4">
                 <p className="text-sm text-muted-foreground">
-                  Enter your email address for order confirmation & tracking.
+                  Enter your contact details for order confirmation, courier updates, and instant account creation.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Input
-                    disabled={!emailEditable}
-                    id="email"
-                    name="email"
-                    placeholder="name@company.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    type="email"
-                    className="grow"
-                  />
-                  {emailEditable ? (
-                    <Button
-                      disabled={!email}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        if (email.includes('@')) setEmailEditable(false)
-                        else toast.error('Please enter a valid email.')
-                      }}
-                    >
-                      Continue
-                    </Button>
-                  ) : (
-                    <Button variant="outline" onClick={() => setEmailEditable(true)}>
-                      Edit
-                    </Button>
-                  )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5 md:col-span-2">
+                    <Label htmlFor="guestName">Full Name *</Label>
+                    <Input
+                      id="guestName"
+                      name="guestName"
+                      placeholder="e.g. Aarav Sharma"
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="email">Email Address *</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      placeholder="name@company.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      type="email"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="guestPhone">Phone Number *</Label>
+                    <Input
+                      id="guestPhone"
+                      name="guestPhone"
+                      placeholder="10-digit mobile number"
+                      value={guestPhone}
+                      onChange={(e) => setGuestPhone(e.target.value)}
+                      required
+                      type="tel"
+                    />
+                  </div>
                 </div>
                 <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
                   <span>Already have an account?</span>
@@ -473,12 +558,67 @@ export const CheckoutPage: React.FC = () => {
           {/* 2. Shipping & Billing Address Section */}
           <div className="border border-border/80 rounded-sm p-6 bg-card">
             <h2 className="font-serif italic text-2xl text-foreground mb-4">2. Delivery Address</h2>
-            {billingAddress ? (
+            {!user ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5 md:col-span-2">
+                  <Label htmlFor="guestAddressLine1">Address Line 1 *</Label>
+                  <Input
+                    id="guestAddressLine1"
+                    placeholder="House / Flat No., Building, Street"
+                    value={guestAddressLine1}
+                    onChange={(e) => setGuestAddressLine1(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5 md:col-span-2">
+                  <Label htmlFor="guestAddressLine2">Address Line 2 (Optional)</Label>
+                  <Input
+                    id="guestAddressLine2"
+                    placeholder="Area, Landmark"
+                    value={guestAddressLine2}
+                    onChange={(e) => setGuestAddressLine2(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="guestPostalCode">
+                    PIN Code * {isLookingUpPincode && <span className="text-[11px] text-primary">(Looking up...)</span>}
+                  </Label>
+                  <Input
+                    id="guestPostalCode"
+                    placeholder="6-digit PIN code"
+                    value={guestPostalCode}
+                    onChange={(e) => void handleGuestPincodeChange(e.target.value)}
+                    maxLength={6}
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="guestCity">City *</Label>
+                  <Input
+                    id="guestCity"
+                    placeholder="City"
+                    value={guestCity}
+                    onChange={(e) => setGuestCity(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5 md:col-span-2">
+                  <Label htmlFor="guestState">State *</Label>
+                  <Input
+                    id="guestState"
+                    placeholder="State"
+                    value={guestState}
+                    onChange={(e) => setGuestState(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+            ) : billingAddress ? (
               <div className="mb-4">
                 <AddressItem
                   actions={
                     <Button
-                      variant={'outline'}
+                      variant="outline"
                       size="sm"
                       disabled={isProcessingPayment}
                       onClick={(e) => {
@@ -492,18 +632,8 @@ export const CheckoutPage: React.FC = () => {
                   address={billingAddress}
                 />
               </div>
-            ) : user ? (
-              <CheckoutAddresses heading="Shipping address" setAddress={setBillingAddress} />
             ) : (
-              <CreateAddressModal
-                buttonText="Enter Delivery Address"
-                modalTitle="Add Delivery Address"
-                disabled={!effectiveEmail || Boolean(emailEditable)}
-                callback={(address) => {
-                  setBillingAddress(address)
-                }}
-                skipSubmission={true}
-              />
+              <CheckoutAddresses heading="Shipping address" setAddress={setBillingAddress} />
             )}
 
             {billingAddress && (

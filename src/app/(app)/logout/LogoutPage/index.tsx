@@ -1,44 +1,35 @@
 'use client'
 
 import { useAuth } from '@/providers/Auth'
-import Link from 'next/link'
-import React, { Fragment, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import React, { useEffect } from 'react'
+import { LoadingSpinner } from '@/components/LoadingSpinner'
 
-export const LogoutPage: React.FC = (props) => {
+export const LogoutPage: React.FC = () => {
   const { logout } = useAuth()
-  const [success, setSuccess] = useState('')
-  const [error, setError] = useState('')
+  const router = useRouter()
 
   useEffect(() => {
     const performLogout = async () => {
       try {
         await logout()
-        setSuccess('Logged out successfully.')
-      } catch (_) {
-        setError('You are already logged out.')
+      } catch {
+        // Ignore if already logged out
+      } finally {
+        router.replace('/')
+        router.refresh()
       }
     }
 
     void performLogout()
-  }, [logout])
+  }, [logout, router])
 
   return (
-    <Fragment>
-      {(error || success) && (
-        <div className="prose dark:prose-invert">
-          <h1>{error || success}</h1>
-          <p>
-            What would you like to do next?
-            <Fragment>
-              {' '}
-              <Link href="/search">Click here</Link>
-              {` to shop.`}
-            </Fragment>
-            {` To log back in, `}
-            <Link href="/login">click here</Link>.
-          </p>
-        </div>
-      )}
-    </Fragment>
+    <div className="flex flex-col items-center justify-center py-12 gap-4 text-center">
+      <LoadingSpinner />
+      <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+        Signing you out...
+      </p>
+    </div>
   )
 }

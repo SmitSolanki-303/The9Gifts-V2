@@ -314,18 +314,72 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 6. Resolve customer user if registered
-    let customerId: any = undefined
+    // 6. Resolve or auto-create customer user (respecting active session)
+    const { user: sessionUser } = await payload.auth({ headers: req.headers })
+    let customerId: any = sessionUser?.id || undefined
+    let autoLoginToken: string | undefined = undefined
+    let autoLoginUser: any = undefined
     const normalizedEmail = customerEmail.trim().toLowerCase()
-    const existingUser = await payload.find({
-      collection: 'users',
-      where: {
-        email: { equals: normalizedEmail },
-      },
-      limit: 1,
-    })
-    if (existingUser.docs?.length > 0) {
-      customerId = existingUser.docs[0].id
+
+    if (!customerId) {
+      const existingUser = await payload.find({
+        collection: 'users',
+        where: {
+          email: { equals: normalizedEmail },
+        },
+        limit: 1,
+      })
+
+      if (existingUser.docs?.length > 0) {
+        customerId = existingUser.docs[0].id
+      } else {
+        try {
+          const guestPassword = crypto.randomBytes(16).toString('hex')
+          const guestName =
+            [activeAddress?.firstName, activeAddress?.lastName].filter(Boolean).join(' ') ||
+            normalizedEmail.split('@')[0]
+
+          const createdUser = await payload.create({
+            collection: 'users',
+            data: {
+              email: normalizedEmail,
+              name: guestName,
+              password: guestPassword,
+              roles: ['customer'],
+            },
+            overrideAccess: true,
+          })
+          customerId = createdUser.id
+
+          // Save guest shipping address to their new account (non-blocking)
+          if (activeAddress?.addressLine1) {
+            try {
+              await payload.create({
+                collection: 'addresses' as any,
+                data: {
+                  ...activeAddress,
+                  customer: customerId,
+                } as any,
+                overrideAccess: true,
+              })
+            } catch (addrErr) {
+              console.error('Error saving guest address:', addrErr)
+            }
+          }
+
+          const loginResult = await payload.login({
+            collection: 'users',
+            data: {
+              email: normalizedEmail,
+              password: guestPassword,
+            },
+          })
+          autoLoginToken = loginResult.token
+          autoLoginUser = loginResult.user
+        } catch (guestErr) {
+          console.error('Error auto-creating guest customer:', guestErr)
+        }
+      }
     }
 
     const accessToken = crypto.randomUUID()
@@ -387,8 +441,9 @@ export async function POST(req: NextRequest) {
     }
 
     // 10. Send Order Confirmation Email (non-blocking if SMTP not configured)
+    const savedAccessToken = (createdOrder as any).accessToken || accessToken
     const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
-    const authQs = `email=${encodeURIComponent(normalizedEmail)}&accessToken=${encodeURIComponent(accessToken)}`
+    const authQs = `email=${encodeURIComponent(normalizedEmail)}&accessToken=${encodeURIComponent(savedAccessToken)}`
     const { subject, html } = buildOrderConfirmationEmail({
       orderId: createdOrder.id,
       amount: breakdown.grandTotal,
@@ -399,12 +454,26 @@ export async function POST(req: NextRequest) {
     })
     await sendEmailSafe(payload, { to: normalizedEmail, subject, html })
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       success: true,
       orderId: createdOrder.id,
-      accessToken,
+      accessToken: savedAccessToken,
+      ...(autoLoginUser ? { user: autoLoginUser } : {}),
       message: 'Payment verified and order placed successfully!',
     })
+
+    if (autoLoginToken) {
+      const cookiePrefix = payload.config.cookiePrefix || 'payload'
+      res.cookies.set(`${cookiePrefix}-token`, autoLoginToken, {
+        httpOnly: true,
+        path: '/',
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 60 * 60 * 24 * 14,
+      })
+    }
+
+    return res
   } catch (error: any) {
     console.error('Error verifying payment and creating order:', error)
     return NextResponse.json(

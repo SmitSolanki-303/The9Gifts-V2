@@ -9,6 +9,8 @@ import { redirect } from 'next/navigation'
 import { AddressListing } from '@/components/addresses/AddressListing'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 
+export const dynamic = 'force-dynamic'
+
 export default async function AddressesPage() {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
@@ -46,8 +48,8 @@ export default async function AddressesPage() {
 
   return (
     <>
-      <div className="border p-8 rounded-lg bg-primary-foreground">
-        <h1 className="text-3xl font-medium mb-8">Addresses</h1>
+      <div className="border border-border p-8 rounded-sm bg-card text-card-foreground">
+        <h1 className="text-3xl font-serif italic text-foreground mb-8">Addresses</h1>
 
         <div className="mb-8">
           <AddressListing />

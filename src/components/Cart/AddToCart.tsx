@@ -187,30 +187,9 @@ export function AddToCart({ product, customizationData }: Props) {
   const finalUnitPrice = baseUnitPrice * (1 - (activeDiscountPercentage / 100))
   const giftWrapAddon = customizationData?.giftWrap ? GIFT_WRAP_FEE_PAISE : 0
   const totalPrice = finalUnitPrice * quantity + giftWrapAddon
-  const isEnquiryOnly = (product as any).primaryCta === 'enquiry_quote' || baseUnitPrice <= 0
 
   const increaseQuantity = () => setQuantity((prev) => (prev < maxQuantity ? prev + 1 : prev))
   const decreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1))
-
-  if (isEnquiryOnly) {
-    return (
-      <div className="flex flex-col gap-4 mt-4 w-full">
-        <Button
-          aria-label="Enquiry / Request Quote"
-          className="w-full rounded-sm font-semibold tracking-widest uppercase h-12"
-          onClick={() => setIsQuoteModalOpen(true)}
-          type="button"
-        >
-          Enquiry / Request Bulk Quote
-        </Button>
-        <RequestQuoteModal
-          isOpen={isQuoteModalOpen}
-          setIsOpen={setIsQuoteModalOpen}
-          product={product}
-        />
-      </div>
-    )
-  }
 
   return (
     <div className="flex flex-col gap-6 mt-6">

@@ -6,6 +6,8 @@ import { getPayload } from 'payload'
 import { RenderParams } from '@/components/RenderParams'
 import { AccountNav } from '@/components/AccountNav'
 
+export const dynamic = 'force-dynamic'
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
