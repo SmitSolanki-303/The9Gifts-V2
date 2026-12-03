@@ -1,4 +1,4 @@
-import { slugField } from 'payload'
+import { slugField, type Where } from 'payload'
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
@@ -14,12 +14,42 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Content',
+    defaultColumns: ['title', 'parent', 'slug'],
   },
   fields: [
     {
       name: 'title',
       type: 'text',
       required: true,
+    },
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'categories',
+      index: true,
+      admin: {
+        description: 'Leave blank for a Main Category. Select a Main Category to make this a Subcategory.',
+      },
+      filterOptions: ({ id }): Where => {
+        if (id) {
+          return {
+            and: [
+              { id: { not_equals: id } },
+              { parent: { exists: false } },
+            ],
+          }
+        }
+        return { parent: { exists: false } }
+      },
+    },
+    {
+      name: 'displayOrder',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        description: 'Lower numbers appear first in menus and filters.',
+      },
     },
     {
       name: 'description',

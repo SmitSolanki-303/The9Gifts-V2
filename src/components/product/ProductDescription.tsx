@@ -58,12 +58,21 @@ export function ProductDescription({ product }: { product: Product }) {
     amount = product[priceField]
   }
 
+  const isEnquiryOnly =
+    (product as any).primaryCta === 'enquiry_quote' || (!hasVariants && (!amount || amount <= 0))
+  const customisationSummary = (product as any).customisationSummary as string | undefined
+  const moqNote = (product as any).moqNote as string | undefined
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl md:text-4xl font-serif italic text-foreground tracking-wide leading-tight">{product.title}</h1>
         <div className="text-lg md:text-xl font-sans font-medium text-muted-foreground">
-          {hasVariants ? (
+          {isEnquiryOnly ? (
+            <span className="text-xs uppercase tracking-widest font-semibold text-primary">
+              Custom Quotation / Bulk Enquiry
+            </span>
+          ) : hasVariants ? (
             <Price highestAmount={highestAmount} lowestAmount={lowestAmount} />
           ) : (
             <Price amount={amount} />
@@ -74,7 +83,33 @@ export function ProductDescription({ product }: { product: Product }) {
         <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-snug font-sans text-sm md:text-base line-clamp-4">
           <RichText className="" data={product.description} enableGutter={false} />
         </div>
+      ) : (product as any).shortDescription ? (
+        <p className="text-muted-foreground leading-snug font-sans text-sm md:text-base">
+          {(product as any).shortDescription}
+        </p>
       ) : null}
+
+      {(customisationSummary || moqNote) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border border-border/70 bg-muted/20 rounded-sm text-xs">
+          {customisationSummary && (
+            <div>
+              <span className="uppercase tracking-widest font-semibold text-muted-foreground block mb-1">
+                Customisation Options
+              </span>
+              <span className="text-foreground font-medium">{customisationSummary}</span>
+            </div>
+          )}
+          {moqNote && (
+            <div>
+              <span className="uppercase tracking-widest font-semibold text-muted-foreground block mb-1">
+                MOQ / Quantity
+              </span>
+              <span className="text-foreground font-medium">{moqNote}</span>
+            </div>
+          )}
+        </div>
+      )}
+
       <hr className="my-1" />
       {hasVariants && (
         <>
@@ -102,11 +137,13 @@ export function ProductDescription({ product }: { product: Product }) {
         />
       </Suspense>
 
-      <div className="flex items-center justify-between mt-4">
-        <Suspense fallback={null}>
-          <StockIndicator product={product} />
-        </Suspense>
-      </div>
+      {!isEnquiryOnly && (
+        <div className="flex items-center justify-between mt-4">
+          <Suspense fallback={null}>
+            <StockIndicator product={product} />
+          </Suspense>
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <Suspense fallback={null}>

@@ -53,17 +53,24 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
       </div>
 
       <div className="flex flex-col flex-grow justify-between p-6 bg-background">
-        <div className="font-sans text-lg font-medium text-foreground mb-2 group-hover:text-primary transition-colors">
-          {title}
+        <div>
+          <div className="font-sans text-lg font-medium text-foreground mb-1.5 group-hover:text-primary transition-colors">
+            {title}
+          </div>
+          {(product as any).shortDescription && (
+            <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
+              {(product as any).shortDescription}
+            </p>
+          )}
         </div>
 
-        {typeof price === 'number' ? (
+        {(product as any).primaryCta !== 'enquiry_quote' && typeof price === 'number' && price > 0 ? (
           <div className="font-mono text-muted-foreground mt-auto">
             <Price amount={price} />
           </div>
         ) : (
-          <div className="font-mono text-muted-foreground mt-auto">
-            From $0.00
+          <div className="text-xs uppercase tracking-widest font-semibold text-primary mt-auto">
+            Enquiry / Quote
           </div>
         )}
       </div>

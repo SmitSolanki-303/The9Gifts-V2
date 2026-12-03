@@ -43,7 +43,8 @@ export default async function ShopPage({ searchParams }: Props) {
     andConditions.push({
       or: [
         { title: { like: searchValue } },
-        { description: { like: searchValue } },
+        { shortDescription: { like: searchValue } },
+        { searchTags: { like: searchValue } },
       ],
     })
   }
@@ -74,15 +75,19 @@ export default async function ShopPage({ searchParams }: Props) {
       gallery: true,
       categories: true,
       priceInINR: true,
+      shortDescription: true,
+      primaryCta: true,
+      listingStatus: true,
     },
     sort,
     where: { and: andConditions },
-    limit: 50,
+    limit: 100,
   })
 
   // Fetch filter options
   const categoriesRes = await payload.find({
     collection: 'categories',
+    sort: 'displayOrder',
     limit: 100,
   })
   

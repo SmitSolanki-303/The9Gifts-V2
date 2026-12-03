@@ -292,6 +292,10 @@ export interface Order {
 export interface Product {
   id: number;
   title: string;
+  /**
+   * Concise catalogue summary shown on product cards, search results, and PDP.
+   */
+  shortDescription?: string | null;
   description?: {
     root: {
       type: string;
@@ -385,6 +389,23 @@ export interface Product {
   };
   categories?: (number | Category)[] | null;
   occasions?: (number | Occasion)[] | null;
+  /**
+   * Controls whether this product shows Enquiry/Quote or Add to Cart on the storefront.
+   */
+  primaryCta?: ('enquiry_quote' | 'add_to_cart' | 'both') | null;
+  listingStatus?: ('proposed' | 'active' | 'out_of_stock') | null;
+  /**
+   * e.g. "Confirm with supplier" or "Min. 25 units"
+   */
+  moqNote?: string | null;
+  /**
+   * Summary of customisation options (e.g. "Logo printing; name engraving").
+   */
+  customisationSummary?: string | null;
+  /**
+   * Comma-separated search keywords (e.g. "executive, pen, client gift").
+   */
+  searchTags?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -691,6 +712,14 @@ export interface ArchiveBlock {
 export interface Category {
   id: number;
   title: string;
+  /**
+   * Leave blank for a Main Category. Select a Main Category to make this a Subcategory.
+   */
+  parent?: (number | null) | Category;
+  /**
+   * Lower numbers appear first in menus and filters.
+   */
+  displayOrder?: number | null;
   /**
    * A brief description of this category (used for SEO and page header).
    */
@@ -2284,6 +2313,8 @@ export interface CategoriesBlockSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
+  parent?: T;
+  displayOrder?: T;
   description?: T;
   heroImage?: T;
   generateSlug?: T;
@@ -2608,6 +2639,7 @@ export interface VariantOptionsSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
+  shortDescription?: T;
   description?: T;
   gallery?:
     | T
@@ -2658,6 +2690,11 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   categories?: T;
   occasions?: T;
+  primaryCta?: T;
+  listingStatus?: T;
+  moqNote?: T;
+  customisationSummary?: T;
+  searchTags?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;

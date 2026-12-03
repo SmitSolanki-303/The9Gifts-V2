@@ -24,7 +24,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   ...defaultCollection,
   admin: {
     ...defaultCollection?.admin,
-    defaultColumns: ['title', 'enableVariants', '_status', 'variants.variants'],
+    defaultColumns: ['title', 'categories', 'primaryCta', 'listingStatus', '_status'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -51,10 +51,22 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
     gallery: true,
     priceInINR: true,
     inventory: true,
+    shortDescription: true,
+    primaryCta: true,
+    listingStatus: true,
+    moqNote: true,
+    categories: true,
     meta: true,
   },
   fields: [
     { name: 'title', type: 'text', required: true },
+    {
+      name: 'shortDescription',
+      type: 'textarea',
+      admin: {
+        description: 'Concise catalogue summary shown on product cards, search results, and PDP.',
+      },
+    },
     {
       type: 'tabs',
       tabs: [
@@ -365,6 +377,58 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
       },
       hasMany: true,
       relationTo: 'occasions',
+    },
+    {
+      name: 'primaryCta',
+      type: 'select',
+      defaultValue: 'add_to_cart',
+      options: [
+        { label: 'Enquiry / Quote', value: 'enquiry_quote' },
+        { label: 'Add to Cart', value: 'add_to_cart' },
+        { label: 'Both (Add to Cart + Quote)', value: 'both' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'Controls whether this product shows Enquiry/Quote or Add to Cart on the storefront.',
+      },
+    },
+    {
+      name: 'listingStatus',
+      type: 'select',
+      defaultValue: 'active',
+      options: [
+        { label: 'Proposed – confirm availability', value: 'proposed' },
+        { label: 'Active / Available', value: 'active' },
+        { label: 'Out of Stock', value: 'out_of_stock' },
+      ],
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'moqNote',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'e.g. "Confirm with supplier" or "Min. 25 units"',
+      },
+    },
+    {
+      name: 'customisationSummary',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'Summary of customisation options (e.g. "Logo printing; name engraving").',
+      },
+    },
+    {
+      name: 'searchTags',
+      type: 'text',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Comma-separated search keywords (e.g. "executive, pen, client gift").',
+      },
     },
     slugField(),
   ],

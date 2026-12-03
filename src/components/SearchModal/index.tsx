@@ -43,7 +43,10 @@ export function SearchModal({ isOpen, setIsOpen }: SearchModalProps) {
     setIsSearching(true)
     timeoutRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/products?where[or][0][title][like]=${query}&where[or][1][description][like]=${query}&limit=5`)
+        const q = encodeURIComponent(query)
+        const res = await fetch(
+          `/api/products?where[or][0][title][like]=${q}&where[or][1][searchTags][like]=${q}&where[or][2][shortDescription][like]=${q}&limit=8`,
+        )
         const data = await res.json()
         setResults(data.docs || [])
       } catch (err) {
