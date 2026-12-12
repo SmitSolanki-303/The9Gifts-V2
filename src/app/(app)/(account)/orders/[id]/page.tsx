@@ -239,6 +239,9 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="font-serif italic text-3xl text-foreground">{`Order #${order.id}`}</h1>
               {order.status && <OrderStatus className="text-xs" status={order.status} />}
+              <span className="inline-flex items-center px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 rounded-sm">
+                {order.paymentStatus || 'Payment Complete (Online)'}
+              </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
@@ -246,6 +249,9 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
                 <time dateTime={order.createdAt} className="text-foreground font-medium">
                   {formatDateTime({ date: order.createdAt, format: 'MMMM dd, yyyy' })}
                 </time>
+              </span>
+              <span>
+                Mode: <span className="text-foreground font-medium">{order.paymentMethod || 'Online (Razorpay)'}</span>
               </span>
               {order.razorpayPaymentId && (
                 <span className="font-mono">
@@ -456,6 +462,27 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
                     amount={order.amount}
                     currencyCode={order.currency ?? undefined}
                   />
+                )}
+              </div>
+
+              <div className="pt-3 mt-2 border-t border-border/60 space-y-1.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Payment Status</span>
+                  <span className="font-semibold text-emerald-700">
+                    {order.paymentStatus || 'Payment Complete (Online)'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Payment Mode</span>
+                  <span className="text-foreground font-medium">
+                    {order.paymentMethod || 'Online (Razorpay)'}
+                  </span>
+                </div>
+                {order.razorpayPaymentId && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Transaction ID</span>
+                    <span className="font-mono text-foreground">{order.razorpayPaymentId}</span>
+                  </div>
                 )}
               </div>
             </div>

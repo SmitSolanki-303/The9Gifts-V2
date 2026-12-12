@@ -6,6 +6,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import Link from 'next/link'
 import React, { Suspense } from 'react'
 import { LogoIcon } from '@/components/icons/logo'
+import { NewsletterForm } from '@/components/Footer/NewsletterForm'
 
 const { COMPANY_NAME, SITE_NAME } = process.env
 
@@ -50,7 +51,8 @@ export async function Footer() {
             <FooterMenu menu={menu} />
           </Suspense>
 
-          <div className="flex flex-col items-start gap-4 md:items-end">
+          <div className="flex flex-col items-start gap-6 md:items-end">
+            <NewsletterForm />
             <ThemeSelector />
           </div>
         </div>

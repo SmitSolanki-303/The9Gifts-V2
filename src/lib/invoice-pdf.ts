@@ -186,6 +186,24 @@ export function generateOrderInvoicePDF(order: any): Uint8Array {
   doc.line(summaryXLabel, y - 8, summaryXValue, y - 8)
   addSummaryRow('Grand Total:', formatINRPlain(order.amount), true)
 
+  // Online Payment Confirmation Details
+  y += 14
+  doc.setFillColor(246, 251, 248)
+  doc.setDrawColor(209, 235, 220)
+  const paymentBoxHeight = order.razorpayPaymentId ? 56 : 42
+  doc.rect(margin, y, pageWidth - margin * 2, paymentBoxHeight, 'FD')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  doc.setTextColor(21, 128, 61)
+  doc.text(`Payment Status: ${order.paymentStatus || 'Payment Complete (Online)'}`, margin + 12, y + 16)
+  doc.setFont('helvetica', 'normal')
+  doc.setTextColor(40)
+  doc.text(`Payment Mode: ${order.paymentMethod || 'Online (Razorpay)'}`, margin + 12, y + 31)
+  if (order.razorpayPaymentId) {
+    doc.text(`Transaction Ref: ${order.razorpayPaymentId}`, margin + 12, y + 46)
+  }
+  doc.setTextColor(20)
+
   // Footer
   y = doc.internal.pageSize.getHeight() - 40
   doc.setFont('helvetica', 'normal')

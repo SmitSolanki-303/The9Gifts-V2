@@ -7,6 +7,7 @@ import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
+import { buildWelcomeEmail, sendEmailSafe } from '@/lib/emails'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -25,6 +26,22 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 1209600,
+  },
+  hooks: {
+    afterChange: [
+      async ({ doc, operation, req }) => {
+        if (operation === 'create' && doc?.email && !req.context?.skipWelcomeEmail) {
+          const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+          const { subject, html } = buildWelcomeEmail({
+            name: doc.name,
+            accountUrl: `${baseUrl}/account`,
+            resetPasswordUrl: `${baseUrl}/forgot-password`,
+          })
+          void sendEmailSafe(req.payload, { to: doc.email, subject, html })
+        }
+        return doc
+      },
+    ],
   },
   fields: [
     {

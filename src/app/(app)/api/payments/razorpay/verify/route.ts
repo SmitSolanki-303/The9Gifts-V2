@@ -3,7 +3,12 @@ import crypto from 'crypto'
 import { getPayload, type Payload } from 'payload'
 import configPromise from '@payload-config'
 import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
-import { buildOrderConfirmationEmail, sendEmailSafe } from '@/lib/emails'
+import {
+  buildAdminNewOrderEmail,
+  buildOrderConfirmationEmail,
+  getAdminAlertEmail,
+  sendEmailSafe,
+} from '@/lib/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +17,61 @@ function timingSafeHexEqual(a: string, b: string): boolean {
   const bufB = Buffer.from(b, 'utf8')
   if (bufA.length !== bufB.length) return false
   return crypto.timingSafeEqual(bufA, bufB)
+}
+
+async function fetchRazorpayPaymentDetails(
+  paymentId?: string,
+  keyId?: string,
+  keySecret?: string,
+): Promise<{ paymentMethod: string; paymentStatus: string }> {
+  const fallback = { paymentMethod: 'Online (Razorpay)', paymentStatus: 'Payment Complete (Online)' }
+  if (!paymentId || !keyId || !keySecret || keyId.includes('placeholder')) return fallback
+
+  try {
+    const authHeader = 'Basic ' + Buffer.from(`${keyId}:${keySecret}`).toString('base64')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 3500)
+    const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: authHeader },
+      signal: controller.signal,
+    })
+    clearTimeout(timeout)
+    if (!res.ok) return fallback
+
+    const data = (await res.json()) as any
+    const method = String(data?.method || '').toLowerCase()
+    let paymentMethod = 'Online (Razorpay)'
+
+    if (method === 'upi') {
+      paymentMethod = data?.vpa ? `UPI (${data.vpa})` : 'UPI'
+    } else if (method === 'card') {
+      const cardMeta = [data?.card?.network, data?.card?.last4 ? `•••• ${data.card.last4}` : '']
+        .filter(Boolean)
+        .join(' ')
+      paymentMethod = cardMeta ? `Card (${cardMeta})` : 'Card'
+    } else if (method === 'netbanking') {
+      paymentMethod = data?.bank ? `Netbanking (${data.bank})` : 'Netbanking'
+    } else if (method === 'wallet') {
+      paymentMethod = data?.wallet ? `Wallet (${data.wallet})` : 'Wallet'
+    } else if (method === 'emi') {
+      paymentMethod = 'EMI'
+    } else if (method === 'paylater') {
+      paymentMethod = data?.wallet ? `Pay Later (${data.wallet})` : 'Pay Later'
+    } else if (method) {
+      paymentMethod = method.charAt(0).toUpperCase() + method.slice(1)
+    }
+
+    const paymentStatus =
+      data?.status === 'captured'
+        ? 'Payment Complete (Captured)'
+        : data?.status === 'authorized'
+          ? 'Payment Complete (Authorized)'
+          : 'Payment Complete (Online)'
+
+    return { paymentMethod, paymentStatus }
+  } catch {
+    return fallback
+  }
 }
 
 async function calculateServerTotals(
@@ -24,6 +84,7 @@ async function calculateServerTotals(
   let volumeDiscount = 0
   const validatedItems: Array<{
     product: number | string
+    productTitle?: string
     variant?: number | string
     quantity: number
     customizationData?: any
@@ -112,6 +173,7 @@ async function calculateServerTotals(
 
     validatedItems.push({
       product: product.id,
+      productTitle: product.title,
       ...(variantId ? { variant: variantId } : {}),
       quantity,
       ...(item.customizationData ? { customizationData: item.customizationData } : {}),
@@ -383,12 +445,15 @@ export async function POST(req: NextRequest) {
     }
 
     const accessToken = crypto.randomUUID()
+    const { paymentMethod, paymentStatus } = isDevMock
+      ? { paymentMethod: 'Simulated Online Payment', paymentStatus: 'Payment Complete (Test)' }
+      : await fetchRazorpayPaymentDetails(razorpay_payment_id, keyId, keySecret)
 
     // 7. Create Order in Payload CMS
     const createdOrder = await payload.create({
       collection: 'orders' as any,
       data: {
-        items: validatedItems.map(({ inventoryTarget: _inv, ...item }) => item),
+        items: validatedItems.map(({ inventoryTarget: _inv, productTitle: _title, ...item }) => item),
         amount: grandTotal,
         subtotalAmount: breakdown.subtotal,
         discountAmount: breakdown.volumeDiscount + breakdown.couponDiscount,
@@ -405,6 +470,8 @@ export async function POST(req: NextRequest) {
         companyName: companyName || undefined,
         gstin: gstin ? String(gstin).trim().toUpperCase() : undefined,
         fulfillmentStatus: 'confirmed',
+        paymentStatus,
+        paymentMethod,
         razorpayOrderId: razorpay_order_id || undefined,
         razorpayPaymentId: razorpay_payment_id || undefined,
       } as any,
@@ -449,10 +516,44 @@ export async function POST(req: NextRequest) {
       amount: breakdown.grandTotal,
       gstAmount: breakdown.gstAmount,
       shippingAmount: breakdown.shippingAmount,
+      paymentStatus,
+      paymentMethod,
+      paymentId: razorpay_payment_id || undefined,
       orderUrl: `${baseUrl}/orders/${createdOrder.id}?${authQs}`,
       invoiceUrl: `${baseUrl}/api/orders/${createdOrder.id}/invoice?${authQs}`,
     })
     void sendEmailSafe(payload, { to: normalizedEmail, subject, html })
+
+    // 11. Notify Admin (info@the9gifts.com) about the new order
+    const customerFullName = [activeAddress?.firstName, activeAddress?.lastName]
+      .filter(Boolean)
+      .join(' ')
+    const totalUnits = validatedItems.reduce((sum, item) => sum + (item.quantity || 1), 0)
+    const itemsSummary = validatedItems
+      .map((item) => `${item.quantity}× ${item.productTitle || 'Item'}`)
+      .join(', ')
+    const hasCustomization = validatedItems.some((item) => Boolean(item.customizationData))
+    const shippingCity = [activeAddress?.city, activeAddress?.state].filter(Boolean).join(', ')
+
+    const adminEmail = buildAdminNewOrderEmail({
+      orderId: createdOrder.id,
+      customerName: customerFullName || normalizedEmail.split('@')[0],
+      customerEmail: normalizedEmail,
+      customerPhone: activeAddress?.phone,
+      amount: breakdown.grandTotal,
+      companyName,
+      gstin,
+      itemCount: validatedItems.length,
+      totalUnits,
+      itemsSummary,
+      hasCustomization,
+      shippingCity,
+      paymentStatus,
+      paymentMethod,
+      paymentId: razorpay_payment_id || undefined,
+      adminOrderUrl: `${baseUrl}/admin/collections/orders/${createdOrder.id}`,
+    })
+    void sendEmailSafe(payload, { to: getAdminAlertEmail(), ...adminEmail })
 
     const res = NextResponse.json({
       success: true,

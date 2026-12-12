@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import crypto from 'crypto'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { buildPaymentFailedEmail, buildRefundProcessedEmail, sendEmailSafe } from '@/lib/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,6 +61,11 @@ export async function POST(req: NextRequest) {
 
       if (orders.docs.length > 0) {
         const order = orders.docs[0]
+        const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+        let customerEmail = order.customerEmail
+        if (!customerEmail && order.customer && typeof order.customer === 'object') {
+          customerEmail = order.customer.email
+        }
 
         if (event.event === 'payment.captured' || event.event === 'order.paid') {
           await payload.update({
@@ -76,12 +82,30 @@ export async function POST(req: NextRequest) {
             id: order.id,
             data: { status: 'cancelled' } as any,
           })
+          if (customerEmail) {
+            const { subject, html } = buildPaymentFailedEmail({
+              orderId: order.id,
+              checkoutUrl: `${baseUrl}/checkout`,
+            })
+            void sendEmailSafe(payload, { to: customerEmail, subject, html })
+          }
         } else if (event.event === 'refund.processed') {
           await payload.update({
             collection: 'orders' as any,
             id: order.id,
             data: { status: 'refunded' } as any,
           })
+          if (customerEmail) {
+            const qs = order.accessToken
+              ? `?email=${encodeURIComponent(customerEmail)}&accessToken=${encodeURIComponent(order.accessToken)}`
+              : ''
+            const { subject, html } = buildRefundProcessedEmail({
+              orderId: order.id,
+              amount: refundEntity?.amount ?? order.amount,
+              orderUrl: `${baseUrl}/orders/${order.id}${qs}`,
+            })
+            void sendEmailSafe(payload, { to: customerEmail, subject, html })
+          }
         }
       }
     }

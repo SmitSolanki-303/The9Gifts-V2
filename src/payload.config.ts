@@ -25,6 +25,7 @@ import { Users } from '@/collections/Users'
 import { Quotes } from '@/collections/Quotes'
 import { Occasions } from '@/collections/Occasions'
 import { Reviews } from '@/collections/Reviews'
+import { Subscribers } from '@/collections/Subscribers'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { LandingConfig } from '@/globals/LandingConfig'
@@ -51,7 +52,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, CronLogs, Coupons, Quotes, Occasions, Reviews],
+  collections: [Users, Pages, Categories, Media, CronLogs, Coupons, Quotes, Occasions, Reviews, Subscribers],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',

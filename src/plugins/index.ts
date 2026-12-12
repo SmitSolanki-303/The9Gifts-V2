@@ -15,7 +15,13 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
-import { buildOrderStatusEmail, sendEmailSafe } from '@/lib/emails'
+import {
+  buildAdminFormSubmissionEmail,
+  buildContactAutoReplyEmail,
+  buildOrderStatusEmail,
+  getAdminAlertEmail,
+  sendEmailSafe,
+} from '@/lib/emails'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | The9Gifts` : 'The9Gifts | Luxury Corporate & Bespoke Gifting'
@@ -44,6 +50,32 @@ export const plugins: Plugin[] = [
       },
       admin: {
         group: 'Content',
+      },
+      hooks: {
+        afterChange: [
+          async ({ doc, operation, req }) => {
+            if (operation !== 'create' || !Array.isArray(doc?.submissionData)) return doc
+            const fields = doc.submissionData as Array<{ field?: string; value?: string }>
+            const emailEntry = fields.find(
+              (f) => f.field?.toLowerCase().includes('email') || (f.value && f.value.includes('@')),
+            )
+            const nameEntry = fields.find((f) => f.field?.toLowerCase().includes('name'))
+            const formTitle =
+              doc.form && typeof doc.form === 'object' ? doc.form.title : undefined
+
+            if (emailEntry?.value) {
+              const { subject, html } = buildContactAutoReplyEmail({
+                name: nameEntry?.value,
+                formTitle,
+              })
+              void sendEmailSafe(req.payload, { to: emailEntry.value.trim(), subject, html })
+            }
+
+            const adminFormEmail = buildAdminFormSubmissionEmail({ formTitle, fields })
+            void sendEmailSafe(req.payload, { to: getAdminAlertEmail(), ...adminFormEmail })
+            return doc
+          },
+        ],
       },
     },
     formOverrides: {
@@ -212,6 +244,23 @@ export const plugins: Plugin[] = [
               { name: 'awbNumber', type: 'text', label: 'Tracking AWB Number' },
               { name: 'trackingUrl', type: 'text', label: 'Courier Tracking URL' },
             ]
+          },
+          {
+            type: 'row',
+            fields: [
+              {
+                name: 'paymentStatus',
+                type: 'text',
+                label: 'Payment Status',
+                admin: { readOnly: true },
+              },
+              {
+                name: 'paymentMethod',
+                type: 'text',
+                label: 'Payment Mode',
+                admin: { readOnly: true },
+              },
+            ],
           },
           {
             type: 'row',

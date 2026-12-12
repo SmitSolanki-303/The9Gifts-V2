@@ -81,6 +81,7 @@ export interface Config {
     quotes: Quote;
     occasions: Occasion;
     reviews: Review;
+    subscribers: Subscriber;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -119,6 +120,7 @@ export interface Config {
     quotes: QuotesSelect<false> | QuotesSelect<true>;
     occasions: OccasionsSelect<false> | OccasionsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -279,6 +281,8 @@ export interface Order {
   gstin?: string | null;
   awbNumber?: string | null;
   trackingUrl?: string | null;
+  paymentStatus?: string | null;
+  paymentMethod?: string | null;
   razorpayOrderId?: string | null;
   razorpayPaymentId?: string | null;
   accessToken?: string | null;
@@ -1651,6 +1655,18 @@ export interface Review {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  status?: ('subscribed' | 'unsubscribed') | null;
+  source?: ('footer' | 'checkout' | 'admin') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1725,6 +1741,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reviews';
         value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2425,6 +2445,17 @@ export interface ReviewsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  status?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2770,6 +2801,8 @@ export interface OrdersSelect<T extends boolean = true> {
   gstin?: T;
   awbNumber?: T;
   trackingUrl?: T;
+  paymentStatus?: T;
+  paymentMethod?: T;
   razorpayOrderId?: T;
   razorpayPaymentId?: T;
   accessToken?: T;

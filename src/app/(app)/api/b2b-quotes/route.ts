@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { buildQuoteConfirmationEmail, sendEmailSafe } from '@/lib/emails'
+import {
+  buildAdminNewQuoteEmail,
+  buildQuoteConfirmationEmail,
+  getAdminAlertEmail,
+  sendEmailSafe,
+} from '@/lib/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -68,7 +73,31 @@ export async function POST(req: NextRequest) {
       companyName,
       quantity: parseInt(quantity, 10),
     })
-    await sendEmailSafe(payload, { to: email, subject, html })
+    void sendEmailSafe(payload, { to: email, subject, html })
+
+    const productTitle =
+      typeof (createdQuote as any).product === 'object'
+        ? (createdQuote as any).product?.title
+        : typeof product === 'string' && !/^\d+$/.test(product)
+          ? product
+          : undefined
+
+    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+    const adminQuoteEmail = buildAdminNewQuoteEmail({
+      quoteId: createdQuote.id,
+      quoteNumber,
+      customerName,
+      companyName,
+      email,
+      phone,
+      productTitle,
+      quantity: parseInt(quantity, 10),
+      budgetPerUnit: budgetPerUnit ? parseFloat(budgetPerUnit) : undefined,
+      targetDeliveryDate: targetDeliveryDate || undefined,
+      customizationNotes,
+      adminQuoteUrl: `${baseUrl}/admin/collections/quotes/${createdQuote.id}`,
+    })
+    void sendEmailSafe(payload, { to: getAdminAlertEmail(), ...adminQuoteEmail })
 
     return NextResponse.json({
       success: true,
