@@ -29,6 +29,7 @@ import { Subscribers } from '@/collections/Subscribers'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { LandingConfig } from '@/globals/LandingConfig'
+import { WebsiteSettings } from '@/globals/WebsiteSettings'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -113,7 +114,7 @@ export default buildConfig({
     : {}),
 
   endpoints: [],
-  globals: [Header, Footer, LandingConfig],
+  globals: [Header, Footer, LandingConfig, WebsiteSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

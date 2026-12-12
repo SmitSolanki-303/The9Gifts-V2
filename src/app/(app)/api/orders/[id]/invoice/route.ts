@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { checkRole } from '@/access/utilities'
 import { generateOrderInvoicePDF } from '@/lib/invoice-pdf'
+import { getWebsiteSettings } from '@/lib/website-settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,7 +50,8 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 403 })
     }
 
-    const pdfBytes = generateOrderInvoicePDF(order)
+    const settings = await getWebsiteSettings(payload)
+    const pdfBytes = generateOrderInvoicePDF(order, settings)
     return new NextResponse(Buffer.from(pdfBytes), {
       status: 200,
       headers: {

@@ -319,9 +319,10 @@ export function buildPromotionalCampaignEmail({
   return { subject, html }
 }
 
-export function getAdminAlertEmail(): string {
+export function getAdminAlertEmail(websiteContactEmail?: string | null): string {
   return (
     process.env.ADMIN_NOTIFICATION_EMAIL ||
+    websiteContactEmail ||
     process.env.SMTP_FROM ||
     process.env.SMTP_USER ||
     'info@the9gifts.com'

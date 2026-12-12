@@ -8,6 +8,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Providers } from '@/providers'
 import { Inter, Space_Grotesk, Playfair_Display } from 'next/font/google'
 import React from 'react'
+import { getWebsiteSettings } from '@/lib/website-settings'
 import './globals.css'
 
 const spaceGrotesk = Space_Grotesk({
@@ -46,15 +47,18 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const settings = await getWebsiteSettings()
+  const initialTheme = settings.themeMode === 'dark' ? 'dark' : 'light'
+
   return (
     <html
       className={[spaceGrotesk.variable, inter.variable, playfair.variable].filter(Boolean).join(' ')}
       lang="en"
-      data-theme="light"
+      data-theme={initialTheme}
       suppressHydrationWarning
     >
       <body>
-        <Providers>
+        <Providers themeMode={settings.themeMode} websiteSettings={settings}>
           <AdminBar />
           <LivePreviewListener />
 

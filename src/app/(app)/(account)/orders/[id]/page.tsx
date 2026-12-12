@@ -23,7 +23,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { OrderStatus } from '@/components/OrderStatus'
 import { AddressItem } from '@/components/addresses/AddressItem'
-import { BUSINESS_HOME_STATE } from '@/lib/pricing'
+import { getWebsiteSettings } from '@/lib/website-settings'
 import clsx from 'clsx'
 
 export const dynamic = 'force-dynamic'
@@ -163,6 +163,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
   const statusList = FULFILLMENT_STEPS.map((s) => s.value)
   const currentStepIdx = Math.max(0, statusList.indexOf(order.fulfillmentStatus || 'confirmed'))
 
+  const settings = await getWebsiteSettings(payload)
   const subtotal = order.subtotalAmount ?? order.amount ?? 0
   const discount = order.discountAmount ?? 0
   const giftWrap = order.giftWrapAmount ?? 0
@@ -170,7 +171,8 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
   const gst = order.gstAmount ?? 0
   const shippingState = order.shippingAddress?.state || ''
   const isIntraState =
-    Boolean(shippingState) && String(shippingState).trim().toLowerCase() === BUSINESS_HOME_STATE
+    Boolean(shippingState) &&
+    String(shippingState).trim().toLowerCase() === settings.sellerHomeState
   const cgst = isIntraState ? Math.round(gst / 2) : 0
   const sgst = isIntraState ? gst - cgst : 0
 

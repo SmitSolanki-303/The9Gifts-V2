@@ -144,11 +144,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'landing-config': LandingConfig;
+    'website-settings': WebsiteSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'landing-config': LandingConfigSelect<false> | LandingConfigSelect<true>;
+    'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1239,8 +1241,12 @@ export interface ClientLogosBlock {
 export interface ContactBlock {
   title: string;
   subtitle?: string | null;
-  whatsappNumber: string;
-  emailAddress: string;
+  /**
+   * Automatically pulls Email, Phone/WhatsApp, and Address from Settings → Website Settings.
+   */
+  useCentralizedContact?: boolean | null;
+  whatsappNumber?: string | null;
+  emailAddress?: string | null;
   physicalAddress?: {
     root: {
       type: string;
@@ -2260,6 +2266,7 @@ export interface ClientLogosBlockSelect<T extends boolean = true> {
 export interface ContactBlockSelect<T extends boolean = true> {
   title?: T;
   subtitle?: T;
+  useCentralizedContact?: T;
   whatsappNumber?: T;
   emailAddress?: T;
   physicalAddress?: T;
@@ -2995,6 +3002,51 @@ export interface LandingConfig {
   createdAt?: string | null;
 }
 /**
+ * Centralized store identity, theme mode, contact details, and Seller GST / Invoice configuration.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-settings".
+ */
+export interface WebsiteSetting {
+  id: number;
+  brandName: string;
+  brandTagline?: string | null;
+  brandDescription?: string | null;
+  /**
+   * Optional custom logo shown in Header, Footer, and Invoices. Falls back to the default monogram if empty.
+   */
+  brandLogo?: (number | null) | Media;
+  /**
+   * Control whether visitors see Light mode, Dark mode, or can switch between both.
+   */
+  themeMode: 'light' | 'dark' | 'both';
+  /**
+   * Used centrally across Footer, Legal pages, and Admin/Customer references.
+   */
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  whatsappNumber?: string | null;
+  businessAddress?: string | null;
+  /**
+   * Printed as the supplier name on Tax & Proforma PDF Invoices.
+   */
+  sellerLegalName?: string | null;
+  /**
+   * Printed on Tax & Proforma PDF Invoices.
+   */
+  sellerGstin?: string | null;
+  /**
+   * Printed on Tax & Proforma PDF Invoices.
+   */
+  sellerAddress?: string | null;
+  /**
+   * Orders shipped to this state use CGST (9%) + SGST (9%); other states use IGST (18%).
+   */
+  sellerHomeState?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -3081,6 +3133,28 @@ export interface LandingConfigSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-settings_select".
+ */
+export interface WebsiteSettingsSelect<T extends boolean = true> {
+  brandName?: T;
+  brandTagline?: T;
+  brandDescription?: T;
+  brandLogo?: T;
+  themeMode?: T;
+  contactEmail?: T;
+  contactPhone?: T;
+  whatsappNumber?: T;
+  businessAddress?: T;
+  sellerLegalName?: T;
+  sellerGstin?: T;
+  sellerAddress?: T;
+  sellerHomeState?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

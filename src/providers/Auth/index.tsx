@@ -67,31 +67,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [])
 
   const login = useCallback<Login>(async (args) => {
-    try {
-      const res = await fetch('/api/users/login', {
-        body: JSON.stringify({
-          email: args.email,
-          password: args.password,
-        }),
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        method: 'POST',
-      })
+    const res = await fetch('/api/users/login', {
+      body: JSON.stringify({
+        email: args.email,
+        password: args.password,
+      }),
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+    })
 
-      if (res.ok) {
-        const { errors, user } = await res.json()
-        if (errors) throw new Error(errors[0].message)
-        setUser(user)
-        setStatus('loggedIn')
-        return user
-      }
+    const data = await res.json().catch(() => null)
 
-      throw new Error('Invalid login')
-    } catch (e) {
-      throw new Error('An error occurred while attempting to login.')
+    if (res.ok) {
+      if (data?.errors?.length) throw new Error(data.errors[0].message)
+      setUser(data?.user)
+      setStatus('loggedIn')
+      return data?.user
     }
+
+    throw new Error(
+      data?.errors?.[0]?.message || data?.message || 'The email or password provided is incorrect.',
+    )
   }, [])
 
   const logout = useCallback<Logout>(async () => {

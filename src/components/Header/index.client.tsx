@@ -2,6 +2,7 @@
 import { Cart } from '@/components/Cart'
 import { OpenCartButton } from '@/components/Cart/OpenCart'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Suspense, useState } from 'react'
 
 import { LogoIcon } from '@/components/icons/logo'
@@ -22,9 +23,17 @@ import type { Header } from 'src/payload-types'
 
 type Props = {
   header: Header
+  brandName?: string
+  brandLogoUrl?: string | null
+  brandLogoAlt?: string | null
 }
 
-export function HeaderClient({ header }: Props) {
+export function HeaderClient({
+  header,
+  brandName = 'The9Gifts',
+  brandLogoUrl,
+  brandLogoAlt,
+}: Props) {
   const menu = header.navItems || []
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -83,11 +92,21 @@ export function HeaderClient({ header }: Props) {
               <Link
                 className="flex items-center space-x-3 py-1 group"
                 href="/"
-                aria-label="The9Gifts home"
+                aria-label={`${brandName} home`}
               >
-                <LogoIcon className="h-9 w-9 rounded-sm object-contain transition-transform duration-300 group-hover:scale-105" />
+                {brandLogoUrl ? (
+                  <Image
+                    src={brandLogoUrl}
+                    alt={brandLogoAlt || brandName}
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 rounded-sm object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <LogoIcon className="h-9 w-9 rounded-sm object-contain transition-transform duration-300 group-hover:scale-105" />
+                )}
                 <span className="font-serif italic text-xl tracking-wide text-foreground">
-                  The9Gifts
+                  {brandName}
                 </span>
               </Link>
             </div>

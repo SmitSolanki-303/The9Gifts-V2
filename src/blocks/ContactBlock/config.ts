@@ -22,18 +22,37 @@ export const ContactBlock: Block = {
       type: 'text',
     },
     {
+      name: 'useCentralizedContact',
+      type: 'checkbox',
+      label: 'Use Centralized Website Settings (Email, Phone, Address)',
+      defaultValue: true,
+      admin: {
+        description:
+          'Automatically pulls Email, Phone/WhatsApp, and Address from Settings → Website Settings.',
+      },
+    },
+    {
       name: 'whatsappNumber',
       type: 'text',
-      required: true,
+      required: false,
+      admin: {
+        condition: (_, siblingData) => siblingData?.useCentralizedContact === false,
+      },
     },
     {
       name: 'emailAddress',
       type: 'text',
-      required: true,
+      required: false,
+      admin: {
+        condition: (_, siblingData) => siblingData?.useCentralizedContact === false,
+      },
     },
     {
       name: 'physicalAddress',
       type: 'richText',
+      admin: {
+        condition: (_, siblingData) => siblingData?.useCentralizedContact === false,
+      },
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [

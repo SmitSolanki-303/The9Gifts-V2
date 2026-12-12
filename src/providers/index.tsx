@@ -6,12 +6,36 @@ import React from 'react'
 import { SonnerProvider } from '@/providers/Sonner'
 import { HeaderThemeProvider } from './HeaderTheme'
 import { ThemeProvider } from './Theme'
+import type { ThemeMode } from './Theme/types'
+import { WebsiteSettingsProvider } from './WebsiteSettings'
+import type { ResolvedWebsiteSettings } from '@/lib/website-settings'
 
 export const Providers: React.FC<{
   children: React.ReactNode
-}> = ({ children }) => {
+  themeMode?: ThemeMode
+  websiteSettings?: ResolvedWebsiteSettings
+}> = ({ children, themeMode = 'light', websiteSettings }) => {
+  const resolvedSettings: ResolvedWebsiteSettings = websiteSettings ?? {
+    brandName: 'The9Gifts',
+    brandTagline: 'Bespoke Brilliance',
+    brandDescription:
+      'A private atelier of curated gifts — crafted for presence, ceremony, and lasting memory.',
+    brandLogoUrl: null,
+    brandLogoAlt: 'The9Gifts',
+    themeMode,
+    contactEmail: 'info@the9gifts.com',
+    contactPhone: '',
+    whatsappNumber: '',
+    businessAddress: 'Mumbai, Maharashtra, India',
+    sellerLegalName: 'The9Gifts Private Atelier',
+    sellerGstin: '27AABCT0000A1Z5',
+    sellerAddress: 'Mumbai, Maharashtra, India',
+    sellerHomeState: 'maharashtra',
+  }
+
   return (
-    <ThemeProvider>
+    <WebsiteSettingsProvider settings={resolvedSettings}>
+      <ThemeProvider themeMode={themeMode}>
       <AuthProvider>
         <HeaderThemeProvider>
           <SonnerProvider />
@@ -56,5 +80,6 @@ export const Providers: React.FC<{
         </HeaderThemeProvider>
       </AuthProvider>
     </ThemeProvider>
+    </WebsiteSettingsProvider>
   )
 }

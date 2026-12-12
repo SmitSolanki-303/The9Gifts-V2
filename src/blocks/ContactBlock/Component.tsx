@@ -11,6 +11,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { getClientSideURL } from '@/utilities/getURL'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { DefaultDocumentIDType } from 'payload'
+import { useWebsiteSettings } from '@/providers/WebsiteSettings'
 import { buildInitialFormState } from '../Form/buildInitialFormState'
 import { fields } from '../Form/fields'
 
@@ -27,8 +28,9 @@ export type ContactBlockType = {
   blockType?: 'contactBlock'
   title: string
   subtitle?: string | null
-  whatsappNumber: string
-  emailAddress: string
+  useCentralizedContact?: boolean | null
+  whatsappNumber?: string | null
+  emailAddress?: string | null
   physicalAddress?: SerializedEditorState | null
   mapIframeUrl?: string | null
   enableIntro?: boolean
@@ -44,6 +46,7 @@ export const ContactBlock: React.FC<
   const {
     title,
     subtitle,
+    useCentralizedContact,
     whatsappNumber,
     emailAddress,
     physicalAddress,
@@ -53,6 +56,16 @@ export const ContactBlock: React.FC<
     form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
     introContent,
   } = props
+
+  const websiteSettings = useWebsiteSettings()
+  const useCentral = useCentralizedContact !== false
+  const displayPhone = useCentral
+    ? websiteSettings.whatsappNumber || websiteSettings.contactPhone || whatsappNumber || ''
+    : whatsappNumber || websiteSettings.whatsappNumber || websiteSettings.contactPhone || ''
+  const displayEmail = useCentral
+    ? websiteSettings.contactEmail || emailAddress || ''
+    : emailAddress || websiteSettings.contactEmail || ''
+  const displayAddressText = useCentral ? websiteSettings.businessAddress : ''
 
   const formMethods = useForm({
     defaultValues: buildInitialFormState(formFromProps?.fields || []),
@@ -164,43 +177,47 @@ export const ContactBlock: React.FC<
           {/* Left Column: Info & Map */}
           <div className="flex flex-col">
             <div className="flex flex-col space-y-8 mb-8">
-              <div className="flex items-start space-x-4 group">
-                <div className="p-3 border border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
-                  <Phone size={24} strokeWidth={1} />
+              {displayPhone && (
+                <div className="flex items-start space-x-4 group">
+                  <div className="p-3 border border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
+                    <Phone size={24} strokeWidth={1} />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                      WhatsApp / Phone
+                    </span>
+                    <a
+                      href={`https://wa.me/${displayPhone.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-serif italic text-xl sm:text-2xl hover:text-primary transition-colors"
+                    >
+                      {displayPhone}
+                    </a>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                    WhatsApp / Phone
-                  </span>
-                  <a
-                    href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-serif italic text-xl sm:text-2xl hover:text-primary transition-colors"
-                  >
-                    {whatsappNumber}
-                  </a>
-                </div>
-              </div>
+              )}
 
-              <div className="flex items-start space-x-4 group">
-                <div className="p-3 border border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
-                  <Mail size={24} strokeWidth={1} />
+              {displayEmail && (
+                <div className="flex items-start space-x-4 group">
+                  <div className="p-3 border border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
+                    <Mail size={24} strokeWidth={1} />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                      Email Us
+                    </span>
+                    <a
+                      href={`mailto:${displayEmail}`}
+                      className="font-serif italic text-xl sm:text-2xl hover:text-primary transition-colors"
+                    >
+                      {displayEmail}
+                    </a>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                    Email Us
-                  </span>
-                  <a
-                    href={`mailto:${emailAddress}`}
-                    className="font-serif italic text-xl sm:text-2xl hover:text-primary transition-colors"
-                  >
-                    {emailAddress}
-                  </a>
-                </div>
-              </div>
+              )}
 
-              {physicalAddress && (
+              {(displayAddressText || physicalAddress) && (
                 <div className="flex items-start space-x-4 group">
                   <div className="p-3 border border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                     <MapPin size={24} strokeWidth={1} />
@@ -209,9 +226,17 @@ export const ContactBlock: React.FC<
                     <span className="text-[10px] sm:text-xs uppercase tracking-widest text-muted-foreground mb-2">
                       Visit Us
                     </span>
-                    <div className="text-foreground font-serif italic text-lg sm:text-xl leading-relaxed">
-                      <RichText data={physicalAddress} enableGutter={false} />
-                    </div>
+                    {displayAddressText ? (
+                      <p className="text-foreground font-serif italic text-lg sm:text-xl leading-relaxed whitespace-pre-line">
+                        {displayAddressText}
+                      </p>
+                    ) : (
+                      physicalAddress && (
+                        <div className="text-foreground font-serif italic text-lg sm:text-xl leading-relaxed">
+                          <RichText data={physicalAddress} enableGutter={false} />
+                        </div>
+                      )
+                    )}
                   </div>
                 </div>
               )}

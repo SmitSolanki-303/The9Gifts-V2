@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf'
 import { BUSINESS_HOME_STATE } from '@/lib/pricing'
+import type { ResolvedWebsiteSettings } from '@/lib/website-settings'
 
 function formatINRPlain(amountInPaise?: number | null): string {
   const rupees = ((amountInPaise || 0) / 100).toLocaleString('en-IN', {
@@ -18,20 +19,26 @@ function formatDate(iso?: string | null): string {
   })
 }
 
-export function generateOrderInvoicePDF(order: any): Uint8Array {
+export function generateOrderInvoicePDF(
+  order: any,
+  settings?: ResolvedWebsiteSettings,
+): Uint8Array {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const pageWidth = doc.internal.pageSize.getWidth()
   const margin = 40
   let y = 48
 
-  const sellerName = process.env.SELLER_LEGAL_NAME || 'The9Gifts Private Atelier'
-  const sellerGstin = process.env.SELLER_GSTIN || '27AABCT0000A1Z5'
-  const sellerAddress = process.env.SELLER_ADDRESS || 'Mumbai, Maharashtra, India'
+  const brandName = settings?.brandName || 'The9Gifts'
+  const sellerName =
+    settings?.sellerLegalName || process.env.SELLER_LEGAL_NAME || 'The9Gifts Private Atelier'
+  const sellerGstin = settings?.sellerGstin || process.env.SELLER_GSTIN || '27AABCT0000A1Z5'
+  const sellerAddress =
+    settings?.sellerAddress || process.env.SELLER_ADDRESS || 'Mumbai, Maharashtra, India'
 
   // Header
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(20)
-  doc.text('The9Gifts', margin, y)
+  doc.text(brandName, margin, y)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(100)
@@ -159,8 +166,9 @@ export function generateOrderInvoicePDF(order: any): Uint8Array {
   const giftWrap = order.giftWrapAmount ?? 0
   const shipping = order.shippingAmount ?? 0
   const gst = order.gstAmount ?? 0
+  const homeState = (settings?.sellerHomeState || BUSINESS_HOME_STATE).trim().toLowerCase()
   const isIntraState =
-    Boolean(addr.state) && String(addr.state).trim().toLowerCase() === BUSINESS_HOME_STATE
+    Boolean(addr.state) && String(addr.state).trim().toLowerCase() === homeState
 
   addSummaryRow('Subtotal:', formatINRPlain(subtotal))
   if (discount > 0) {
@@ -214,18 +222,23 @@ export function generateOrderInvoicePDF(order: any): Uint8Array {
   return new Uint8Array(doc.output('arraybuffer'))
 }
 
-export function generateQuoteProformaPDF(quote: any): Uint8Array {
+export function generateQuoteProformaPDF(
+  quote: any,
+  settings?: ResolvedWebsiteSettings,
+): Uint8Array {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
   const pageWidth = doc.internal.pageSize.getWidth()
   const margin = 40
   let y = 48
 
-  const sellerName = process.env.SELLER_LEGAL_NAME || 'The9Gifts Private Atelier'
-  const sellerGstin = process.env.SELLER_GSTIN || '27AABCT0000A1Z5'
+  const brandName = settings?.brandName || 'The9Gifts'
+  const sellerName =
+    settings?.sellerLegalName || process.env.SELLER_LEGAL_NAME || 'The9Gifts Private Atelier'
+  const sellerGstin = settings?.sellerGstin || process.env.SELLER_GSTIN || '27AABCT0000A1Z5'
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(20)
-  doc.text('The9Gifts', margin, y)
+  doc.text(brandName, margin, y)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(100)

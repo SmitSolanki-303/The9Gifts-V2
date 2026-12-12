@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { PolicyLayout } from '@/components/PolicyLayout'
+import { getWebsiteSettings } from '@/lib/website-settings'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Refund & Cancellation Policy',
   description: 'Cancellation, replacement, and refund terms for The9Gifts orders.',
 }
 
-export default function RefundPolicyPage() {
+export default async function RefundPolicyPage() {
+  const settings = await getWebsiteSettings()
   return (
     <PolicyLayout
       eyebrow="Legal & Compliance"
@@ -23,9 +27,10 @@ export default function RefundPolicyPage() {
       <h2>2. Damaged, Defective, or Incorrect Items</h2>
       <p>
         If your order arrives damaged, defective, or with a printing/engraving error attributable to
-        us, please email <a href="mailto:info@the9gifts.com">info@the9gifts.com</a> within 48 hours
-        of delivery with your Order ID and clear unboxing photos. We will arrange a priority
-        replacement or full refund.
+        us, please email{' '}
+        <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a> within 48 hours of
+        delivery with your Order ID and clear unboxing photos. We will arrange a priority replacement
+        or full refund.
       </p>
 
       <h2>3. Custom Merchandise Policy</h2>

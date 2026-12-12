@@ -15,7 +15,7 @@ import { useTheme } from '..'
 import { themeLocalStorageKey } from '../shared'
 
 export const ThemeSelector: React.FC = () => {
-  const { setTheme } = useTheme()
+  const { setTheme, themeMode } = useTheme()
   const [value, setValue] = useState('')
 
   const onThemeChange = (themeToSet: Theme & 'auto') => {
@@ -32,6 +32,10 @@ export const ThemeSelector: React.FC = () => {
     const preference = window.localStorage.getItem(themeLocalStorageKey)
     setValue(preference ?? 'auto')
   }, [])
+
+  if (themeMode !== 'both') {
+    return null
+  }
 
   return (
     <Select onValueChange={onThemeChange} value={value}>

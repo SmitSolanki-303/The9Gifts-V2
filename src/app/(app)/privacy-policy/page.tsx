@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { PolicyLayout } from '@/components/PolicyLayout'
+import { getWebsiteSettings } from '@/lib/website-settings'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How The9Gifts collects, uses, and protects your personal and corporate gifting data.',
 }
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const settings = await getWebsiteSettings()
   return (
     <PolicyLayout eyebrow="Legal & Compliance" title="Privacy Policy" lastUpdated="December 2026">
       <h2>1. Information We Collect</h2>
@@ -39,7 +43,7 @@ export default function PrivacyPolicyPage() {
       <h2>5. Contact Us</h2>
       <p>
         For privacy inquiries or data deletion requests, contact us at{' '}
-        <a href="mailto:info@the9gifts.com">info@the9gifts.com</a>.
+        <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>.
       </p>
     </PolicyLayout>
   )
