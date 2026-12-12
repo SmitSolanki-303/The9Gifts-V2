@@ -126,8 +126,8 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="w-full">
-      <div className="container mx-auto">
+    <section className="w-full py-12 md:py-16">
+      <div className="container mx-auto px-4">
         <div className="mx-auto lg:max-w-3xl">
           {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
@@ -173,8 +173,8 @@ export const FormBlock: React.FC<
           )}
           </FormProvider>
         </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
   )
 }

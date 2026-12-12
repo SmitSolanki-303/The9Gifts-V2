@@ -13,9 +13,13 @@ export default async function FindOrderPage() {
   const { user } = await payload.auth({ headers })
 
   return (
-    <div className="container py-16">
-      <FindOrderForm initialEmail={user?.email} />
-    </div>
+    <section className="bg-background py-16">
+      <div className="container mx-auto px-4">
+        <div>
+          <FindOrderForm initialEmail={user?.email} />
+        </div>
+      </div>
+    </section>
   )
 }
 

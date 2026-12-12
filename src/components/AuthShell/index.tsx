@@ -20,8 +20,9 @@ export const AuthShell: React.FC<AuthShellProps> = ({
   const settings = useWebsiteSettings()
 
   return (
-    <section className="py-12 md:py-20 px-4 bg-background">
-      <div className="max-w-4xl mx-auto border border-border bg-card rounded-none grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+    <section className="py-12 md:py-20 bg-background">
+      <div className="container mx-auto px-4">
+        <div className="max-w-4xl mx-auto border border-border bg-card rounded-none grid grid-cols-1 md:grid-cols-12 overflow-hidden">
         {/* Left Editorial Brand Panel */}
         <div className="md:col-span-5 bg-muted p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-border">
           <div>
@@ -68,6 +69,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
           </div>
 
           {children}
+        </div>
         </div>
       </div>
     </section>

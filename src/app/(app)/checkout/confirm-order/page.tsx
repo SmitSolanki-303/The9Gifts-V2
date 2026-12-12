@@ -16,9 +16,13 @@ export default async function ConfirmOrderPage({
   const paymentIntent = searchParams.paymentId
 
   return (
-    <div className="container min-h-[90vh] flex py-12">
-      <ConfirmOrder />
-    </div>
+    <section className="bg-background py-12">
+      <div className="container mx-auto px-4">
+        <div className="min-h-[80vh] flex">
+          <ConfirmOrder />
+        </div>
+      </div>
+    </section>
   )
 }
 

@@ -50,8 +50,12 @@ export const CarouselBlock: React.FC<
   if (!products?.length) return null
 
   return (
-    <div className=" w-full pb-6 pt-1">
-      <CarouselClient products={products} />
-    </div>
+    <section className="w-full py-8 md:py-12">
+      <div className="container mx-auto px-4">
+        <div>
+          <CarouselClient products={products} />
+        </div>
+      </div>
+    </section>
   )
 }

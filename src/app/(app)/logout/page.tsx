@@ -7,9 +7,13 @@ import { LogoutPage } from './LogoutPage'
 
 export default async function Logout() {
   return (
-    <div className="container max-w-lg my-16">
-      <LogoutPage />
-    </div>
+    <section className="bg-background py-16">
+      <div className="container mx-auto px-4">
+        <div className="max-w-lg mx-auto">
+          <LogoutPage />
+        </div>
+      </div>
+    </section>
   )
 }
 

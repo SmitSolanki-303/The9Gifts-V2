@@ -153,23 +153,26 @@ export default async function ShopPage({ searchParams }: Props) {
   return (
     <div className="bg-background min-h-screen">
       {/* Editorial Shop Header */}
-      <div className="border-b border-border bg-muted/40">
-        <div className="container mx-auto py-12 md:py-16 text-center max-w-2xl">
-          <p className="text-[11px] uppercase tracking-[0.25em] font-semibold text-muted-foreground mb-3">
-            The9Gifts Catalogue
-          </p>
-          <h1 className="text-4xl md:text-5xl font-serif italic text-foreground mb-3">
-            Shop Collection
-          </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Curated corporate hampers, personalised keepsakes, and custom-branded merchandise —
-            crafted for lasting impressions.
-          </p>
+      <section className="border-b border-border bg-muted/40">
+        <div className="container mx-auto px-4 py-12 md:py-16">
+          <div className="text-center max-w-2xl mx-auto">
+            <p className="text-[11px] uppercase tracking-[0.25em] font-semibold text-muted-foreground mb-3">
+              The9Gifts Catalogue
+            </p>
+            <h1 className="text-4xl md:text-5xl font-serif italic text-foreground mb-3">
+              Shop Collection
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Curated corporate hampers, personalised keepsakes, and custom-branded merchandise —
+              crafted for lasting impressions.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="container mx-auto py-10 md:py-14">
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-12 items-start">
+      <section className="py-10 md:py-14">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col lg:flex-row gap-10 lg:gap-12 items-start">
           {/* Desktop Sidebar */}
           <aside className="w-full lg:w-1/4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border hidden lg:block">
             <Suspense fallback={<div className="h-96 animate-pulse bg-muted" />}>
@@ -219,8 +222,9 @@ export default async function ShopPage({ searchParams }: Props) {
               </div>
             )}
           </main>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

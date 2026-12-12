@@ -137,82 +137,90 @@ export default async function ProductPage({ params }: Args) {
         }}
         type="application/ld+json"
       />
-      <div className="border-b border-border/60 bg-muted/20">
-        <div className="container py-3.5">
-          <nav
-            aria-label="Breadcrumb"
-            className="text-xs uppercase tracking-widest flex items-center gap-2 text-muted-foreground flex-wrap"
-          >
-            <Link href="/" className="hover:text-foreground transition-colors">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/shop" className="hover:text-foreground transition-colors">
-              Shop
-            </Link>
-            <span>/</span>
-            {product.categories &&
-            product.categories.length > 0 &&
-            typeof product.categories[0] === 'object' ? (
-              <>
-                <Link
-                  href={`/shop?category=${product.categories[0].id}`}
-                  className="hover:text-foreground transition-colors"
-                >
-                  {product.categories[0].title}
-                </Link>
-                <span>/</span>
-              </>
-            ) : null}
-            <span className="text-foreground font-semibold truncate max-w-[220px] md:max-w-none">
-              {product.title}
-            </span>
-          </nav>
-        </div>
-      </div>
-
-      <div className="container pt-8 md:pt-12 pb-16">
-        <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 items-start">
-          <div className="w-full basis-full lg:basis-1/2 lg:sticky lg:top-24">
-            <Suspense
-              fallback={
-                <div className="relative aspect-square md:aspect-[4/5] w-full bg-muted/40 rounded-none animate-pulse" />
-              }
+      <section className="border-b border-border/60 bg-muted/20">
+        <div className="container mx-auto px-4 py-3.5">
+          <div>
+            <nav
+              aria-label="Breadcrumb"
+              className="text-xs uppercase tracking-widest flex items-center gap-2 text-muted-foreground flex-wrap"
             >
-              {Boolean(gallery?.length) ? (
-                <Gallery gallery={gallery} />
-              ) : (
-                <div className="relative aspect-square md:aspect-[4/5] w-full bg-muted/30 border border-border rounded-none flex items-center justify-center">
-                  <div className="text-muted-foreground/50 text-xs uppercase tracking-widest font-semibold flex flex-col items-center gap-2">
-                    No Image Provided
-                  </div>
-                </div>
-              )}
-            </Suspense>
-          </div>
-
-          <div className="w-full basis-full lg:basis-1/2 py-0 lg:py-1">
-            <ProductDescription
-              product={product}
-              reviewCount={reviews.length}
-              averageRating={averageRating}
-            />
+              <Link href="/" className="hover:text-foreground transition-colors">
+                Home
+              </Link>
+              <span>/</span>
+              <Link href="/shop" className="hover:text-foreground transition-colors">
+                Shop
+              </Link>
+              <span>/</span>
+              {product.categories &&
+              product.categories.length > 0 &&
+              typeof product.categories[0] === 'object' ? (
+                <>
+                  <Link
+                    href={`/shop?category=${product.categories[0].id}`}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {product.categories[0].title}
+                  </Link>
+                  <span>/</span>
+                </>
+              ) : null}
+              <span className="text-foreground font-semibold truncate max-w-[220px] md:max-w-none">
+                {product.title}
+              </span>
+            </nav>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className="pt-8 md:pt-12 pb-16">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 items-start">
+            <div className="w-full basis-full lg:basis-1/2 lg:sticky lg:top-24">
+              <Suspense
+                fallback={
+                  <div className="relative aspect-square md:aspect-[4/5] w-full bg-muted/40 rounded-none animate-pulse" />
+                }
+              >
+                {Boolean(gallery?.length) ? (
+                  <Gallery gallery={gallery} />
+                ) : (
+                  <div className="relative aspect-square md:aspect-[4/5] w-full bg-muted/30 border border-border rounded-none flex items-center justify-center">
+                    <div className="text-muted-foreground/50 text-xs uppercase tracking-widest font-semibold flex flex-col items-center gap-2">
+                      No Image Provided
+                    </div>
+                  </div>
+                )}
+              </Suspense>
+            </div>
+
+            <div className="w-full basis-full lg:basis-1/2 py-0 lg:py-1">
+              <ProductDescription
+                product={product}
+                reviewCount={reviews.length}
+                averageRating={averageRating}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
 
-      <div className="container space-y-12 pb-16">
-        {relatedProducts.length > 0 && (
-          <div className="border-t border-border pt-12">
-            <CrossSellBlock products={relatedProducts as Product[]} />
+      <section className="pb-16">
+        <div className="container mx-auto px-4">
+          <div className="space-y-12">
+            {relatedProducts.length > 0 && (
+              <div className="border-t border-border pt-12">
+                <CrossSellBlock products={relatedProducts as Product[]} />
+              </div>
+            )}
+            <div id="reviews" className="border-t border-border pt-12">
+              <ProductReviews productId={product.id} reviews={reviews} />
+            </div>
           </div>
-        )}
-        <div id="reviews" className="border-t border-border pt-12">
-          <ProductReviews productId={product.id} reviews={reviews} />
         </div>
-      </div>
+      </section>
     </React.Fragment>
   )
 }

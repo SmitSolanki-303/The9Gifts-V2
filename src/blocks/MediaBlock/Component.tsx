@@ -33,33 +33,29 @@ export const MediaBlock: React.FC<
   if (media && typeof media === 'object') caption = media.caption
 
   return (
-    <div
-      className={cn(
-        '',
-        {
-          container: enableGutter,
-        },
-        className,
-      )}
-    >
-      <Media
-        imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-        resource={media}
-        src={staticImage}
-      />
-      {caption && (
-        <div
-          className={cn(
-            'mt-6',
-            {
-              container: !disableInnerContainer,
-            },
-            captionClassName,
+    <section className={cn('w-full', className)}>
+      <div className={cn({ 'container mx-auto px-4': enableGutter })}>
+        <div>
+          <Media
+            imgClassName={cn('border border-border rounded-none', imgClassName)}
+            resource={media}
+            src={staticImage}
+          />
+          {caption && (
+            <div
+              className={cn(
+                'mt-6',
+                {
+                  'container mx-auto px-4': !disableInnerContainer && !enableGutter,
+                },
+                captionClassName,
+              )}
+            >
+              <RichText data={caption} enableGutter={false} />
+            </div>
           )}
-        >
-          <RichText data={caption} enableGutter={false} />
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   )
 }

@@ -7,11 +7,15 @@ import { CheckoutPage } from '@/components/checkout/CheckoutPage'
 
 export default function Checkout() {
   return (
-    <div className="container min-h-[90vh] flex">
-      <h1 className="sr-only">Checkout</h1>
+    <section className="bg-background">
+      <div className="container mx-auto px-4">
+        <div className="min-h-[90vh] flex">
+          <h1 className="sr-only">Checkout</h1>
 
-      <CheckoutPage />
-    </div>
+          <CheckoutPage />
+        </div>
+      </div>
+    </section>
   )
 }
 
