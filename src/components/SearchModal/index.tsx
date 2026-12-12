@@ -71,7 +71,7 @@ export function SearchModal({ isOpen, setIsOpen }: SearchModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-2xl p-0 gap-0 bg-card overflow-hidden shadow-2xl border-border/60">
+      <DialogContent className="sm:max-w-2xl p-0 gap-0 bg-card overflow-hidden shadow-sm border-border rounded-sm">
         <form onSubmit={handleSubmit} className="flex items-center border-b border-border/40 px-4">
           <SearchIcon className="w-5 h-5 text-muted-foreground mr-2 shrink-0" />
           <input
@@ -150,7 +150,7 @@ export function SearchModal({ isOpen, setIsOpen }: SearchModalProps) {
                     onClick={() => {
                       setQuery(term)
                     }}
-                    className="px-3 py-1.5 rounded-full bg-accent/50 text-accent-foreground text-xs hover:bg-primary hover:text-primary-foreground transition-colors"
+                    className="px-3 py-1.5 rounded-none border border-border bg-muted/50 text-foreground text-xs uppercase tracking-wider hover:bg-foreground hover:text-background transition-colors cursor-pointer"
                   >
                     {term}
                   </button>

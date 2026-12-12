@@ -132,18 +132,20 @@ export const AnimatedTestimonials = ({
               ))}
             </motion.p>
           </motion.div>
-          <div className="flex gap-4 pt-12 md:pt-0">
+          <div className="flex gap-3 pt-12 md:pt-0">
             <button
               onClick={handlePrev}
-              className="group/button flex h-10 w-10 items-center justify-center rounded-full bg-accent hover:bg-primary transition-colors cursor-pointer"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background hover:bg-foreground transition-colors cursor-pointer"
+              aria-label="Previous testimonial"
             >
-              <IconArrowLeft className="h-5 w-5 text-foreground group-hover/button:text-background transition-colors" />
+              <IconArrowLeft className="h-4 w-4 text-foreground group-hover/button:text-background transition-colors" />
             </button>
             <button
               onClick={handleNext}
-              className="group/button flex h-10 w-10 items-center justify-center rounded-full bg-accent hover:bg-primary transition-colors cursor-pointer"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background hover:bg-foreground transition-colors cursor-pointer"
+              aria-label="Next testimonial"
             >
-              <IconArrowRight className="h-5 w-5 text-foreground group-hover/button:text-background transition-colors" />
+              <IconArrowRight className="h-4 w-4 text-foreground group-hover/button:text-background transition-colors" />
             </button>
           </div>
         </div>

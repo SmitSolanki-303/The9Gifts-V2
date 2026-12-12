@@ -29,17 +29,17 @@ const SliderNavigation = () => {
     <>
       <button
         onClick={() => swiper.slidePrev()}
-        className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-primary shadow-[0_4px_15px_rgba(0,0,0,0.15)] backdrop-blur transition-all duration-200 hover:scale-105 hover:bg-white"
+        className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
         aria-label="Previous slide"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="3"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -48,17 +48,17 @@ const SliderNavigation = () => {
       </button>
       <button
         onClick={() => swiper.slideNext()}
-        className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-primary shadow-[0_4px_15px_rgba(0,0,0,0.15)] backdrop-blur transition-all duration-200 hover:scale-105 hover:bg-white"
+        className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
         aria-label="Next slide"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="3"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -73,8 +73,8 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
   if (!banners || banners.length === 0) return null
 
   return (
-    <section className="w-full py-8 overflow-hidden bg-background">
-      <div className="container mx-auto">
+    <section className="w-full py-10 md:py-12 overflow-hidden bg-background">
+      <div className="container mx-auto px-4">
         <div className="relative w-full">
           <Swiper
             modules={[Autoplay]}
@@ -98,7 +98,7 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                 spaceBetween: 32,
               },
             }}
-            className="w-full pb-12 [&>.swiper-wrapper]:flex"
+            className="w-full [&>.swiper-wrapper]:flex"
           >
             {banners.map((banner, index) => {
               const imageUrl =

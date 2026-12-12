@@ -26,7 +26,7 @@ export const FounderBlock: React.FC<any> = ({
         >
           {/* Image Side */}
           <div className="w-full lg:w-1/2">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm shadow-xl group">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-border group">
               <Image
                 src={imageUrl}
                 alt={altText}

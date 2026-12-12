@@ -57,7 +57,7 @@ export const ProcessStepsBlock: React.FC<Props> = ({ title, subtitle, steps }) =
                 <div className="hidden lg:block absolute top-12 left-[60%] right-[-40%] h-px bg-border group-hover:bg-primary/50 transition-colors z-0"></div>
               )}
               
-              <div className="w-24 h-24 mb-6 rounded-full bg-muted flex items-center justify-center text-foreground z-10 group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300 shadow-sm border border-border">
+              <div className="w-20 h-20 mb-6 rounded-sm bg-muted flex items-center justify-center text-foreground z-10 group-hover:bg-foreground group-hover:text-background transition-colors duration-300 border border-border">
                 {getIcon(step.icon)}
               </div>
               

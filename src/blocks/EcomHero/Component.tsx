@@ -24,18 +24,18 @@ export const EcomHeroBlock: React.FC<Props> = async ({
   const imageUrl = typeof image === 'object' && image?.url ? image.url : image
 
   return (
-    <section className="w-full overflow-hidden bg-background pt-8 pb-12">
-      <div className="container mx-auto">
+    <section className="w-full overflow-hidden bg-background py-12 md:py-20">
+      <div className="container mx-auto px-4">
         <div className="relative flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="relative z-10 flex w-full flex-col items-start justify-center text-left md:w-1/2">
             {eyebrow && (
-              <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-primary">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 {eyebrow}
               </p>
             )}
 
             {title && (
-              <h1 className="font-serif italic text-4xl leading-tight text-foreground sm:text-5xl">
+              <h1 className="font-serif italic text-4xl leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
                 {title}
               </h1>
             )}

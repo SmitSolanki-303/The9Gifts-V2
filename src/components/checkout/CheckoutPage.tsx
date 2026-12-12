@@ -1024,7 +1024,7 @@ export const CheckoutPage: React.FC = () => {
       {/* Simulated / Sandbox UPI Payment Modal Popup */}
       {showSimulatedModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="bg-card border border-border/80 rounded-lg shadow-2xl max-w-md w-full p-6 flex flex-col gap-6 relative">
+          <div className="bg-card border border-border rounded-sm shadow-sm max-w-md w-full p-6 flex flex-col gap-6 relative">
             <button
               onClick={() => {
                 setShowSimulatedModal(false)
@@ -1036,7 +1036,7 @@ export const CheckoutPage: React.FC = () => {
             </button>
 
             <div className="flex flex-col items-center text-center gap-1">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-1">
+              <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center text-primary mb-1">
                 <Smartphone className="w-6 h-6" />
               </div>
               <h3 className="font-serif italic text-2xl text-foreground">Razorpay UPI & Cards</h3>

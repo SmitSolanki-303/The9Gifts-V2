@@ -33,7 +33,7 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
     gallery?.[0]?.image && typeof gallery[0]?.image !== 'string' ? gallery[0]?.image : false
 
   return (
-    <Link className="relative flex flex-col h-full w-full group overflow-hidden border border-border/50 rounded-lg hover:shadow-lg transition-all duration-300 bg-card" href={`/products/${product.slug}`}>
+    <Link className="relative flex flex-col h-full w-full group overflow-hidden border border-border rounded-sm hover:border-foreground/40 transition-colors duration-300 bg-card" href={`/products/${product.slug}`}>
       <div className="relative aspect-square w-full bg-accent/30 flex items-center justify-center overflow-hidden">
         {image ? (
           <Media

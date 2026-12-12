@@ -104,7 +104,7 @@ export function HeaderClient({ header }: Props) {
                             {item.label}
                           </NavigationMenuTrigger>
                           <NavigationMenuContent>
-                            <div className="min-w-[200px] p-2 bg-background/95 backdrop-blur-md border border-border shadow-xl flex flex-col gap-1 rounded-none">
+                            <div className="min-w-[200px] p-2 bg-background/95 backdrop-blur-md border border-border shadow-sm flex flex-col gap-1 rounded-none">
                               {item.subLinks?.map((subLink: any, subIdx: number) => (
                                 <NavigationMenuLink asChild key={subIdx}>
                                   <CMSLink

@@ -80,11 +80,11 @@ export function RequestQuoteModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[600px] bg-card p-0 overflow-hidden border-border/80 shadow-2xl">
+      <DialogContent className="sm:max-w-[600px] bg-card p-0 overflow-hidden border-border rounded-sm shadow-sm">
         <div className="p-8">
           {isSuccess ? (
             <div className="flex flex-col items-center justify-center text-center py-10 space-y-4">
-              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-sm flex items-center justify-center mb-4">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <DialogTitle className="font-serif italic text-3xl text-foreground">Request Received</DialogTitle>

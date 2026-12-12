@@ -19,16 +19,16 @@ export const CategoriesBlock: React.FC<any> = async ({ title }) => {
   if (categories.length === 0) return null
 
   return (
-    <section className="w-full bg-background py-16">
+    <section className="w-full bg-background py-16 md:py-20">
       <div className="container mx-auto px-4">
         {title && (
           <h2 className="text-3xl md:text-5xl font-serif italic text-center text-foreground mb-12">
             {title}
           </h2>
         )}
-        
-        <div className="overflow-x-auto pb-4">
-          <div className="flex justify-start md:justify-center gap-6 min-w-max px-4">
+
+        <div className="overflow-x-auto pb-2 [scrollbar-width:thin]">
+          <div className="flex justify-start md:justify-center gap-6 min-w-max">
             {categories.map((cat: any, idx: number) => {
               const catImg =
                 typeof cat.image === 'object' && cat.image?.url ? cat.image.url : cat.image
@@ -36,20 +36,20 @@ export const CategoriesBlock: React.FC<any> = async ({ title }) => {
                 <Link
                   key={cat.name || idx}
                   href={cat.href || '#'}
-                  className="group flex flex-col items-center gap-3"
+                  className="group flex flex-col items-center gap-3.5"
                 >
-                  <div className="relative flex h-24 w-24 md:h-32 md:w-32 items-center justify-center rounded-full border-[3px] border-border bg-muted overflow-hidden shadow-sm transition-all duration-300 group-hover:border-primary group-hover:shadow-md group-hover:scale-105">
+                  <div className="relative flex h-28 w-28 md:h-36 md:w-36 items-center justify-center rounded-sm border border-border bg-muted overflow-hidden transition-colors duration-300 group-hover:border-foreground">
                     {catImg && (
                       <Image
                         src={catImg}
                         alt={cat.name}
                         fill
-                        sizes="128px"
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        sizes="144px"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     )}
                   </div>
-                  <span className="text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+                  <span className="text-xs uppercase tracking-widest font-semibold text-muted-foreground transition-colors group-hover:text-foreground">
                     {cat.name}
                   </span>
                 </Link>
