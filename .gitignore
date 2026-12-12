@@ -43,3 +43,7 @@ public/media
 
 # "ignore" folder
 /ignore
+
+# AI agent skills (local tooling, not app source)
+/.agents/
+/skills-lock.json

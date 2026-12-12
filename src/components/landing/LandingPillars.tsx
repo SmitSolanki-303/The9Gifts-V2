@@ -74,6 +74,7 @@ export function LandingPillars({ occasions = defaultOccasions }: { occasions?: O
                     src={typeof occasion.image === 'object' && occasion.image?.url ? occasion.image.url : occasion.image}
                     alt={occasion.title}
                     fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>

@@ -118,6 +118,7 @@ export const PromoSliderBlock: React.FC<Props> = ({ banners }) => {
                           src={imageUrl as string}
                           alt={`Promo banner ${index + 1}`}
                           fill
+                          sizes="(max-width: 768px) 100vw, 1400px"
                           priority={index === 0}
                           className="object-cover"
                         />
