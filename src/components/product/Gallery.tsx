@@ -58,14 +58,14 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
 
   return (
     <div>
-      <div 
-        className="relative w-full aspect-[4/5] overflow-hidden rounded-lg mb-4 bg-accent/20 cursor-zoom-in group"
+      <div
+        className="relative w-full aspect-square md:aspect-[4/5] overflow-hidden rounded-none border border-border mb-4 bg-muted/30 cursor-zoom-in group"
         onMouseEnter={() => setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         onMouseMove={handleMouseMove}
       >
-        <div 
-          className={`w-full h-full transition-transform duration-200 ease-out ${isHovering ? 'scale-[2.5]' : 'scale-100'}`}
+        <div
+          className={`w-full h-full transition-transform duration-200 ease-out ${isHovering ? 'scale-[1.85]' : 'scale-100'}`}
           style={{ transformOrigin: `${mousePos.x}% ${mousePos.y}%` }}
         >
           <Media
@@ -74,9 +74,15 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
             imgClassName="w-full h-full object-cover"
           />
         </div>
+        {!isHovering && (
+          <span className="hidden md:inline-block absolute bottom-3 right-3 px-2.5 py-1 bg-background/85 backdrop-blur-sm border border-border text-[10px] uppercase tracking-widest text-muted-foreground pointer-events-none">
+            Hover to zoom
+          </span>
+        )}
       </div>
 
-      <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false }}>
+      {gallery.length > 1 && (
+        <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false }}>
         <CarouselContent>
           {gallery.map((item, i) => {
             if (typeof item.image !== 'object') return null
@@ -93,6 +99,7 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
           })}
         </CarouselContent>
       </Carousel>
+      )}
     </div>
   )
 }
