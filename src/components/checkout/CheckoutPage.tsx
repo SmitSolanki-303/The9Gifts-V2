@@ -73,6 +73,7 @@ export const CheckoutPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'razorpay' | 'stripe'>('razorpay')
   const [paymentData, setPaymentData] = useState<null | Record<string, unknown>>(null)
   const [isProcessingPayment, setProcessingPayment] = useState(false)
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false)
   const [showSimulatedModal, setShowSimulatedModal] = useState(false)
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null)
 
@@ -303,6 +304,7 @@ export const CheckoutPage: React.FC = () => {
     razorpay_signature?: string
     isMock?: boolean
   }) => {
+    setIsVerifyingPayment(true)
     try {
       const verifyRes = await fetch('/api/payments/razorpay/verify', {
         method: 'POST',
@@ -345,6 +347,7 @@ export const CheckoutPage: React.FC = () => {
     } catch (err: any) {
       toast.dismiss()
       toast.error(err.message || 'Payment verification failed.')
+      setIsVerifyingPayment(false)
       setProcessingPayment(false)
     }
   }
@@ -462,11 +465,16 @@ export const CheckoutPage: React.FC = () => {
     [billingAddress, activeAddress, effectiveEmail, initiatePayment],
   )
 
-  if (cartIsEmpty && isProcessingPayment) {
+  if (isVerifyingPayment || (cartIsEmpty && isProcessingPayment)) {
     return (
-      <div className="py-20 w-full flex flex-col items-center justify-center">
+      <div className="py-28 w-full flex flex-col items-center justify-center text-center gap-4">
         <LoadingSpinner />
-        <p className="mt-4 text-muted-foreground font-medium">Finalizing your order...</p>
+        <h2 className="font-serif italic text-3xl text-foreground">
+          Confirming Your Order...
+        </h2>
+        <p className="text-sm text-muted-foreground max-w-md">
+          Your payment has been received. Please wait a moment while we verify the transaction and prepare your order confirmation—do not refresh or close this page.
+        </p>
       </div>
     )
   }

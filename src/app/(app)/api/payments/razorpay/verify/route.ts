@@ -452,7 +452,7 @@ export async function POST(req: NextRequest) {
       orderUrl: `${baseUrl}/orders/${createdOrder.id}?${authQs}`,
       invoiceUrl: `${baseUrl}/api/orders/${createdOrder.id}/invoice?${authQs}`,
     })
-    await sendEmailSafe(payload, { to: normalizedEmail, subject, html })
+    void sendEmailSafe(payload, { to: normalizedEmail, subject, html })
 
     const res = NextResponse.json({
       success: true,
