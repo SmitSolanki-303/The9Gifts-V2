@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 
+import { AuthShell } from '@/components/AuthShell'
 import { RenderParams } from '@/components/RenderParams'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React from 'react'
-import { headers as getHeaders } from 'next/headers'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
-
 import { CreateAccountForm } from '@/components/forms/CreateAccountForm'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import configPromise from '@payload-config'
+import { headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+import React from 'react'
 
 export default async function CreateAccount() {
   const headers = await getHeaders()
@@ -20,19 +20,22 @@ export default async function CreateAccount() {
   }
 
   return (
-    <div className="container py-16">
-      <h1 className="text-xl mb-4">Create Account</h1>
-      <RenderParams />
+    <AuthShell
+      eyebrow="New Client"
+      title="Create Account"
+      subtitle="Join our atelier to save gift addresses, track production, and manage corporate orders."
+    >
+      <RenderParams className="mb-5" />
       <CreateAccountForm />
-    </div>
+    </AuthShell>
   )
 }
 
 export const metadata: Metadata = {
-  description: 'Create an account or log in to your existing account.',
+  description: 'Create a client account with The9Gifts.',
   openGraph: mergeOpenGraph({
-    title: 'Account',
-    url: '/account',
+    title: 'Create Account',
+    url: '/create-account',
   }),
-  title: 'Account',
+  title: 'Create Account',
 }

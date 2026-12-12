@@ -85,6 +85,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (data?.errors?.length) throw new Error(data.errors[0].message)
       setUser(data?.user)
       setStatus('loggedIn')
+      try {
+        window.localStorage.setItem('the9gifts_auth_sync', String(Date.now()))
+      } catch {
+        // ignore storage errors
+      }
       return data?.user
     }
 
@@ -95,22 +100,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = useCallback<Logout>(async () => {
     try {
-      const res = await fetch('/api/users/logout', {
+      await fetch('/api/auth/logout', {
         credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
         method: 'POST',
       })
-
-      if (res.ok) {
-        setUser(null)
-        setStatus('loggedOut')
-      } else {
-        throw new Error('An error occurred while attempting to logout.')
+    } finally {
+      setUser(null)
+      setStatus('loggedOut')
+      try {
+        window.localStorage.setItem('the9gifts_auth_sync', String(Date.now()))
+      } catch {
+        // ignore storage errors
       }
-    } catch (e) {
-      throw new Error('An error occurred while attempting to logout.')
     }
   }, [])
 
@@ -128,17 +132,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (res.ok) {
           const { user: meUser } = await res.json()
           setUser(meUser || null)
-          setStatus(meUser ? 'loggedIn' : undefined)
+          setStatus(meUser ? 'loggedIn' : 'loggedOut')
         } else {
-          throw new Error('An error occurred while fetching your account.')
+          setUser(null)
+          setStatus('loggedOut')
         }
-      } catch (e) {
+      } catch {
         setUser(null)
-        throw new Error('An error occurred while fetching your account.')
+        setStatus('loggedOut')
       }
     }
 
     void fetchMe()
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchMe()
+      }
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === 'the9gifts_auth_sync') {
+        void fetchMe()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('storage', handleStorage)
+    }
   }, [])
 
   const forgotPassword = useCallback<ForgotPassword>(async (args) => {

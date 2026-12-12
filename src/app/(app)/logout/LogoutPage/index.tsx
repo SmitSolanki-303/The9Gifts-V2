@@ -1,28 +1,29 @@
 'use client'
 
 import { useAuth } from '@/providers/Auth'
-import { useRouter } from 'next/navigation'
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 
 export const LogoutPage: React.FC = () => {
   const { logout } = useAuth()
-  const router = useRouter()
+  const hasStarted = useRef(false)
 
   useEffect(() => {
+    if (hasStarted.current) return
+    hasStarted.current = true
+
     const performLogout = async () => {
       try {
         await logout()
       } catch {
         // Ignore if already logged out
       } finally {
-        router.replace('/')
-        router.refresh()
+        window.location.replace('/')
       }
     }
 
     void performLogout()
-  }, [logout, router])
+  }, [logout])
 
   return (
     <div className="flex flex-col items-center justify-center py-12 gap-4 text-center">

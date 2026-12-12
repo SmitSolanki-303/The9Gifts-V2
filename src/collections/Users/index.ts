@@ -7,7 +7,7 @@ import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
-import { buildWelcomeEmail, sendEmailSafe } from '@/lib/emails'
+import { buildPasswordResetEmail, buildWelcomeEmail, sendEmailSafe } from '@/lib/emails'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -26,8 +26,33 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 1209600,
+    forgotPassword: {
+      generateEmailSubject: () => 'Reset Your Password — The9Gifts',
+      generateEmailHTML: ({ token, user }: { token?: string; user?: any } = {}) => {
+        const baseUrl = (
+          process.env.NEXT_PUBLIC_SERVER_URL ||
+          process.env.PAYLOAD_PUBLIC_SERVER_URL ||
+          'http://localhost:3000'
+        ).replace(/\/+$/, '')
+        const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(token || '')}`
+        return buildPasswordResetEmail({ resetUrl, name: user?.name }).html
+      },
+    },
   },
   hooks: {
+    beforeChange: [
+      async ({ data, operation, originalDoc }) => {
+        // Invalidate all active sessions on other devices whenever password is reset or changed
+        if (
+          operation === 'update' &&
+          data &&
+          (data.password || (originalDoc?.hash && data.hash && data.hash !== originalDoc.hash))
+        ) {
+          data.sessions = []
+        }
+        return data
+      },
+    ],
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation === 'create' && doc?.email && !req.context?.skipWelcomeEmail) {

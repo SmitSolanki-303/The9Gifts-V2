@@ -1,23 +1,27 @@
 import type { Metadata } from 'next'
 
+import { AuthShell } from '@/components/AuthShell'
+import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import React from 'react'
 
-import { ForgotPasswordForm } from '@/components/forms/ForgotPasswordForm'
-
 export default async function ForgotPasswordPage() {
   return (
-    <div className="container py-16">
+    <AuthShell
+      eyebrow="Account Recovery"
+      title="Reset Password"
+      subtitle="Enter your registered email address and we will send you a secure password reset link."
+    >
       <ForgotPasswordForm />
-    </div>
+    </AuthShell>
   )
 }
 
 export const metadata: Metadata = {
   description: 'Enter your email address to recover your password.',
   openGraph: mergeOpenGraph({
-    title: 'Forgot Password',
+    title: 'Reset Password',
     url: '/forgot-password',
   }),
-  title: 'Forgot Password',
+  title: 'Reset Password',
 }

@@ -19,6 +19,7 @@ import { cn } from '@/utilities/cn'
 import { Menu, X, Search, User } from 'lucide-react'
 import { SearchModal } from '@/components/SearchModal'
 import { usePathname } from 'next/navigation'
+import { useAuth } from '@/providers/Auth'
 import type { Header } from 'src/payload-types'
 
 type Props = {
@@ -36,6 +37,7 @@ export function HeaderClient({
 }: Props) {
   const menu = header.navItems || []
   const pathname = usePathname()
+  const { user } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
 
@@ -177,10 +179,11 @@ export function HeaderClient({
                 <Search className="w-4 h-4" />
               </button>
               <Link
-                href="/account"
+                href={user ? '/account' : '/login'}
+                prefetch={false}
                 className="p-2 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="My Account"
-                title="My Account & Orders"
+                aria-label={user ? 'My Account' : 'Sign In'}
+                title={user ? 'My Account & Orders' : 'Sign In'}
               >
                 <User className="w-4 h-4" />
               </Link>

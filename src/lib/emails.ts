@@ -188,6 +188,35 @@ export function buildQuoteConfirmationEmail({
   return { subject, html }
 }
 
+export function buildPasswordResetEmail({
+  resetUrl,
+  name,
+}: {
+  resetUrl: string
+  name?: string | null
+}) {
+  const subject = 'Reset Your Password — The9Gifts'
+  const greeting = name ? `Hello ${escapeHtml(name)},` : 'Hello,'
+  const html = wrapEmailLayout(
+    'Reset Your Password',
+    `<p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
+      ${greeting} we received a request to reset the password for your The9Gifts account.
+    </p>
+    <p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 24px;">
+      Click the button below to choose a new password. If you did not request this, you can safely ignore this email.
+    </p>
+    <div style="text-align:center;margin:24px 0;">
+      <a href="${escapeHtml(resetUrl)}" style="display:inline-block;background:#1a1a1a;color:#ffffff;text-decoration:none;padding:12px 28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;">Reset Password</a>
+    </div>
+    <p style="font-size:12px;line-height:1.5;color:#71717a;margin:16px 0 0;word-break:break-all;">
+      Or copy and paste this link into your browser:<br/>
+      <a href="${escapeHtml(resetUrl)}" style="color:#1a1a1a;">${escapeHtml(resetUrl)}</a>
+    </p>`,
+    'Reset your The9Gifts account password using the secure link inside.',
+  )
+  return { subject, html }
+}
+
 export function buildWelcomeEmail({
   name,
   accountUrl,
