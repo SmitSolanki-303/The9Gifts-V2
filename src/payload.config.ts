@@ -35,12 +35,27 @@ import { plugins } from './plugins'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const configuredServerURL = (
+  process.env.NEXT_PUBLIC_SERVER_URL ||
+  process.env.PAYLOAD_PUBLIC_SERVER_URL ||
+  'http://localhost:3000'
+).replace(/\/+$/, '')
+
+const allowedOrigins = Array.from(
+  new Set([
+    configuredServerURL,
+    'https://www.the9gifts.com',
+    'https://the9gifts.com',
+    ...(process.env.NODE_ENV !== 'production'
+      ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+      : []),
+  ]),
+)
+
 export default buildConfig({
-  serverURL: (
-    process.env.NEXT_PUBLIC_SERVER_URL ||
-    process.env.PAYLOAD_PUBLIC_SERVER_URL ||
-    'http://localhost:3000'
-  ).replace(/\/+$/, ''),
+  serverURL: configuredServerURL,
+  cors: allowedOrigins,
+  csrf: allowedOrigins,
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.

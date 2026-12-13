@@ -115,12 +115,14 @@ export const plugins: Plugin[] = [
       adminOrPublishedStatus,
       customerOnlyFieldAccess,
       isAdmin,
+      isAuthenticated: ({ req }) => Boolean(req?.user),
       isDocumentOwner,
     },
     customers: {
       slug: 'users',
     },
     carts: {
+      allowGuestCarts: true,
       cartItemMatcher: ({ existingItem, newItem }) => {
         const productMatch = existingItem.product === newItem.product
         const variantMatch = (existingItem.variant ?? null) === (newItem.variant ?? null)

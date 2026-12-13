@@ -1,24 +1,67 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { getPayload } from 'payload'
+import configPromise from '@payload-config'
+import { calculateServerTotals } from '@/lib/server-pricing'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { amount, currency = 'INR', receipt, notes = {}, customerEmail, customerPhone } = body
+    const {
+      amount,
+      cart,
+      couponCode,
+      shippingState,
+      receipt,
+      notes = {},
+      customerEmail,
+      customerPhone,
+    } = body
 
-    if (!amount || typeof amount !== 'number' || amount <= 0) {
+    let amountInPaise = 0
+    if (cart?.items && Array.isArray(cart.items) && cart.items.length > 0) {
+      const payload = await getPayload({ config: configPromise })
+      const { breakdown } = await calculateServerTotals(
+        payload,
+        cart.items,
+        couponCode,
+        shippingState,
+      )
+      amountInPaise = breakdown.grandTotal
+    } else if (typeof amount === 'number' && amount > 0) {
+      amountInPaise = Math.round(amount)
+    }
+
+    if (!amountInPaise || amountInPaise <= 0) {
       return NextResponse.json(
         { success: false, message: 'Invalid order amount.' },
         { status: 400 },
       )
     }
 
+    const currency = 'INR'
+
+    if (customerEmail && (typeof customerEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim()))) {
+      return NextResponse.json(
+        { success: false, message: 'Please provide a valid email address.' },
+        { status: 400 },
+      )
+    }
+
+    if (customerPhone) {
+      const digits = String(customerPhone).replace(/\D/g, '')
+      if (digits.length < 10 || digits.length > 15) {
+        return NextResponse.json(
+          { success: false, message: 'Please provide a valid 10-digit phone number.' },
+          { status: 400 },
+        )
+      }
+    }
+
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
     const keySecret = process.env.RAZORPAY_KEY_SECRET
 
-    // Amount is already in paise (smallest currency unit from ecommerce plugin)
-    const amountInPaise = Math.round(amount)
     const orderReceipt = receipt || `order_rcpt_${Date.now()}`
 
     // 1. Live Razorpay API Call if credentials are configured

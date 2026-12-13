@@ -1,11 +1,13 @@
 'use client'
 
 import { useAuth } from '@/providers/Auth'
+import { useEcommerce } from '@payloadcms/plugin-ecommerce/client/react'
 import React, { useEffect, useRef } from 'react'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 
 export const LogoutPage: React.FC = () => {
   const { logout } = useAuth()
+  const { clearSession } = useEcommerce()
   const hasStarted = useRef(false)
 
   useEffect(() => {
@@ -14,6 +16,7 @@ export const LogoutPage: React.FC = () => {
 
     const performLogout = async () => {
       try {
+        clearSession()
         await logout()
       } catch {
         // Ignore if already logged out
@@ -23,7 +26,7 @@ export const LogoutPage: React.FC = () => {
     }
 
     void performLogout()
-  }, [logout])
+  }, [clearSession, logout])
 
   return (
     <div className="flex flex-col items-center justify-center py-12 gap-4 text-center">

@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
       },
     ],
     qualities: [90, 100],
-    // unoptimized: true,
+    unoptimized: process.env.NODE_ENV === 'development',
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
@@ -38,9 +38,11 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
-      { hostname: 'images.unsplash.com' },
-      { hostname: 'assets.aceternity.com' },
-      { hostname: 'zzvkpmhbiyplqkyzmpzx.storage.supabase.co' },
+      { hostname: 'www.the9gifts.com', pathname: '/**' },
+      { hostname: 'the9gifts.com', pathname: '/**' },
+      { hostname: 'images.unsplash.com', pathname: '/**' },
+      { hostname: 'assets.aceternity.com', pathname: '/**' },
+      { hostname: 'zzvkpmhbiyplqkyzmpzx.storage.supabase.co', pathname: '/**' },
     ],
   },
   reactStrictMode: true,

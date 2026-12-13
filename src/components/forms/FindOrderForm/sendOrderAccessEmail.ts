@@ -21,10 +21,11 @@ export async function sendOrderAccessEmail({
   const payload = await getPayload({ config: configPromise })
 
   try {
+    const normalizedEmail = email.trim().toLowerCase()
     const { docs: orders } = await payload.find({
       collection: 'orders',
       where: {
-        and: [{ id: { equals: orderID } }, { customerEmail: { equals: email } }],
+        and: [{ id: { equals: orderID.trim() } }, { customerEmail: { equals: normalizedEmail } }],
       },
       limit: 1,
       depth: 0,
@@ -37,7 +38,7 @@ export async function sendOrderAccessEmail({
     }
 
     const serverURL = getServerSideURL()
-    const orderURL = `${serverURL}/orders/${order.id}?email=${encodeURIComponent(email)}&accessToken=${order.accessToken}`
+    const orderURL = `${serverURL}/orders/${order.id}?email=${encodeURIComponent(normalizedEmail)}&accessToken=${order.accessToken}`
 
     const emailBody = `
         <h1>View Your Order</h1>
@@ -48,10 +49,8 @@ export async function sendOrderAccessEmail({
         <p>This link will give you access to view your order details.</p>
       `
 
-    console.log('[sendOrderAccessEmail] Email body:', emailBody)
-
     await payload.sendEmail({
-      to: email,
+      to: normalizedEmail,
       subject: `Access your order #${order.id}`,
       html: emailBody,
     })
@@ -59,6 +58,9 @@ export async function sendOrderAccessEmail({
     return { success: true }
   } catch (err) {
     payload.logger.error({ msg: 'Failed to send order access email', err })
-    return { success: true }
+    return {
+      success: false,
+      error: 'Unable to send order access email right now. Please try again later.',
+    }
   }
 }

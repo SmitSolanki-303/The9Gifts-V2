@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     const subscribersRes = await payload.find({
       collection: 'subscribers' as any,
       where: { status: { equals: 'subscribed' } },
-      limit: 1000,
+      pagination: false,
     })
 
     const recipients = (subscribersRes.docs || [])
@@ -45,8 +45,10 @@ export async function POST(req: NextRequest) {
       ctaUrl,
     })
 
-    for (const to of recipients) {
-      await sendEmailSafe(payload, { to, ...emailContent })
+    const BATCH_SIZE = 20
+    for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
+      const batch = recipients.slice(i, i + BATCH_SIZE)
+      await Promise.allSettled(batch.map((to) => sendEmailSafe(payload, { to, ...emailContent })))
     }
 
     return NextResponse.json({

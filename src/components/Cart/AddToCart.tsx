@@ -105,10 +105,14 @@ export function AddToCart({ product, customizationData }: Props) {
           ...(hasCustomization ? { customizationData } : {}),
         } as any,
         quantity,
-      ).then(() => {
-        toast.success(`Added ${quantity} item(s) to cart.`)
-        setQuantity(1)
-      })
+      )
+        .then(() => {
+          toast.success(`Added ${quantity} item(s) to cart.`)
+          setQuantity(1)
+        })
+        .catch(() => {
+          toast.error('Could not add item to cart. Please refresh and try again.')
+        })
     },
     [addItem, product, selectedVariant, quantity, customizationData],
   )

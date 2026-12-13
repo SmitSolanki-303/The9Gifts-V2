@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 
 export const ConfirmOrder: React.FC = () => {
   const { confirmOrder } = usePayments()
-  const { cart } = useCart()
+  const { cart, clearCart } = useCart()
 
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -30,28 +30,35 @@ export const ConfirmOrder: React.FC = () => {
           additionalData: {
             paymentIntentID,
           },
-        }).then((result) => {
-          if (result && typeof result === 'object' && 'orderID' in result && result.orderID) {
-            const accessToken = 'accessToken' in result ? (result.accessToken as string) : ''
-            const queryParams = new URLSearchParams()
-
-            if (email) {
-              queryParams.set('email', email)
-            }
-            if (accessToken) {
-              queryParams.set('accessToken', accessToken)
-            }
-
-            const queryString = queryParams.toString()
-            router.push(`/orders/${result.orderID}${queryString ? `?${queryString}` : ''}`)
-          }
         })
+          .then((result) => {
+            if (result && typeof result === 'object' && 'orderID' in result && result.orderID) {
+              void clearCart()
+              const accessToken = 'accessToken' in result ? (result.accessToken as string) : ''
+              const queryParams = new URLSearchParams()
+
+              if (email) {
+                queryParams.set('email', email)
+              }
+              if (accessToken) {
+                queryParams.set('accessToken', accessToken)
+              }
+
+              const queryString = queryParams.toString()
+              router.push(`/orders/${result.orderID}${queryString ? `?${queryString}` : ''}`)
+            } else {
+              router.push('/checkout?error=confirmation_failed')
+            }
+          })
+          .catch(() => {
+            router.push('/checkout?error=confirmation_failed')
+          })
       }
     } else {
       // If no payment intent ID is found, redirect to the home
       router.push('/')
     }
-  }, [cart, confirmOrder, router, searchParams])
+  }, [cart, clearCart, confirmOrder, router, searchParams])
 
   return (
     <div className="text-center w-full flex flex-col items-center justify-start gap-4">

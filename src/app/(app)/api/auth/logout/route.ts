@@ -15,13 +15,18 @@ export async function POST() {
     const { user } = await payload.auth({ headers })
 
     if (user?.id) {
-      // Also revoke active sessions for this user if present
-      await payload.update({
-        collection: 'users',
-        id: user.id,
-        data: { sessions: [] } as any,
-        overrideAccess: true,
-      }).catch(() => undefined)
+      // Revoke only the current session if present, preserving other devices
+      const currentSid = (user as any)._sid as string | undefined
+      const existingSessions = Array.isArray((user as any).sessions) ? (user as any).sessions : null
+      if (currentSid && existingSessions) {
+        const remainingSessions = existingSessions.filter((s: any) => s?.id !== currentSid)
+        await payload.update({
+          collection: 'users',
+          id: user.id,
+          data: { sessions: remainingSessions } as any,
+          overrideAccess: true,
+        }).catch(() => undefined)
+      }
     }
   } catch {
     // Even if auth check fails or user is already logged out, always clear cookie

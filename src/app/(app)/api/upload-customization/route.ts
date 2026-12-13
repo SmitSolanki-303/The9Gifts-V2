@@ -9,9 +9,28 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/png',
   'image/jpeg',
   'image/webp',
-  'image/svg+xml',
   'application/pdf',
 ])
+
+function matchesMagicBytes(buf: Buffer, mimeType: string): boolean {
+  if (buf.length < 12) return false
+  if (mimeType === 'image/png') {
+    return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
+  }
+  if (mimeType === 'image/jpeg') {
+    return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buf.subarray(8, 12).toString('ascii') === 'WEBP'
+    )
+  }
+  if (mimeType === 'application/pdf') {
+    return buf.subarray(0, 5).toString('ascii') === '%PDF-'
+  }
+  return false
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,7 +55,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Unsupported file format. Allowed: PNG, JPG, WEBP, SVG, PDF.',
+          message: 'Unsupported file format. Allowed: PNG, JPG, WEBP, PDF.',
         },
         { status: 400 },
       )
@@ -44,6 +63,16 @@ export async function POST(req: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
+
+    if (!matchesMagicBytes(buffer, file.type)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'File content does not match the declared format.',
+        },
+        { status: 400 },
+      )
+    }
 
     const payload = await getPayload({ config: configPromise })
 

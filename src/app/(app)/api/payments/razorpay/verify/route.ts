@@ -23,14 +23,24 @@ async function fetchRazorpayPaymentDetails(
   paymentId?: string,
   keyId?: string,
   keySecret?: string,
-): Promise<{ paymentMethod: string; paymentStatus: string }> {
-  const fallback = { paymentMethod: 'Online (Razorpay)', paymentStatus: 'Payment Complete (Online)' }
+): Promise<{
+  paymentMethod: string
+  paymentStatus: string
+  verified: boolean
+  status?: string
+  orderId?: string
+}> {
+  const fallback = {
+    paymentMethod: 'Online (Razorpay)',
+    paymentStatus: 'Payment Complete (Online)',
+    verified: false,
+  }
   if (!paymentId || !keyId || !keySecret || keyId.includes('placeholder')) return fallback
 
   try {
     const authHeader = 'Basic ' + Buffer.from(`${keyId}:${keySecret}`).toString('base64')
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 3500)
+    const timeout = setTimeout(() => controller.abort(), 5000)
     const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
       headers: { Authorization: authHeader },
       signal: controller.signal,
@@ -61,14 +71,21 @@ async function fetchRazorpayPaymentDetails(
       paymentMethod = method.charAt(0).toUpperCase() + method.slice(1)
     }
 
+    const rzpStatus = String(data?.status || '').toLowerCase()
     const paymentStatus =
-      data?.status === 'captured'
+      rzpStatus === 'captured'
         ? 'Payment Complete (Captured)'
-        : data?.status === 'authorized'
+        : rzpStatus === 'authorized'
           ? 'Payment Complete (Authorized)'
-          : 'Payment Complete (Online)'
+          : `Payment ${rzpStatus || 'Unknown'}`
 
-    return { paymentMethod, paymentStatus }
+    return {
+      paymentMethod,
+      paymentStatus,
+      verified: rzpStatus === 'captured' || rzpStatus === 'authorized',
+      status: rzpStatus,
+      orderId: data?.order_id ? String(data.order_id) : undefined,
+    }
   } catch {
     return fallback
   }
@@ -205,17 +222,23 @@ async function calculateServerTotals(
       const withinEnd = !coupon.endDate || new Date(coupon.endDate) >= now
       const withinUsage =
         !coupon.maxUsageLimit || (coupon.usageCount || 0) < coupon.maxUsageLimit
-      const meetsMinOrder = subtotal >= (coupon.minimumOrderValue || 0)
+      const effectiveSubtotal = Math.max(0, subtotal - volumeDiscount)
+      const minOrderPaise = Math.round((coupon.minimumOrderValue || 0) * 100)
+      const meetsMinOrder = effectiveSubtotal >= minOrderPaise
 
       if (withinStart && withinEnd && withinUsage && meetsMinOrder) {
         appliedCouponDoc = coupon
         if (coupon.discountType === 'percentage') {
-          couponDiscount = (subtotal * (coupon.discountValue || 0)) / 100
-          if (coupon.maxDiscountAmount && couponDiscount > coupon.maxDiscountAmount) {
-            couponDiscount = coupon.maxDiscountAmount
+          couponDiscount = (effectiveSubtotal * (coupon.discountValue || 0)) / 100
+          const maxDiscountPaise = coupon.maxDiscountAmount
+            ? Math.round(coupon.maxDiscountAmount * 100)
+            : 0
+          if (maxDiscountPaise > 0 && couponDiscount > maxDiscountPaise) {
+            couponDiscount = maxDiscountPaise
           }
         } else if (coupon.discountType === 'fixed_amount') {
-          couponDiscount = Math.min(coupon.discountValue || 0, subtotal)
+          const fixedDiscountPaise = Math.round((coupon.discountValue || 0) * 100)
+          couponDiscount = Math.min(fixedDiscountPaise, effectiveSubtotal)
         }
       }
     }
@@ -353,101 +376,43 @@ export async function POST(req: NextRequest) {
       }
 
       const rzpOrder = await rzpOrderRes.json()
-      if (Math.round(rzpOrder.amount) !== grandTotal) {
+      if (Math.round(rzpOrder.amount) !== grandTotal || String(rzpOrder.currency || 'INR') !== 'INR') {
         return NextResponse.json(
-          { success: false, message: 'Payment amount mismatch detected.' },
+          { success: false, message: 'Payment amount or currency mismatch detected.' },
           { status: 400 },
         )
       }
     }
 
-    // 5. Increment Coupon Usage Count if a valid coupon was applied
-    if (appliedCouponDoc) {
-      try {
-        await payload.update({
-          collection: 'coupons',
-          id: appliedCouponDoc.id,
-          data: {
-            usageCount: (appliedCouponDoc.usageCount || 0) + 1,
-          },
-        })
-      } catch (couponErr) {
-        console.error('Error updating coupon usage count:', couponErr)
+    // 5. Verify actual Razorpay payment status before creating order
+    let paymentMethod = 'Simulated Online Payment'
+    let paymentStatus = 'Payment Complete (Test)'
+    if (!isDevMock) {
+      if (!hasLiveKeys) {
+        return NextResponse.json(
+          { success: false, message: 'Payment gateway is not configured.' },
+          { status: 503 },
+        )
       }
+      const rzpPayment = await fetchRazorpayPaymentDetails(razorpay_payment_id, keyId, keySecret)
+      if (!rzpPayment.verified || (rzpPayment.orderId && rzpPayment.orderId !== razorpay_order_id)) {
+        return NextResponse.json(
+          { success: false, message: 'Payment has not been captured or authorized by Razorpay.' },
+          { status: 400 },
+        )
+      }
+      paymentMethod = rzpPayment.paymentMethod
+      paymentStatus = rzpPayment.paymentStatus
     }
 
-    // 6. Resolve or auto-create customer user (respecting active session)
+    // 6. Resolve authenticated customer only (never link guest orders to existing accounts by email)
     const { user: sessionUser } = await payload.auth({ headers: req.headers })
-    let customerId: any = sessionUser?.id || undefined
-    let autoLoginToken: string | undefined = undefined
-    let autoLoginUser: any = undefined
+    const customerId: any = sessionUser?.id || undefined
+    const autoLoginToken: string | undefined = undefined
+    const autoLoginUser: any = undefined
     const normalizedEmail = customerEmail.trim().toLowerCase()
 
-    if (!customerId) {
-      const existingUser = await payload.find({
-        collection: 'users',
-        where: {
-          email: { equals: normalizedEmail },
-        },
-        limit: 1,
-      })
-
-      if (existingUser.docs?.length > 0) {
-        customerId = existingUser.docs[0].id
-      } else {
-        try {
-          const guestPassword = crypto.randomBytes(16).toString('hex')
-          const guestName =
-            [activeAddress?.firstName, activeAddress?.lastName].filter(Boolean).join(' ') ||
-            normalizedEmail.split('@')[0]
-
-          const createdUser = await payload.create({
-            collection: 'users',
-            data: {
-              email: normalizedEmail,
-              name: guestName,
-              password: guestPassword,
-              roles: ['customer'],
-            },
-            overrideAccess: true,
-          })
-          customerId = createdUser.id
-
-          // Save guest shipping address to their new account (non-blocking)
-          if (activeAddress?.addressLine1) {
-            try {
-              await payload.create({
-                collection: 'addresses' as any,
-                data: {
-                  ...activeAddress,
-                  customer: customerId,
-                } as any,
-                overrideAccess: true,
-              })
-            } catch (addrErr) {
-              console.error('Error saving guest address:', addrErr)
-            }
-          }
-
-          const loginResult = await payload.login({
-            collection: 'users',
-            data: {
-              email: normalizedEmail,
-              password: guestPassword,
-            },
-          })
-          autoLoginToken = loginResult.token
-          autoLoginUser = loginResult.user
-        } catch (guestErr) {
-          console.error('Error auto-creating guest customer:', guestErr)
-        }
-      }
-    }
-
     const accessToken = crypto.randomUUID()
-    const { paymentMethod, paymentStatus } = isDevMock
-      ? { paymentMethod: 'Simulated Online Payment', paymentStatus: 'Payment Complete (Test)' }
-      : await fetchRazorpayPaymentDetails(razorpay_payment_id, keyId, keySecret)
 
     // 7. Create Order in Payload CMS
     const createdOrder = await payload.create({
@@ -477,15 +442,43 @@ export async function POST(req: NextRequest) {
       } as any,
     })
 
-    // 8. Decrement inventory for purchased items
+    // 8. Re-read and decrement inventory & increment coupon usage after order creation
+    if (appliedCouponDoc) {
+      try {
+        const latestCoupon = (await payload.findByID({
+          collection: 'coupons',
+          id: appliedCouponDoc.id,
+          depth: 0,
+        })) as any
+        await payload.update({
+          collection: 'coupons',
+          id: appliedCouponDoc.id,
+          data: {
+            usageCount: (latestCoupon?.usageCount || 0) + 1,
+          },
+        })
+      } catch (couponErr) {
+        console.error('Error updating coupon usage count:', couponErr)
+      }
+    }
+
     for (const item of validatedItems) {
       if (item.inventoryTarget) {
         try {
+          const latestDoc = (await payload.findByID({
+            collection: item.inventoryTarget.collection,
+            id: item.inventoryTarget.id,
+            depth: 0,
+          })) as any
+          const currentInv =
+            typeof latestDoc?.inventory === 'number'
+              ? latestDoc.inventory
+              : item.inventoryTarget.currentInventory
           await payload.update({
             collection: item.inventoryTarget.collection,
             id: item.inventoryTarget.id,
             data: {
-              inventory: Math.max(0, item.inventoryTarget.currentInventory - item.quantity),
+              inventory: Math.max(0, currentInv - item.quantity),
             } as any,
           })
         } catch (invErr) {

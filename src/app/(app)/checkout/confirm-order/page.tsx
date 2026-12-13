@@ -1,25 +1,18 @@
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React, { Fragment } from 'react'
+import React, { Suspense } from 'react'
 import { ConfirmOrder } from '@/components/checkout/ConfirmOrder'
+import { LoadingSpinner } from '@/components/LoadingSpinner'
 
-type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
-
-export default async function ConfirmOrderPage({
-  searchParams: searchParamsPromise,
-}: {
-  searchParams: SearchParams
-}) {
-  const searchParams = await searchParamsPromise
-
-  const paymentIntent = searchParams.paymentId
-
+export default async function ConfirmOrderPage() {
   return (
     <section className="bg-background py-12">
       <div className="container mx-auto px-4">
         <div className="min-h-[80vh] flex">
-          <ConfirmOrder />
+          <Suspense fallback={<LoadingSpinner className="w-12 h-6 mx-auto" />}>
+            <ConfirmOrder />
+          </Suspense>
         </div>
       </div>
     </section>

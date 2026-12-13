@@ -28,8 +28,8 @@ import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react'
 import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
 
-const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
-const stripe = apiKey && !apiKey.includes('pk_test_') ? loadStripe(apiKey) : null
+const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''}`
+const stripe = apiKey && apiKey !== 'undefined' ? loadStripe(apiKey) : null
 
 declare global {
   interface Window {
@@ -102,12 +102,33 @@ export const CheckoutPage: React.FC = () => {
   const cartIsEmpty = !cart || !cart.items || !cart.items.length
 
   const effectiveEmail = user?.email || email
-  const activeAddress = billingAddressSameAsShipping ? billingAddress : shippingAddress
+  const activeAddress = shippingAddress
+  const activeBillingAddress = billingAddressSameAsShipping ? shippingAddress : billingAddress
+
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail.trim())
+  const guestPhoneDigits = guestPhone.replace(/\D/g, '')
+  const isGuestPhoneValid = guestPhoneDigits.length === 10
+  const isGuestPincodeValid = /^\d{6}$/.test(guestPostalCode.trim())
+
+  const emailError =
+    !user && email.trim().length > 0 && !isEmailValid
+      ? 'Please enter a valid email address.'
+      : null
+  const phoneError =
+    !user && guestPhone.trim().length > 0 && !isGuestPhoneValid
+      ? 'Please enter a valid 10-digit mobile number.'
+      : null
+  const pincodeError =
+    !user && guestPostalCode.trim().length > 0 && !isGuestPincodeValid
+      ? 'Please enter a valid 6-digit PIN code.'
+      : null
 
   const canGoToPayment = Boolean(
     effectiveEmail &&
-      billingAddress &&
-      (billingAddressSameAsShipping || shippingAddress),
+      isEmailValid &&
+      (user || (isGuestPhoneValid && isGuestPincodeValid)) &&
+      shippingAddress &&
+      (billingAddressSameAsShipping || billingAddress),
   )
 
   const subtotal = cart?.subtotal || 0
@@ -183,18 +204,18 @@ export const CheckoutPage: React.FC = () => {
 
   // Prefill default address ONLY for logged-in users (never leak saved addresses to guests)
   useEffect(() => {
-    if (user && !billingAddress && addresses && addresses.length > 0) {
+    if (user && !shippingAddress && addresses && addresses.length > 0) {
       const defaultAddress = addresses[0]
       if (defaultAddress) {
-        setBillingAddress(defaultAddress)
+        setShippingAddress(defaultAddress)
       }
-    } else if (!user && billingAddress && (billingAddress as any).id) {
-      setBillingAddress(undefined)
+    } else if (!user && shippingAddress && (shippingAddress as any).id) {
       setShippingAddress(undefined)
+      setBillingAddress(undefined)
     }
-  }, [user, addresses, billingAddress])
+  }, [user, addresses, shippingAddress])
 
-  // Keep guest inline contact & address synced to billingAddress
+  // Keep guest inline contact & address synced to shippingAddress
   useEffect(() => {
     if (user) return
     const nameParts = guestName.trim().split(/\s+/)
@@ -208,7 +229,7 @@ export const CheckoutPage: React.FC = () => {
       guestCity.trim() &&
       guestState.trim()
     ) {
-      setBillingAddress({
+      setShippingAddress({
         firstName,
         lastName,
         phone: guestPhone.trim(),
@@ -220,7 +241,7 @@ export const CheckoutPage: React.FC = () => {
         country: 'IN',
       })
     } else {
-      setBillingAddress(undefined)
+      setShippingAddress(undefined)
     }
   }, [
     user,
@@ -314,7 +335,7 @@ export const CheckoutPage: React.FC = () => {
           cart,
           customerEmail: effectiveEmail,
           shippingAddress: activeAddress,
-          billingAddress,
+          billingAddress: activeBillingAddress,
           couponCode: appliedCoupon?.code,
           couponDiscount: couponDiscountAmount,
           volumeDiscount: volumeDiscountAmount,
@@ -368,7 +389,9 @@ export const CheckoutPage: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: grandTotal,
+          cart,
+          couponCode: appliedCoupon?.code,
+          shippingState: activeAddress?.state,
           customerEmail: effectiveEmail,
           customerPhone: (activeAddress as any)?.phone || '',
           notes: {
@@ -442,11 +465,10 @@ export const CheckoutPage: React.FC = () => {
         const pData = (await initiatePayment(paymentID, {
           additionalData: {
             ...(effectiveEmail ? { customerEmail: effectiveEmail } : {}),
-            billingAddress,
+            billingAddress: activeBillingAddress,
             shippingAddress: activeAddress,
           },
         })) as Record<string, unknown>
-
         if (pData) {
           setPaymentData(pData)
         }
@@ -462,7 +484,7 @@ export const CheckoutPage: React.FC = () => {
         toast.error(errorMessage)
       }
     },
-    [billingAddress, activeAddress, effectiveEmail, initiatePayment],
+    [activeBillingAddress, activeAddress, effectiveEmail, initiatePayment],
   )
 
   if (isVerifyingPayment || (cartIsEmpty && isProcessingPayment)) {
@@ -523,24 +545,30 @@ export const CheckoutPage: React.FC = () => {
                     <Input
                       id="email"
                       name="email"
+                      autoComplete="email"
                       placeholder="name@company.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       type="email"
+                      aria-invalid={Boolean(emailError)}
                     />
+                    {emailError && <p className="text-xs text-destructive">{emailError}</p>}
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="guestPhone">Phone Number *</Label>
                     <Input
                       id="guestPhone"
                       name="guestPhone"
+                      autoComplete="tel"
                       placeholder="10-digit mobile number"
                       value={guestPhone}
                       onChange={(e) => setGuestPhone(e.target.value)}
                       required
                       type="tel"
+                      aria-invalid={Boolean(phoneError)}
                     />
+                    {phoneError && <p className="text-xs text-destructive">{phoneError}</p>}
                   </div>
                 </div>
                 <div className="text-xs text-muted-foreground flex items-center gap-2 mt-1">
@@ -572,6 +600,8 @@ export const CheckoutPage: React.FC = () => {
                   <Label htmlFor="guestAddressLine1">Address Line 1 *</Label>
                   <Input
                     id="guestAddressLine1"
+                    name="guestAddressLine1"
+                    autoComplete="address-line1"
                     placeholder="House / Flat No., Building, Street"
                     value={guestAddressLine1}
                     onChange={(e) => setGuestAddressLine1(e.target.value)}
@@ -582,6 +612,8 @@ export const CheckoutPage: React.FC = () => {
                   <Label htmlFor="guestAddressLine2">Address Line 2 (Optional)</Label>
                   <Input
                     id="guestAddressLine2"
+                    name="guestAddressLine2"
+                    autoComplete="address-line2"
                     placeholder="Area, Landmark"
                     value={guestAddressLine2}
                     onChange={(e) => setGuestAddressLine2(e.target.value)}
@@ -593,17 +625,23 @@ export const CheckoutPage: React.FC = () => {
                   </Label>
                   <Input
                     id="guestPostalCode"
+                    name="guestPostalCode"
+                    autoComplete="postal-code"
                     placeholder="6-digit PIN code"
                     value={guestPostalCode}
                     onChange={(e) => void handleGuestPincodeChange(e.target.value)}
                     maxLength={6}
                     required
+                    aria-invalid={Boolean(pincodeError)}
                   />
+                  {pincodeError && <p className="text-xs text-destructive">{pincodeError}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="guestCity">City *</Label>
                   <Input
                     id="guestCity"
+                    name="guestCity"
+                    autoComplete="address-level2"
                     placeholder="City"
                     value={guestCity}
                     onChange={(e) => setGuestCity(e.target.value)}
@@ -614,6 +652,8 @@ export const CheckoutPage: React.FC = () => {
                   <Label htmlFor="guestState">State *</Label>
                   <Input
                     id="guestState"
+                    name="guestState"
+                    autoComplete="address-level1"
                     placeholder="State"
                     value={guestState}
                     onChange={(e) => setGuestState(e.target.value)}
@@ -621,7 +661,7 @@ export const CheckoutPage: React.FC = () => {
                   />
                 </div>
               </div>
-            ) : billingAddress ? (
+            ) : shippingAddress ? (
               <div className="mb-4">
                 <AddressItem
                   actions={
@@ -631,20 +671,20 @@ export const CheckoutPage: React.FC = () => {
                       disabled={isProcessingPayment}
                       onClick={(e) => {
                         e.preventDefault()
-                        setBillingAddress(undefined)
+                        setShippingAddress(undefined)
                       }}
                     >
                       Change Address
                     </Button>
                   }
-                  address={billingAddress}
+                  address={shippingAddress}
                 />
               </div>
             ) : (
-              <CheckoutAddresses heading="Shipping address" setAddress={setBillingAddress} />
+              <CheckoutAddresses heading="Shipping address" setAddress={setShippingAddress} />
             )}
 
-            {billingAddress && (
+            {shippingAddress && (
               <div className="flex gap-3 items-center mt-4 pt-4 border-t border-border/60">
                 <Checkbox
                   id="shippingTheSameAsBilling"
@@ -665,7 +705,7 @@ export const CheckoutPage: React.FC = () => {
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                   Billing Address
                 </h3>
-                {shippingAddress ? (
+                {billingAddress ? (
                   <AddressItem
                     actions={
                       <Button
@@ -674,19 +714,19 @@ export const CheckoutPage: React.FC = () => {
                         disabled={isProcessingPayment}
                         onClick={(e) => {
                           e.preventDefault()
-                          setShippingAddress(undefined)
+                          setBillingAddress(undefined)
                         }}
                       >
                         Change
                       </Button>
                     }
-                    address={shippingAddress}
+                    address={billingAddress}
                   />
                 ) : (
                   <CreateAddressModal
                     buttonText="Add Separate Billing Address"
                     modalTitle="Add Billing Address"
-                    callback={(address) => setShippingAddress(address)}
+                    callback={(address) => setBillingAddress(address)}
                     skipSubmission={true}
                   />
                 )}
@@ -829,7 +869,7 @@ export const CheckoutPage: React.FC = () => {
                         <div className="flex flex-col gap-6">
                           <CheckoutForm
                             customerEmail={effectiveEmail}
-                            billingAddress={billingAddress}
+                            billingAddress={activeBillingAddress}
                             setProcessingPayment={setProcessingPayment}
                           />
                           <Button
@@ -878,15 +918,15 @@ export const CheckoutPage: React.FC = () => {
                   let price = product?.priceInINR
 
                   const isVariant = Boolean(variant) && typeof variant === 'object'
-                  if (isVariant) {
-                    price = variant?.priceInINR
+                  if (isVariant && typeof variant?.priceInINR === 'number') {
+                    price = variant.priceInINR
                   }
 
                   return (
                     <div className="flex items-center gap-4 pt-3 first:pt-0" key={index}>
                       <div className="relative h-16 w-16 shrink-0 rounded-sm border border-border overflow-hidden bg-muted">
                         {image && typeof image !== 'string' && (
-                          <Media fill imgClassName="object-contain p-1" resource={image} />
+                          <Media fill size="80px" imgClassName="object-contain p-1" resource={image} />
                         )}
                       </div>
                       <div className="flex grow justify-between items-start gap-2">
@@ -917,7 +957,10 @@ export const CheckoutPage: React.FC = () => {
 
             {/* Promo Code Input Form */}
             <div className="pt-4 border-t border-border/60 mb-6">
-              <label className="text-xs uppercase tracking-wider font-semibold text-muted-foreground block mb-2">
+              <label
+                htmlFor="couponCodeInput"
+                className="text-xs uppercase tracking-wider font-semibold text-muted-foreground block mb-2"
+              >
                 Have a Promo Code?
               </label>
               {appliedCoupon ? (
@@ -945,6 +988,8 @@ export const CheckoutPage: React.FC = () => {
               ) : (
                 <form onSubmit={handleApplyCoupon} className="flex gap-2">
                   <Input
+                    id="couponCodeInput"
+                    name="couponCode"
                     placeholder="Enter code (e.g. WELCOME10)"
                     value={couponCodeInput}
                     onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase())}

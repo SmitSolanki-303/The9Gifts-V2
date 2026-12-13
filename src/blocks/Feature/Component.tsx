@@ -21,8 +21,14 @@ export const FeatureBlock: React.FC<Props> = ({
   alignment = 'imageLeft',
   link,
 }) => {
-  const imageUrl = typeof image === 'object' && image?.url ? image.url : image
+  const imageUrl =
+    typeof image === 'object' && image?.url
+      ? image.url
+      : typeof image === 'string' && (image.startsWith('/') || image.startsWith('http'))
+        ? image
+        : null
   const isImageRight = alignment === 'imageRight'
+  const normalizedContent = typeof content === 'string' ? content.replace(/\\n/g, '\n') : content
 
   return (
     <section className="w-full py-16 md:py-24 bg-background">
@@ -54,7 +60,7 @@ export const FeatureBlock: React.FC<Props> = ({
               {title}
             </h2>
             <div className="mt-6 space-y-4 text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap max-w-xl">
-              {content}
+              {normalizedContent}
             </div>
             {link?.url && link?.label && (
               <Button

@@ -17,6 +17,7 @@ import {
 import { titles } from './constants'
 import { Button } from '@/components/ui/button'
 import { deepMergeSimple } from 'payload/shared'
+import { toast } from 'sonner'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 
@@ -93,16 +94,24 @@ export const AddressForm: React.FC<Props> = ({
     async (data: AddressFormValues) => {
       const newData = deepMergeSimple(initialData || {}, data)
 
-      if (!skipSubmission) {
-        if (addressID) {
-          await updateAddress(addressID, newData)
-        } else {
-          await createAddress(newData)
+      try {
+        if (!skipSubmission) {
+          if (addressID) {
+            await updateAddress(addressID, newData)
+          } else {
+            await createAddress(newData)
+          }
         }
-      }
 
-      if (callback) {
-        callback(newData)
+        if (callback) {
+          callback(newData)
+        }
+      } catch (err) {
+        toast.error(
+          err instanceof Error && err.message
+            ? err.message
+            : 'Unable to save address. Please refresh and try again.',
+        )
       }
     },
     [initialData, skipSubmission, callback, addressID, updateAddress, createAddress],

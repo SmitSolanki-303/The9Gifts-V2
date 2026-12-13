@@ -6,6 +6,7 @@ import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { getSafeRedirect, mergeGuestCartAfterLogin } from '@/lib/safe-redirect'
 import { useAuth } from '@/providers/Auth'
 import { Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
@@ -66,11 +67,13 @@ export const CreateAccountForm: React.FC = () => {
           return
         }
 
-        const redirect = searchParams.get('redirect')
-        await login({ email: data.email, password: data.password })
-        if (redirect) router.push(redirect)
-        else router.push(`/account?success=${encodeURIComponent('Account created successfully')}`)
-        router.refresh()
+        const redirect = getSafeRedirect(
+          searchParams.get('redirect'),
+          `/account?success=${encodeURIComponent('Account created successfully')}`,
+        )
+        const loggedInUser = await login({ email: data.email, password: data.password })
+        await mergeGuestCartAfterLogin(loggedInUser?.id)
+        window.location.assign(redirect)
       } catch (err) {
         setError(
           err instanceof Error && err.message
@@ -140,7 +143,7 @@ export const CreateAccountForm: React.FC = () => {
               className="rounded-none h-11 pr-10"
               {...register('password', {
                 required: 'Password is required.',
-                minLength: { value: 6, message: 'Password must be at least 6 characters.' },
+                minLength: { value: 8, message: 'Password must be at least 8 characters.' },
               })}
             />
             <button

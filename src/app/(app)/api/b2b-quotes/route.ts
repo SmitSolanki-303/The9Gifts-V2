@@ -41,9 +41,17 @@ export async function POST(req: NextRequest) {
     }
 
     const phoneRegex = /^[0-9]{10}$/
-    if (!phoneRegex.test(phone.replace(/\s+/g, ''))) {
+    if (typeof phone !== 'string' || !phoneRegex.test(phone.replace(/\s+/g, ''))) {
       return NextResponse.json(
         { success: false, message: 'Please provide a valid 10-digit phone number.' },
+        { status: 400 },
+      )
+    }
+
+    const parsedQuantity = parseInt(String(quantity), 10)
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
+      return NextResponse.json(
+        { success: false, message: 'Please provide a valid positive quantity.' },
         { status: 400 },
       )
     }
@@ -57,9 +65,9 @@ export async function POST(req: NextRequest) {
         customerName,
         companyName,
         email,
-        phone,
+        phone: phone.replace(/\s+/g, ''),
         product,
-        quantity: parseInt(quantity, 10),
+        quantity: parsedQuantity,
         budgetPerUnit: budgetPerUnit ? parseFloat(budgetPerUnit) : undefined,
         targetDeliveryDate: targetDeliveryDate || undefined,
         customizationNotes,
@@ -71,7 +79,7 @@ export async function POST(req: NextRequest) {
       quoteNumber,
       customerName,
       companyName,
-      quantity: parseInt(quantity, 10),
+      quantity: parsedQuantity,
     })
     void sendEmailSafe(payload, { to: email, subject, html })
 

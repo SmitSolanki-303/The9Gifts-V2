@@ -37,11 +37,7 @@ export const metadata: Metadata = {
   description:
     'A private atelier of curated gifts — crafted for presence, ceremony, and lasting memory.',
   icons: {
-    icon: [
-      { url: '/images/the9gifts-logo.png', type: 'image/png' },
-      { url: '/favicon.ico', sizes: '32x32' },
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/images/the9gifts-logo.png', type: 'image/png' }],
     apple: [{ url: '/images/the9gifts-logo.png' }],
   },
 }

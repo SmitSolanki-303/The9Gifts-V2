@@ -6,6 +6,7 @@ import { Message } from '@/components/Message'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { getSafeRedirect, mergeGuestCartAfterLogin } from '@/lib/safe-redirect'
 import { useAuth } from '@/providers/Auth'
 import { Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
@@ -37,10 +38,9 @@ export const LoginForm: React.FC = () => {
     async (data: FormData) => {
       setError(null)
       try {
-        await login(data)
-        if (redirect?.current) router.push(redirect.current)
-        else router.push('/account')
-        router.refresh()
+        const loggedInUser = await login(data)
+        await mergeGuestCartAfterLogin(loggedInUser?.id)
+        window.location.assign(getSafeRedirect(redirect?.current, '/account'))
       } catch (err) {
         setError(
           err instanceof Error && err.message

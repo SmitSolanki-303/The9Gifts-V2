@@ -44,6 +44,10 @@ type Args = {
 export default async function Page({ params }: Args) {
   const { slug = 'home' } = await params
 
+  if (slug.includes('.')) {
+    return notFound()
+  }
+
   if (slug === 'home') {
     redirect('/')
   }
@@ -75,6 +79,10 @@ export default async function Page({ params }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { slug = 'home' } = await params
+
+  if (slug.includes('.')) {
+    return {}
+  }
 
   const page = await queryPageBySlug({
     slug,

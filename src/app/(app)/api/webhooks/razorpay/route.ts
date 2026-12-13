@@ -77,11 +77,42 @@ export async function POST(req: NextRequest) {
             } as any,
           })
         } else if (event.event === 'payment.failed') {
-          await payload.update({
-            collection: 'orders' as any,
-            id: order.id,
-            data: { status: 'cancelled' } as any,
-          })
+          if (order.status !== 'processing' && order.status !== 'completed' && order.status !== 'refunded') {
+            await payload.update({
+              collection: 'orders' as any,
+              id: order.id,
+              data: { status: 'cancelled' } as any,
+            })
+
+            // Restore inventory for items in the cancelled order
+            if (Array.isArray(order.items)) {
+              for (const item of order.items as any[]) {
+                const qty = Number(item?.quantity) || 0
+                if (qty <= 0) continue
+                const variantId = typeof item?.variant === 'object' ? item.variant?.id : item?.variant
+                const productId = typeof item?.product === 'object' ? item.product?.id : item?.product
+                const targetCollection = variantId ? 'variants' : 'products'
+                const targetId = variantId || productId
+                if (!targetId) continue
+                try {
+                  const doc = (await payload.findByID({
+                    collection: targetCollection as any,
+                    id: targetId,
+                    depth: 0,
+                  })) as any
+                  if (typeof doc?.inventory === 'number') {
+                    await payload.update({
+                      collection: targetCollection as any,
+                      id: targetId,
+                      data: { inventory: doc.inventory + qty } as any,
+                    })
+                  }
+                } catch {
+                  // continue restoring remaining items
+                }
+              }
+            }
+          }
           if (customerEmail) {
             const { subject, html } = buildPaymentFailedEmail({
               orderId: order.id,

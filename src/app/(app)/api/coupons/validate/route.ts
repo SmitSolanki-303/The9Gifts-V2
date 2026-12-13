@@ -104,33 +104,45 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Minimum cart threshold check
-    const minOrder = coupon.minimumOrderValue || 0
-    if (cartSubtotal < minOrder) {
+    // Minimum cart threshold check (stored in INR, cartSubtotal is in paise)
+    const minOrderPaise = Math.round((coupon.minimumOrderValue || 0) * 100)
+    if (cartSubtotal < minOrderPaise) {
+      const minOrderRupees = (minOrderPaise / 100).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
       return NextResponse.json(
         {
           valid: false,
-          message: `Minimum cart value of ₹${minOrder.toLocaleString('en-IN')} is required to use this coupon.`,
+          message: `Minimum cart value of ₹${minOrderRupees} is required to use this coupon.`,
         },
         { status: 400 },
       )
     }
 
-    // Calculate discount
+    // Calculate discount (fixed_amount & maxDiscountAmount are stored in INR)
     let discountAmount = 0
     if (coupon.discountType === 'percentage') {
       discountAmount = (cartSubtotal * (coupon.discountValue || 0)) / 100
-      if (coupon.maxDiscountAmount && discountAmount > coupon.maxDiscountAmount) {
-        discountAmount = coupon.maxDiscountAmount
+      const maxDiscountPaise = coupon.maxDiscountAmount
+        ? Math.round(coupon.maxDiscountAmount * 100)
+        : 0
+      if (maxDiscountPaise > 0 && discountAmount > maxDiscountPaise) {
+        discountAmount = maxDiscountPaise
       }
     } else if (coupon.discountType === 'fixed_amount') {
-      discountAmount = Math.min(coupon.discountValue || 0, cartSubtotal)
+      const fixedDiscountPaise = Math.round((coupon.discountValue || 0) * 100)
+      discountAmount = Math.min(fixedDiscountPaise, cartSubtotal)
     } else if (coupon.discountType === 'free_shipping') {
       discountAmount = 0
     }
 
     discountAmount = Math.round(discountAmount)
     const finalTotal = Math.max(0, cartSubtotal - discountAmount)
+    const discountRupees = (discountAmount / 100).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
 
     return NextResponse.json({
       valid: true,
@@ -140,7 +152,7 @@ export async function POST(req: NextRequest) {
       discountValue: coupon.discountValue,
       discountAmount,
       finalTotal,
-      message: `Coupon "${coupon.code}" applied! You saved ₹${discountAmount.toLocaleString('en-IN')}.`,
+      message: `Coupon "${coupon.code}" applied! You saved ₹${discountRupees}.`,
     })
   } catch (error: any) {
     console.error('Error validating coupon:', error)

@@ -1,3 +1,5 @@
+'use client'
+
 import { AuthProvider } from '@/providers/Auth'
 import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
 import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
@@ -36,50 +38,50 @@ export const Providers: React.FC<{
   return (
     <WebsiteSettingsProvider settings={resolvedSettings}>
       <ThemeProvider themeMode={themeMode}>
-      <AuthProvider>
-        <HeaderThemeProvider>
-          <SonnerProvider />
-          <EcommerceProvider
-            enableVariants={true}
-            currenciesConfig={{
-              defaultCurrency: 'INR',
-              supportedCurrencies: [
-                {
-                  code: 'INR',
-                  decimals: 2,
-                  label: 'Indian Rupee',
-                  symbol: '₹',
-                },
-              ],
-            }}
-            api={{
-              cartsFetchQuery: {
-                depth: 2,
-                populate: {
-                  products: {
-                    slug: true,
-                    title: true,
-                    gallery: true,
-                    inventory: true,
+        <AuthProvider>
+          <HeaderThemeProvider>
+            <SonnerProvider />
+            <EcommerceProvider
+              enableVariants={true}
+              currenciesConfig={{
+                defaultCurrency: 'INR',
+                supportedCurrencies: [
+                  {
+                    code: 'INR',
+                    decimals: 2,
+                    label: 'Indian Rupee',
+                    symbol: '₹',
                   },
-                  variants: {
-                    title: true,
-                    inventory: true,
+                ],
+              }}
+              api={{
+                cartsFetchQuery: {
+                  depth: 2,
+                  populate: {
+                    products: {
+                      slug: true,
+                      title: true,
+                      gallery: true,
+                      inventory: true,
+                    },
+                    variants: {
+                      title: true,
+                      inventory: true,
+                    },
                   },
                 },
-              },
-            }}
-            paymentMethods={[
-              stripeAdapterClient({
-                publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
-              }),
-            ]}
-          >
-            {children}
-          </EcommerceProvider>
-        </HeaderThemeProvider>
-      </AuthProvider>
-    </ThemeProvider>
+              }}
+              paymentMethods={[
+                stripeAdapterClient({
+                  publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
+                }),
+              ]}
+            >
+              {children}
+            </EcommerceProvider>
+          </HeaderThemeProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </WebsiteSettingsProvider>
   )
 }
