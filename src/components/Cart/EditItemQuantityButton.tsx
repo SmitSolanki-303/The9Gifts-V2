@@ -1,13 +1,14 @@
 'use client'
 
 import { CartItem } from '@/components/Cart'
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCartUI } from '@/providers/CartUI'
 import clsx from 'clsx'
 import { MinusIcon, PlusIcon } from 'lucide-react'
 import React, { useMemo } from 'react'
 
 export function EditItemQuantityButton({ type, item }: { item: CartItem; type: 'minus' | 'plus' }) {
-  const { decrementItem, incrementItem, isLoading } = useCart()
+  const { optimisticDecrementItem, optimisticIncrementItem } = useCartUI()
+  const isOptimisticPending = Boolean(item.id && String(item.id).startsWith('optimistic-'))
 
   const disabled = useMemo(() => {
     if (!item.id) return true
@@ -36,12 +37,12 @@ export function EditItemQuantityButton({ type, item }: { item: CartItem; type: '
   return (
     <form>
       <button
-        disabled={disabled || isLoading}
+        disabled={disabled || isOptimisticPending}
         aria-label={type === 'plus' ? 'Increase item quantity' : 'Reduce item quantity'}
         className={clsx(
           'ease hover:cursor-pointer flex h-full min-w-[36px] max-w-[36px] flex-none items-center justify-center rounded-full px-2 transition-all duration-200 hover:border-neutral-800 hover:opacity-80',
           {
-            'cursor-not-allowed': disabled || isLoading,
+            'cursor-not-allowed opacity-50': disabled || isOptimisticPending,
             'ml-auto': type === 'minus',
           },
         )}
@@ -50,9 +51,9 @@ export function EditItemQuantityButton({ type, item }: { item: CartItem; type: '
 
           if (item.id) {
             if (type === 'plus') {
-              incrementItem(item.id)
+              optimisticIncrementItem(item.id)
             } else {
-              decrementItem(item.id)
+              optimisticDecrementItem(item.id)
             }
           }
         }}

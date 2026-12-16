@@ -39,24 +39,31 @@ export function SearchModal({ isOpen, setIsOpen }: SearchModalProps) {
     }
 
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    const controller = new AbortController()
 
     setIsSearching(true)
     timeoutRef.current = setTimeout(async () => {
       try {
         const q = encodeURIComponent(query)
         const res = await fetch(
-          `/api/products?where[or][0][title][like]=${q}&where[or][1][searchTags][like]=${q}&where[or][2][shortDescription][like]=${q}&limit=8`,
+          `/api/products?where[or][0][title][like]=${q}&where[or][1][searchTags][like]=${q}&where[or][2][shortDescription][like]=${q}&limit=8&depth=1&select[title]=true&select[slug]=true&select[priceInINR]=true&select[gallery]=true&select[meta]=true`,
+          { signal: controller.signal },
         )
         const data = await res.json()
         setResults(data.docs || [])
-      } catch (err) {
-        console.error('Search failed:', err)
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.error('Search failed:', err)
+        }
       } finally {
-        setIsSearching(false)
+        if (!controller.signal.aborted) {
+          setIsSearching(false)
+        }
       }
-    }, 400) // 400ms debounce
+    }, 250)
 
     return () => {
+      controller.abort()
       if (timeoutRef.current) clearTimeout(timeoutRef.current)
     }
   }, [query])

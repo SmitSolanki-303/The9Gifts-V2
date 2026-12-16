@@ -1,7 +1,6 @@
-import configPromise from '@payload-config'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getPayload } from 'payload'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import React from 'react'
 
 type Props = {
@@ -16,8 +15,7 @@ export const OccasionsBlock: React.FC<Props> = async ({
   let occasions: any[] = []
 
   try {
-    const payload = await getPayload({ config: configPromise })
-    const landingConfig = await payload.findGlobal({ slug: 'landing-config' })
+    const landingConfig = await getCachedGlobal('landing-config', 1)()
     if (landingConfig?.occasions) {
       occasions = landingConfig.occasions
     }

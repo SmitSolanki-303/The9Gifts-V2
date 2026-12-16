@@ -6,6 +6,7 @@ import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/strip
 import React from 'react'
 
 import { SonnerProvider } from '@/providers/Sonner'
+import { CartUIProvider } from '@/providers/CartUI'
 import { HeaderThemeProvider } from './HeaderTheme'
 import { ThemeProvider } from './Theme'
 import type { ThemeMode } from './Theme/types'
@@ -63,10 +64,13 @@ export const Providers: React.FC<{
                       title: true,
                       gallery: true,
                       inventory: true,
+                      priceInINR: true,
                     },
                     variants: {
                       title: true,
                       inventory: true,
+                      priceInINR: true,
+                      options: true,
                     },
                   },
                 },
@@ -77,7 +81,7 @@ export const Providers: React.FC<{
                 }),
               ]}
             >
-              {children}
+              <CartUIProvider>{children}</CartUIProvider>
             </EcommerceProvider>
           </HeaderThemeProvider>
         </AuthProvider>

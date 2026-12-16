@@ -4,9 +4,14 @@ import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
 
 import { cn } from '@/utilities/cn'
 import { useSelectedLayoutSegments } from 'next/navigation'
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import dynamic from 'next/dynamic'
 import React, { useState } from 'react'
-import { User } from '@/payload-types'
+import { useAuth } from '@/providers/Auth'
+
+const PayloadAdminBar = dynamic(
+  () => import('@payloadcms/admin-bar').then((m) => m.PayloadAdminBar),
+  { ssr: false },
+)
 
 const collectionLabels = {
   pages: {
@@ -30,29 +35,27 @@ export const AdminBar: React.FC<{
 }> = (props) => {
   const { adminBarProps } = props || {}
   const segments = useSelectedLayoutSegments()
-  const [show, setShow] = useState(false)
+  const { user } = useAuth()
   const [cmsURL, setCmsURL] = useState('')
 
   React.useEffect(() => {
     setCmsURL(window.location.origin)
   }, [])
+
+  const canSeeAdmin = Boolean(
+    user?.roles && Array.isArray(user.roles) && user.roles.includes('admin'),
+  )
+
+  if (!canSeeAdmin) {
+    return null
+  }
+
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore - todo fix, not sure why this is erroring
   const collection = collectionLabels?.[segments?.[1]] ? segments?.[1] : 'pages'
 
-  const onAuthChange = React.useCallback((user: User) => {
-    const canSeeAdmin = user?.roles && Array.isArray(user?.roles) && user?.roles?.includes('admin')
-
-    setShow(Boolean(canSeeAdmin))
-  }, [])
-
   return (
-    <div
-      className={cn('py-2 bg-black text-white', {
-        block: show,
-        hidden: !show,
-      })}
-    >
+    <div className={cn('py-2 bg-black text-white block')}>
       <div className="container">
         <PayloadAdminBar
           {...adminBarProps}
@@ -72,9 +75,6 @@ export const AdminBar: React.FC<{
             singular: collectionLabels[collection]?.singular || 'Page',
           }}
           logo={<Title />}
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore - todo fix, not sure why this is erroring
-          onAuthChange={onAuthChange}
           style={{
             backgroundColor: 'transparent',
             padding: 0,

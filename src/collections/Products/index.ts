@@ -19,6 +19,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, Where, Field } from 'payload'
+import { revalidateProduct, revalidateProductDelete } from './hooks/revalidateProduct'
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => {
   const defaultFields = defaultCollection.fields as Field[]
@@ -42,6 +43,11 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
 
   return {
     ...defaultCollection,
+    hooks: {
+      ...defaultCollection?.hooks,
+      afterChange: [...(defaultCollection?.hooks?.afterChange || []), revalidateProduct],
+      afterDelete: [...(defaultCollection?.hooks?.afterDelete || []), revalidateProductDelete],
+    },
     admin: {
       ...defaultCollection?.admin,
       group: 'Store & Orders',
@@ -459,6 +465,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         name: 'primaryCta',
         label: 'Storefront Button Mode',
         type: 'select',
+        index: true,
         defaultValue: 'add_to_cart',
         options: [
           { label: 'Add to Cart', value: 'add_to_cart' },

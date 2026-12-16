@@ -1,14 +1,12 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export const CategoriesBlock: React.FC<any> = async ({ title }) => {
   let categories: any[] = []
   try {
-    const payload = await getPayload({ config: configPromise })
-    const landingConfig = await payload.findGlobal({ slug: 'landing-config' })
+    const landingConfig = await getCachedGlobal('landing-config', 1)()
     if (landingConfig?.categories) {
       categories = landingConfig.categories
     }

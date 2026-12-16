@@ -8,6 +8,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Providers } from '@/providers'
 import { Inter, Space_Grotesk, Playfair_Display } from 'next/font/google'
 import React from 'react'
+import { draftMode } from 'next/headers'
 import { getWebsiteSettings } from '@/lib/website-settings'
 import './globals.css'
 
@@ -43,7 +44,10 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const settings = await getWebsiteSettings()
+  const [settings, { isEnabled: isDraft }] = await Promise.all([
+    getWebsiteSettings(),
+    draftMode(),
+  ])
   const initialTheme = settings.themeMode === 'dark' ? 'dark' : 'light'
 
   return (
@@ -56,7 +60,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <Providers themeMode={settings.themeMode} websiteSettings={settings}>
           <AdminBar />
-          <LivePreviewListener />
+          {isDraft && <LivePreviewListener />}
 
           <Header />
           <main className="flex-1">{children}</main>

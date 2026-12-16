@@ -27,8 +27,6 @@ export const Image: React.FC<MediaProps> = (props) => {
     width: widthFromProps,
   } = props
 
-  const [isLoading, setIsLoading] = React.useState(true)
-
   let width: number | undefined | null
   let height: number | undefined | null
   let alt = altFromProps
@@ -57,9 +55,9 @@ export const Image: React.FC<MediaProps> = (props) => {
   // NOTE: this is used by the browser to determine which image to download at different screen sizes
   const sizes = sizeFromProps
     ? sizeFromProps
-    : Object.entries(breakpoints)
+    : `${Object.entries(breakpoints)
         .map(([, value]) => `(max-width: ${value}px) ${value}px`)
-        .join(', ')
+        .join(', ')}, 100vw`
 
   return (
     <NextImage
@@ -69,13 +67,12 @@ export const Image: React.FC<MediaProps> = (props) => {
       height={!fill ? height || heightFromProps : undefined}
       onClick={onClick}
       onLoad={() => {
-        setIsLoading(false)
         if (typeof onLoadFromProps === 'function') {
           onLoadFromProps()
         }
       }}
       priority={priority}
-      quality={90}
+      quality={75}
       sizes={sizes}
       src={src}
       width={!fill ? width || widthFromProps : undefined}

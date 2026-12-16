@@ -2,10 +2,35 @@ import type { ArchiveBlock as ArchiveBlockProps, Product } from '@/payload-types
 
 import { RichText } from '@/components/RichText'
 import configPromise from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { DefaultDocumentIDType, getPayload } from 'payload'
 import React from 'react'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
+
+const getCachedArchiveProducts = (categoryKey: string, flattenedCategories: (string | number)[], limit: number) =>
+  unstable_cache(
+    async () => {
+      const payload = await getPayload({ config: configPromise })
+      const fetchedProducts = await payload.find({
+        collection: 'products',
+        depth: 1,
+        limit,
+        ...(flattenedCategories.length > 0
+          ? {
+              where: {
+                categories: {
+                  in: flattenedCategories,
+                },
+              },
+            }
+          : {}),
+      })
+      return fetchedProducts.docs
+    },
+    [`archive_products_${categoryKey}_${limit}`],
+    { tags: ['products'], revalidate: 3600 },
+  )()
 
 export const ArchiveBlock: React.FC<
   ArchiveBlockProps & {
@@ -20,29 +45,14 @@ export const ArchiveBlock: React.FC<
   let posts: Product[] = []
 
   if (populateBy === 'collection') {
-    const payload = await getPayload({ config: configPromise })
+    const flattenedCategories =
+      categories?.map((category) => {
+        if (typeof category === 'object') return category.id
+        else return category
+      }) || []
 
-    const flattenedCategories = categories?.map((category) => {
-      if (typeof category === 'object') return category.id
-      else return category
-    })
-
-    const fetchedProducts = await payload.find({
-      collection: 'products',
-      depth: 1,
-      limit,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? {
-            where: {
-              categories: {
-                in: flattenedCategories,
-              },
-            },
-          }
-        : {}),
-    })
-
-    posts = fetchedProducts.docs
+    const categoryKey = flattenedCategories.length > 0 ? flattenedCategories.join(',') : 'all'
+    posts = await getCachedArchiveProducts(categoryKey, flattenedCategories, limit)
   } else {
     if (selectedDocs?.length) {
       const filteredSelectedPosts = selectedDocs.map((post) => {

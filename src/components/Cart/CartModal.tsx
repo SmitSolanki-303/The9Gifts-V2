@@ -9,12 +9,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCartUI } from '@/providers/CartUI'
 import { ShoppingCart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Product } from '@/payload-types'
@@ -23,15 +23,14 @@ import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
 
 export function CartModal() {
-  const { cart } = useCart()
-  const [isOpen, setIsOpen] = useState(false)
+  const { displayCart: cart, isCartOpen: isOpen, setIsCartOpen: setIsOpen, isSyncing } = useCartUI()
 
   const pathname = usePathname()
 
   useEffect(() => {
     // Close the cart modal when the pathname changes.
     setIsOpen(false)
-  }, [pathname])
+  }, [pathname, setIsOpen])
 
   const totalQuantity = useMemo(() => {
     if (!cart || !cart.items || !cart.items.length) return undefined
@@ -46,7 +45,14 @@ export function CartModal() {
 
       <SheetContent className="flex flex-col">
         <SheetHeader>
-          <SheetTitle>My Cart</SheetTitle>
+          <div className="flex items-center justify-between pr-6">
+            <SheetTitle>My Cart</SheetTitle>
+            {isSyncing && (
+              <span className="text-[11px] uppercase tracking-widest text-muted-foreground animate-pulse">
+                Saving...
+              </span>
+            )}
+          </div>
 
           <SheetDescription>Manage your cart here, add items to view the total.</SheetDescription>
         </SheetHeader>

@@ -5,8 +5,12 @@ import type { Page } from '@/payload-types'
 import { generateMeta } from '@/utilities/generateMeta'
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
+import { cache } from 'react'
+
+export const revalidate = 3600
 
 export default async function HomePage() {
   const page = await queryHomePage()
@@ -36,10 +40,34 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-async function queryHomePage(): Promise<Page> {
+const getCachedHomePage = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const result = await payload.find({
+      collection: 'pages',
+      draft: false,
+      limit: 1,
+      depth: 2,
+      overrideAccess: false,
+      pagination: false,
+      where: {
+        and: [{ slug: { equals: 'home' } }, { _status: { equals: 'published' as const } }],
+      },
+    })
+    return result.docs?.[0] || null
+  },
+  ['page_home'],
+  { tags: ['page_home', 'pages'], revalidate: 3600 },
+)
+
+const queryHomePage = cache(async (): Promise<Page> => {
   const { isEnabled: draft } = await draftMode()
 
   try {
+    if (!draft) {
+      return (await getCachedHomePage()) || (homeStaticData() as Page)
+    }
+
     const payload = await getPayload({ config: configPromise })
 
     const result = await payload.find({
@@ -50,10 +78,7 @@ async function queryHomePage(): Promise<Page> {
       overrideAccess: draft,
       pagination: false,
       where: {
-        and: [
-          { slug: { equals: 'home' } },
-          ...(draft ? [] : [{ _status: { equals: 'published' as const } }]),
-        ],
+        slug: { equals: 'home' },
       },
     })
 
@@ -61,4 +86,4 @@ async function queryHomePage(): Promise<Page> {
   } catch {
     return homeStaticData() as Page
   }
-}
+})

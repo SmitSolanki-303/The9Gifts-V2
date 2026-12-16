@@ -8,13 +8,37 @@ import { CrossSellBlock } from '@/components/CrossSellBlock'
 import { ProductReviews } from '@/components/ProductReviews'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import React, { Suspense } from 'react'
+import React, { cache, Suspense } from 'react'
 import { Button } from '@/components/ui/button'
 import { ChevronLeftIcon } from 'lucide-react'
 import { Metadata } from 'next'
+
+export const revalidate = 3600
+
+export async function generateStaticParams() {
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const products = await payload.find({
+      collection: 'products',
+      draft: false,
+      limit: 200,
+      overrideAccess: false,
+      pagination: false,
+      where: { _status: { equals: 'published' } },
+      select: { slug: true },
+    })
+
+    return products.docs
+      .filter((doc) => Boolean(doc.slug))
+      .map((doc) => ({ slug: doc.slug! }))
+  } catch {
+    return []
+  }
+}
 
 type Args = {
   params: Promise<{
@@ -111,19 +135,7 @@ export default async function ProductPage({ params }: Args) {
   const relatedProducts =
     product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
 
-  const payload = await getPayload({ config: configPromise })
-  const reviewsRes = await payload.find({
-    collection: 'reviews',
-    where: {
-      and: [
-        { product: { equals: product.id } },
-        { isApproved: { equals: true } }
-      ]
-    },
-    limit: 100,
-    sort: '-createdAt'
-  })
-  const reviews = reviewsRes.docs || []
+  const reviews = await queryApprovedReviews(product.id)
   const averageRating =
     reviews.length > 0
       ? reviews.reduce((sum: number, r: any) => sum + (Number(r.rating) || 0), 0) / reviews.length
@@ -225,27 +237,73 @@ export default async function ProductPage({ params }: Args) {
   )
 }
 
-const queryProductBySlug = async ({ slug }: { slug: string }) => {
+const queryApprovedReviews = (productId: number | string) =>
+  unstable_cache(
+    async () => {
+      const payload = await getPayload({ config: configPromise })
+      const reviewsRes = await payload.find({
+        collection: 'reviews',
+        where: {
+          and: [{ product: { equals: productId } }, { isApproved: { equals: true } }],
+        },
+        limit: 100,
+        sort: '-createdAt',
+      })
+      return reviewsRes.docs || []
+    },
+    [`reviews_${productId}`],
+    { tags: [`reviews_${productId}`, 'reviews'], revalidate: 3600 },
+  )()
+
+const getCachedProductBySlug = (slug: string) =>
+  unstable_cache(
+    async () => {
+      const payload = await getPayload({ config: configPromise })
+      const result = await payload.find({
+        collection: 'products',
+        depth: 2,
+        draft: false,
+        limit: 1,
+        overrideAccess: false,
+        pagination: false,
+        where: {
+          and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
+        },
+        populate: {
+          variants: {
+            title: true,
+            priceInINR: true,
+            inventory: true,
+            options: true,
+          },
+        },
+      })
+      return result.docs?.[0] || null
+    },
+    [`product_${slug}`],
+    { tags: [`product_${slug}`, 'products'], revalidate: 3600 },
+  )()
+
+const queryProductBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
+
+  if (!draft) {
+    return getCachedProductBySlug(slug)
+  }
 
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
     collection: 'products',
-    depth: 3,
+    depth: 2,
     draft,
     limit: 1,
     overrideAccess: draft,
     pagination: false,
     where: {
-      and: [
-        {
-          slug: {
-            equals: slug,
-          },
-        },
-        ...(draft ? [] : [{ _status: { equals: 'published' } }]),
-      ],
+      slug: {
+        equals: slug,
+      },
     },
     populate: {
       variants: {
@@ -258,4 +316,4 @@ const queryProductBySlug = async ({ slug }: { slug: string }) => {
   })
 
   return result.docs?.[0] || null
-}
+})

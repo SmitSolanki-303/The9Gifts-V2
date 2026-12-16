@@ -146,22 +146,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     void fetchMe()
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        void fetchMe()
-      }
-    }
-
     const handleStorage = (event: StorageEvent) => {
       if (event.key === 'the9gifts_auth_sync') {
         void fetchMe()
       }
     }
 
-    document.addEventListener('visibilitychange', handleVisibilityChange)
     window.addEventListener('storage', handleStorage)
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('storage', handleStorage)
     }
   }, [])

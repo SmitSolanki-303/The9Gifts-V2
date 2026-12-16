@@ -65,5 +65,35 @@ export const Media: CollectionConfig = {
       ],
     },
   ],
-  upload: true,
+  upload: {
+    adminThumbnail: 'thumbnail',
+    formatOptions: {
+      format: 'webp',
+      options: {
+        quality: 80,
+      },
+    },
+    imageSizes: [
+      {
+        name: 'thumbnail',
+        width: 300,
+        height: 300,
+        position: 'centre',
+      },
+      {
+        name: 'card',
+        width: 768,
+        height: 768,
+        position: 'centre',
+      },
+      {
+        name: 'tablet',
+        width: 1024,
+      },
+      {
+        name: 'desktop',
+        width: 1600,
+      },
+    ],
+  },
 }

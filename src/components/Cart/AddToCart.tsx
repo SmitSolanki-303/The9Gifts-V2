@@ -3,14 +3,20 @@
 import { Button } from '@/components/ui/button'
 import type { Product, Variant } from '@/payload-types'
 
-import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCartUI } from '@/providers/CartUI'
 import clsx from 'clsx'
+import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon, Check } from 'lucide-react'
-import { RequestQuoteModal } from '@/components/RequestQuoteModal'
 import { GIFT_WRAP_FEE_PAISE, type CustomizationData } from '@/lib/pricing'
+
+const RequestQuoteModal = dynamic(
+  () => import('@/components/RequestQuoteModal').then((m) => m.RequestQuoteModal),
+  { ssr: false },
+)
 
 type Props = {
   product: Product
@@ -18,7 +24,7 @@ type Props = {
 }
 
 export function AddToCart({ product, customizationData }: Props) {
-  const { addItem, cart, isLoading } = useCart()
+  const { displayCart: cart, optimisticAddItem } = useCartUI()
   const { currency, formatCurrency } = useCurrency()
   const searchParams = useSearchParams()
   const [quantity, setQuantity] = useState(1)
@@ -98,23 +104,21 @@ export function AddToCart({ product, customizationData }: Props) {
             Object.keys(customizationData.uploadedFiles || {}).length > 0),
       )
 
-      addItem(
-        {
+      optimisticAddItem({
+        item: {
           product: product.id,
           variant: selectedVariant?.id ?? undefined,
           ...(hasCustomization ? { customizationData } : {}),
-        } as any,
+        },
+        productDoc: product,
+        variantDoc: selectedVariant,
         quantity,
-      )
-        .then(() => {
-          toast.success(`Added ${quantity} item(s) to cart.`)
-          setQuantity(1)
-        })
-        .catch(() => {
-          toast.error('Could not add item to cart. Please refresh and try again.')
-        })
+      })
+
+      toast.success(`Added ${quantity} item(s) to cart.`)
+      setQuantity(1)
     },
-    [addItem, product, selectedVariant, quantity, customizationData],
+    [optimisticAddItem, product, selectedVariant, quantity, customizationData],
   )
 
   const maxQuantity = useMemo<number>(() => {
@@ -239,7 +243,7 @@ export function AddToCart({ product, customizationData }: Props) {
             <button 
               type="button"
               onClick={decreaseQuantity}
-              disabled={quantity <= 1 || disabled || isLoading}
+              disabled={quantity <= 1 || disabled}
               className="w-10 h-full flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <MinusIcon className="w-4 h-4" />
@@ -258,12 +262,12 @@ export function AddToCart({ product, customizationData }: Props) {
               }}
               className="grow h-full w-full bg-transparent text-center text-sm font-semibold focus:outline-none appearance-none"
               style={{ MozAppearance: 'textfield' }}
-              disabled={disabled || isLoading}
+              disabled={disabled}
             />
             <button 
               type="button"
               onClick={increaseQuantity}
-              disabled={quantity >= maxQuantity || disabled || isLoading}
+              disabled={quantity >= maxQuantity || disabled}
               className="w-10 h-full flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <PlusIcon className="w-4 h-4" />
@@ -303,7 +307,7 @@ export function AddToCart({ product, customizationData }: Props) {
           className={clsx('w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12', {
             'hover:opacity-90': true,
           })}
-          disabled={disabled || isLoading || maxQuantity === 0}
+          disabled={disabled || maxQuantity === 0}
           onClick={addToCart}
           type="button"
         >
@@ -337,7 +341,7 @@ export function AddToCart({ product, customizationData }: Props) {
         <Button
           aria-label="Add to cart sticky"
           className="rounded-sm font-semibold tracking-widest uppercase h-10 px-6"
-          disabled={disabled || isLoading || maxQuantity === 0}
+          disabled={disabled || maxQuantity === 0}
           onClick={addToCart}
           type="button"
         >
