@@ -70,42 +70,67 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-    },
-    {
-      name: 'roles',
-      type: 'select',
-      access: {
-        create: adminOnlyFieldAccess,
-        read: adminOnlyFieldAccess,
-        update: adminOnlyFieldAccess,
-      },
-      defaultValue: ['customer'],
-      hasMany: true,
-      hooks: {
-        beforeChange: [ensureFirstUserIsAdmin],
-      },
-      options: [
+      type: 'tabs',
+      tabs: [
         {
-          label: 'admin',
-          value: 'admin',
+          label: 'Account Info',
+          fields: [
+            {
+              name: 'name',
+              type: 'text',
+            },
+            {
+              name: 'roles',
+              type: 'select',
+              access: {
+                create: adminOnlyFieldAccess,
+                read: adminOnlyFieldAccess,
+                update: adminOnlyFieldAccess,
+              },
+              defaultValue: ['customer'],
+              hasMany: true,
+              hooks: {
+                beforeChange: [ensureFirstUserIsAdmin],
+              },
+              options: [
+                {
+                  label: 'Administrator',
+                  value: 'admin',
+                },
+                {
+                  label: 'Customer',
+                  value: 'customer',
+                },
+              ],
+            },
+          ],
         },
         {
-          label: 'customer',
-          value: 'customer',
+          label: 'Orders & Addresses',
+          fields: [
+            {
+              name: 'orders',
+              type: 'join',
+              collection: 'orders',
+              on: 'customer',
+              admin: {
+                allowCreate: false,
+                defaultColumns: ['id', 'createdAt', 'amount', 'fulfillmentStatus', 'items'],
+              },
+            },
+            {
+              name: 'addresses',
+              type: 'join',
+              collection: 'addresses',
+              on: 'customer',
+              admin: {
+                allowCreate: false,
+                defaultColumns: ['id', 'city', 'state', 'postalCode'],
+              },
+            },
+          ],
         },
       ],
-    },
-    {
-      name: 'orders',
-      type: 'join',
-      collection: 'orders',
-      on: 'customer',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
-      },
     },
     {
       name: 'cart',
@@ -113,18 +138,9 @@ export const Users: CollectionConfig = {
       collection: 'carts',
       on: 'customer',
       admin: {
+        hidden: true,
         allowCreate: false,
         defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
-      },
-    },
-    {
-      name: 'addresses',
-      type: 'join',
-      collection: 'addresses',
-      on: 'customer',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['id'],
       },
     },
   ],

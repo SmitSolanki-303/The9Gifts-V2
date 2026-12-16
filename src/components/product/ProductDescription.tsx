@@ -136,6 +136,14 @@ export function ProductDescription({
             </span>
           )}
         </div>
+
+        {!isEnquiryOnly && (
+          <div className="pt-1">
+            <Suspense fallback={null}>
+              <StockIndicator product={product} />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* Description */}
@@ -213,14 +221,6 @@ export function ProductDescription({
           onChange={setCustomizationData}
         />
       </Suspense>
-
-      {!isEnquiryOnly && (
-        <div className="flex items-center justify-between">
-          <Suspense fallback={null}>
-            <StockIndicator product={product} />
-          </Suspense>
-        </div>
-      )}
 
       <div className="flex items-center justify-between">
         <Suspense fallback={null}>

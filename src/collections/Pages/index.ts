@@ -75,6 +75,7 @@ export const Pages: CollectionConfig = {
       name: 'publishedOn',
       type: 'date',
       admin: {
+        readOnly: true,
         date: {
           pickerAppearance: 'dayAndTime',
         },
@@ -94,10 +95,6 @@ export const Pages: CollectionConfig = {
     {
       type: 'tabs',
       tabs: [
-        {
-          fields: [hero],
-          label: 'Hero',
-        },
         {
           fields: [
             {
@@ -133,6 +130,10 @@ export const Pages: CollectionConfig = {
             },
           ],
           label: 'Content',
+        },
+        {
+          fields: [hero],
+          label: 'Optional Page Header',
         },
         {
           name: 'meta',

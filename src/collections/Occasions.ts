@@ -14,6 +14,7 @@ export const Occasions: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Website & Content',
+    description: 'Gifting events & seasonal filters (e.g., Diwali, Onboarding, Anniversary).',
   },
   fields: [
     {

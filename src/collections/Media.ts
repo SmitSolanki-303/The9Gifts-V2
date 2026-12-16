@@ -24,20 +24,45 @@ export const Media: CollectionConfig = {
     read: () => true,
     update: adminOnly,
   },
+  hooks: {
+    beforeValidate: [
+      ({ data, req }) => {
+        if (data && !data.alt) {
+          const rawName = data.filename || req?.file?.name || 'The9Gifts Media'
+          data.alt = String(rawName)
+            .replace(/\.[^/.]+$/, '')
+            .replace(/[-_]+/g, ' ')
+            .trim()
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     {
       name: 'alt',
       type: 'text',
-      required: true,
+      admin: {
+        description: 'Auto-filled from the filename if left blank.',
+      },
     },
     {
-      name: 'caption',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
+      type: 'collapsible',
+      label: 'Optional Caption',
+      admin: {
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          name: 'caption',
+          type: 'richText',
+          editor: lexicalEditor({
+            features: ({ rootFeatures }) => {
+              return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
+            },
+          }),
         },
-      }),
+      ],
     },
   ],
   upload: true,

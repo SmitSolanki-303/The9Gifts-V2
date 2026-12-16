@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import crypto from 'crypto'
 import { getPayload, type Payload } from 'payload'
 import configPromise from '@payload-config'
@@ -474,18 +475,72 @@ export async function POST(req: NextRequest) {
             typeof latestDoc?.inventory === 'number'
               ? latestDoc.inventory
               : item.inventoryTarget.currentInventory
+          const newInventory = Math.max(0, currentInv - item.quantity)
+
           await payload.update({
             collection: item.inventoryTarget.collection,
             id: item.inventoryTarget.id,
             data: {
-              inventory: Math.max(0, currentInv - item.quantity),
+              inventory: newInventory,
+              ...(item.inventoryTarget.collection === 'products' && newInventory === 0
+                ? { listingStatus: 'out_of_stock' }
+                : {}),
             } as any,
           })
+
+          if (newInventory === 0) {
+            const productId =
+              item.inventoryTarget.collection === 'products'
+                ? item.inventoryTarget.id
+                : item.product
+            await payload
+              .create({
+                collection: 'notifications' as any,
+                data: {
+                  type: 'out_of_stock',
+                  title: `Out of Stock: ${item.productTitle}`,
+                  message: `Last unit sold in Order #${createdOrder.id}. Inventory is now 0.`,
+                  href: `/admin/collections/products/${productId}`,
+                  isRead: false,
+                } as any,
+                overrideAccess: true,
+              })
+              .catch(() => undefined)
+
+            const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+            void sendEmailSafe(payload, {
+              to: getAdminAlertEmail(),
+              subject: `[Alert] Out of Stock: ${item.productTitle}`,
+              html: `<p><strong>${item.productTitle}</strong> just reached <strong>0 inventory</strong> after Order #${createdOrder.id}.</p><p><a href="${baseUrl}/admin/collections/products/${productId}">Restock Product in Admin</a></p>`,
+            })
+          }
+
+          if (latestDoc?.slug) {
+            revalidatePath(`/products/${latestDoc.slug}`)
+          }
         } catch (invErr) {
           console.error('Error updating inventory:', invErr)
         }
       }
     }
+
+    // Create New Order Admin Notification & revalidate storefront shop
+    await payload
+      .create({
+        collection: 'notifications' as any,
+        data: {
+          type: 'new_order',
+          title: `New Order #${createdOrder.id}`,
+          message: `₹${(breakdown.grandTotal / 100).toLocaleString('en-IN')} · ${normalizedEmail}`,
+          href: `/admin/collections/orders/${createdOrder.id}`,
+          isRead: false,
+        } as any,
+        overrideAccess: true,
+      })
+      .catch(() => undefined)
+
+    revalidatePath('/shop')
+    revalidatePath('/products/[slug]', 'page')
 
     // 9. Clear cart in Payload if cart ID is present
     if (cart?.id) {

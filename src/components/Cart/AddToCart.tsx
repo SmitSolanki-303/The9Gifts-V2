@@ -118,9 +118,13 @@ export function AddToCart({ product, customizationData }: Props) {
   )
 
   const maxQuantity = useMemo<number>(() => {
-    let limit = 500; // new reasonable bulk limit
-    const inventory = hasVariants ? (selectedVariant?.inventory || 0) : (product.inventory || 0)
-    if (inventory > 0 && inventory < limit) limit = inventory;
+    const listingOutOfStock = (product as any).listingStatus === 'out_of_stock'
+    const inventory = hasVariants ? (selectedVariant?.inventory ?? 0) : (product.inventory ?? 0)
+    if (listingOutOfStock || inventory <= 0) {
+      return 0
+    }
+
+    let limit = Math.min(500, inventory)
 
     const existingItem = cart?.items?.find((item) => {
       const productID = typeof item.product === 'object' ? item.product?.id : item.product

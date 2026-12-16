@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import crypto from 'crypto'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -101,16 +102,28 @@ export async function POST(req: NextRequest) {
                     depth: 0,
                   })) as any
                   if (typeof doc?.inventory === 'number') {
+                    const restoredInventory = doc.inventory + qty
                     await payload.update({
                       collection: targetCollection as any,
                       id: targetId,
-                      data: { inventory: doc.inventory + qty } as any,
+                      data: {
+                        inventory: restoredInventory,
+                        ...(targetCollection === 'products' &&
+                        doc.listingStatus === 'out_of_stock' &&
+                        restoredInventory > 0
+                          ? { listingStatus: 'active' }
+                          : {}),
+                      } as any,
                     })
+                    if (doc?.slug) {
+                      revalidatePath(`/products/${doc.slug}`)
+                    }
                   }
                 } catch {
                   // continue restoring remaining items
                 }
               }
+              revalidatePath('/shop')
             }
           }
           if (customerEmail) {

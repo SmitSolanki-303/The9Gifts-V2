@@ -41,6 +41,24 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
   const showPrice =
     (product as any).primaryCta !== 'enquiry_quote' && typeof price === 'number' && price > 0
 
+  const isEnquiryOnly = (product as any).primaryCta === 'enquiry_quote'
+  const listingStatus = (product as any).listingStatus as string | undefined
+  const variantDocs = Array.isArray(variants)
+    ? variants.filter((v): v is NonNullable<typeof v> & Record<string, any> => typeof v === 'object' && v !== null)
+    : []
+  const stockCount =
+    product.enableVariants && variantDocs.length > 0
+      ? variantDocs.reduce((sum, v) => sum + (typeof v.inventory === 'number' ? v.inventory : 0), 0)
+      : typeof product.inventory === 'number'
+        ? product.inventory
+        : null
+
+  const isOutOfStock =
+    !isEnquiryOnly &&
+    (listingStatus === 'out_of_stock' || (typeof stockCount === 'number' && stockCount <= 0))
+  const isLowStock =
+    !isEnquiryOnly && !isOutOfStock && typeof stockCount === 'number' && stockCount <= 10
+
   return (
     <Link
       className="relative flex flex-col h-full w-full group overflow-hidden border border-border rounded-none hover:border-foreground/50 transition-colors duration-300 bg-card"
@@ -50,8 +68,9 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
         {image ? (
           <Media
             className="w-full h-full object-cover"
-            imgClassName={clsx('h-full w-full object-cover', {
-              'transition duration-700 ease-out group-hover:scale-105': true,
+            imgClassName={clsx('h-full w-full object-cover transition duration-700 ease-out', {
+              'group-hover:scale-105': !isOutOfStock,
+              'opacity-65 grayscale-[25%]': isOutOfStock,
             })}
             resource={image}
             fill
@@ -60,6 +79,27 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
         ) : (
           <div className="text-muted-foreground/50 text-xs uppercase tracking-widest font-semibold flex flex-col items-center gap-2">
             No Image Provided
+          </div>
+        )}
+
+        {!isEnquiryOnly && (
+          <div className="absolute top-3 left-3 z-10">
+            {isOutOfStock ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-destructive text-destructive-foreground shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                Out of Stock
+              </span>
+            ) : isLowStock ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-amber-600 text-white shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                Only {stockCount} Left
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-background/90 text-foreground border border-border/80 backdrop-blur-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                In Stock
+              </span>
+            )}
           </div>
         )}
       </div>

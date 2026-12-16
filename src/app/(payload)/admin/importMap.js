@@ -21,11 +21,13 @@ import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloa
 import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
-import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ProductThumbnailCell as ProductThumbnailCell_4205fe95506dc56b097d62ddceb0ef26 } from '@/components/ProductThumbnailCell'
+import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { OrderItemsPreview as OrderItemsPreview_45f6e91d4c1b91a3f426d05d12fda03b } from '@/components/OrderItemsPreview'
+import { OrderAmountSummary as OrderAmountSummary_7d34c18ab404b1b7112c826553094c8f } from '@/components/OrderAmountSummary'
 import { LogoIcon as LogoIcon_713a2ad2ad5f0029771972a392db3e7f } from '@/components/icons/logo'
 import { Logo as Logo_a0bd5f2fa532ef2166f77171a2b9828a } from '@/components/Logo/Logo'
+import { AdminNotificationBell as AdminNotificationBell_7a13f297bb3c83d08fff022908f3bc0d } from '@/components/AdminNotificationBell'
 import { BeforeDashboard as BeforeDashboard_1a7510af427896d367a49dbf838d2de6 } from '@/components/BeforeDashboard'
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
 import { DashboardNavLink as DashboardNavLink_32fef733bc2d82409c10537fec3f8bb7 } from '@/components/DashboardNavLink'
@@ -57,11 +59,13 @@ export const importMap = {
   "@payloadcms/plugin-ecommerce/rsc#VariantOptionsSelector": VariantOptionsSelector_b91672ccd6e8b071c11142ab941fedfb,
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
-  "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/ProductThumbnailCell#ProductThumbnailCell": ProductThumbnailCell_4205fe95506dc56b097d62ddceb0ef26,
+  "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/OrderItemsPreview#OrderItemsPreview": OrderItemsPreview_45f6e91d4c1b91a3f426d05d12fda03b,
+  "@/components/OrderAmountSummary#OrderAmountSummary": OrderAmountSummary_7d34c18ab404b1b7112c826553094c8f,
   "@/components/icons/logo#LogoIcon": LogoIcon_713a2ad2ad5f0029771972a392db3e7f,
   "@/components/Logo/Logo#Logo": Logo_a0bd5f2fa532ef2166f77171a2b9828a,
+  "@/components/AdminNotificationBell#AdminNotificationBell": AdminNotificationBell_7a13f297bb3c83d08fff022908f3bc0d,
   "@/components/BeforeDashboard#BeforeDashboard": BeforeDashboard_1a7510af427896d367a49dbf838d2de6,
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,
   "@/components/DashboardNavLink#DashboardNavLink": DashboardNavLink_32fef733bc2d82409c10537fec3f8bb7,

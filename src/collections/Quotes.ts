@@ -45,85 +45,109 @@ export const Quotes: CollectionConfig = {
       },
     },
     {
-      type: 'row',
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'customerName',
-          type: 'text',
-          required: true,
+          label: 'Inquiry Details',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'customerName',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'companyName',
+                  type: 'text',
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'email',
+                  type: 'email',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'phone',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'product',
+                  type: 'relationship',
+                  relationTo: 'products',
+                  required: true,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'quantity',
+                  type: 'number',
+                  required: true,
+                  min: 1,
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'budgetPerUnit',
+                  type: 'number',
+                  admin: {
+                    width: '25%',
+                    description: 'Est. budget/unit (INR)',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'targetDeliveryDate',
+              type: 'date',
+            },
+          ],
         },
         {
-          name: 'companyName',
-          type: 'text',
+          label: 'Artwork & Requirements',
+          fields: [
+            {
+              name: 'customizationNotes',
+              type: 'textarea',
+              admin: {
+                description: 'Logo placement, colors, and specific requirements from the customer.',
+              },
+            },
+            {
+              name: 'logoAttachment',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: 'Optional logo or artwork file uploaded by the customer.',
+              },
+            },
+          ],
         },
       ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'email',
-          type: 'email',
-          required: true,
-        },
-        {
-          name: 'phone',
-          type: 'text',
-          required: true,
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'product',
-          type: 'relationship',
-          relationTo: 'products',
-          required: true,
-        },
-        {
-          name: 'quantity',
-          type: 'number',
-          required: true,
-          min: 1,
-        },
-      ],
-    },
-    {
-      name: 'budgetPerUnit',
-      type: 'number',
-      admin: {
-        description: 'Estimated budget per unit in INR (optional)',
-      },
-    },
-    {
-      name: 'targetDeliveryDate',
-      type: 'date',
-    },
-    {
-      name: 'customizationNotes',
-      type: 'textarea',
-      admin: {
-        description: 'Logo placement, colors, and specific requirements from the customer.',
-      },
-    },
-    {
-      name: 'logoAttachment',
-      type: 'upload',
-      relationTo: 'media',
-      admin: {
-        description: 'Optional logo or artwork file uploaded by the customer.',
-      },
     },
     {
       name: 'internalNotes',
+      label: 'Sales Team Notes',
       type: 'textarea',
       access: {
         read: adminOnlyFieldAccess,
         update: adminOnlyFieldAccess,
       },
       admin: {
+        position: 'sidebar',
         description: 'Private notes for the sales team. Customer will not see this.',
       },
     },

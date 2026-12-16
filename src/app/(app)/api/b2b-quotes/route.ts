@@ -75,6 +75,20 @@ export async function POST(req: NextRequest) {
     } as any)
 
     const quoteNumber = (createdQuote as any).quoteNumber || `QT-${createdQuote.id}`
+    await payload
+      .create({
+        collection: 'notifications' as any,
+        data: {
+          type: 'new_quote',
+          title: `New B2B Quote: ${companyName || customerName || quoteNumber}`,
+          message: `${quoteNumber} · Qty ${parsedQuantity}`,
+          href: `/admin/collections/quotes/${createdQuote.id}`,
+          isRead: false,
+        } as any,
+        overrideAccess: true,
+      })
+      .catch(() => undefined)
+
     const { subject, html } = buildQuoteConfirmationEmail({
       quoteNumber,
       customerName,

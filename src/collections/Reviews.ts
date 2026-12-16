@@ -21,27 +21,41 @@ export const Reviews: CollectionConfig = {
   },
   fields: [
     {
-      name: 'product',
-      type: 'relationship',
-      relationTo: 'products',
-      required: true,
-      index: true,
+      type: 'row',
+      fields: [
+        {
+          name: 'product',
+          type: 'relationship',
+          relationTo: 'products',
+          required: true,
+          index: true,
+          admin: { width: '70%' },
+        },
+        {
+          name: 'rating',
+          type: 'number',
+          required: true,
+          min: 1,
+          max: 5,
+          admin: { width: '30%' },
+        },
+      ],
     },
     {
-      name: 'rating',
-      type: 'number',
-      required: true,
-      min: 1,
-      max: 5,
-    },
-    {
-      name: 'authorName',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'headline',
-      type: 'text',
+      type: 'row',
+      fields: [
+        {
+          name: 'authorName',
+          type: 'text',
+          required: true,
+          admin: { width: '50%' },
+        },
+        {
+          name: 'headline',
+          type: 'text',
+          admin: { width: '50%' },
+        },
+      ],
     },
     {
       name: 'comment',
@@ -50,6 +64,7 @@ export const Reviews: CollectionConfig = {
     },
     {
       name: 'isApproved',
+      label: 'Approve & Publish on Storefront',
       type: 'checkbox',
       defaultValue: false,
       access: {

@@ -65,10 +65,10 @@ export const Coupons: CollectionConfig = {
         {
           name: 'discountValue',
           type: 'number',
-          required: true,
           defaultValue: 10,
           admin: {
             width: '50%',
+            condition: (data) => data?.discountType !== 'free_shipping',
             description: 'Enter percentage number (e.g., 10 for 10%) or fixed INR amount (e.g., 500 for ₹500).',
           },
         },
@@ -91,52 +91,62 @@ export const Coupons: CollectionConfig = {
           type: 'number',
           admin: {
             width: '50%',
+            condition: (data) => data?.discountType === 'percentage',
             description: 'Optional maximum discount cap in INR for percentage discounts (e.g., 1000).',
           },
         },
       ],
     },
     {
-      type: 'row',
+      type: 'collapsible',
+      label: 'Schedule & Redemption Limits',
+      admin: {
+        initCollapsed: true,
+      },
       fields: [
         {
-          name: 'maxUsageLimit',
-          type: 'number',
-          admin: {
-            width: '50%',
-            description: 'Maximum number of times this coupon can be redeemed across all users (leave empty for unlimited).',
-          },
+          type: 'row',
+          fields: [
+            {
+              name: 'maxUsageLimit',
+              type: 'number',
+              admin: {
+                width: '50%',
+                description: 'Maximum number of times this coupon can be redeemed across all users (leave empty for unlimited).',
+              },
+            },
+            {
+              name: 'usageCount',
+              type: 'number',
+              defaultValue: 0,
+              admin: {
+                width: '50%',
+                readOnly: true,
+                description: 'Number of times this coupon has been used.',
+              },
+            },
+          ],
         },
         {
-          name: 'usageCount',
-          type: 'number',
-          defaultValue: 0,
-          admin: {
-            width: '50%',
-            readOnly: true,
-            description: 'Number of times this coupon has been used.',
-          },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'startDate',
-          type: 'date',
-          admin: {
-            width: '50%',
-            description: 'Optional starting date from which coupon is valid.',
-          },
-        },
-        {
-          name: 'endDate',
-          type: 'date',
-          admin: {
-            width: '50%',
-            description: 'Optional expiry date after which coupon cannot be used.',
-          },
+          type: 'row',
+          fields: [
+            {
+              name: 'startDate',
+              type: 'date',
+              admin: {
+                width: '50%',
+                description: 'Optional starting date from which coupon is valid.',
+              },
+            },
+            {
+              name: 'endDate',
+              type: 'date',
+              admin: {
+                width: '50%',
+                description: 'Optional expiry date after which coupon cannot be used.',
+              },
+            },
+          ],
         },
       ],
     },

@@ -14,7 +14,8 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Store & Orders',
-    defaultColumns: ['title', 'parent', 'slug'],
+    defaultColumns: ['title', 'parent', 'displayOrder', 'slug'],
+    description: 'Product types & main shop navigation (e.g., Drinkware, Apparel, Gift Hampers).',
   },
   fields: [
     {

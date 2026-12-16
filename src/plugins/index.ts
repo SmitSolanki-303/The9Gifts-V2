@@ -162,6 +162,7 @@ export const plugins: Plugin[] = [
         admin: {
           ...defaultCollection?.admin,
           group: 'Store & Orders',
+          defaultColumns: ['id', 'customerEmail', 'amount', 'fulfillmentStatus', 'paymentStatus', 'createdAt'],
         },
         hooks: {
           ...defaultCollection.hooks,
@@ -209,6 +210,7 @@ export const plugins: Plugin[] = [
                               name: 'customizationData',
                               type: 'json' as const,
                               admin: {
+                                hidden: true,
                                 description:
                                   'Custom text, uploaded logo, font, placement, and gift wrap options.',
                               },
@@ -242,13 +244,32 @@ export const plugins: Plugin[] = [
             return field
           }),
           {
-            type: 'row',
+            name: 'orderAmountSummary',
+            type: 'ui' as const,
+            admin: {
+              disableListColumn: true,
+              components: {
+                Field: '@/components/OrderAmountSummary#OrderAmountSummary',
+              },
+            },
+          },
+          {
+            type: 'collapsible',
+            label: 'Raw Accounting Breakdown (Paise)',
+            admin: {
+              initCollapsed: true,
+            },
             fields: [
-              { name: 'subtotalAmount', type: 'number', label: 'Subtotal (Paise)', admin: { readOnly: true } },
-              { name: 'discountAmount', type: 'number', label: 'Total Discount (Paise)', admin: { readOnly: true } },
-              { name: 'giftWrapAmount', type: 'number', label: 'Gift Wrap Fee (Paise)', admin: { readOnly: true } },
-              { name: 'shippingAmount', type: 'number', label: 'Shipping Fee (Paise)', admin: { readOnly: true } },
-              { name: 'gstAmount', type: 'number', label: 'GST 18% (Paise)', admin: { readOnly: true } },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'subtotalAmount', type: 'number', label: 'Subtotal (Paise)', admin: { readOnly: true } },
+                  { name: 'discountAmount', type: 'number', label: 'Total Discount (Paise)', admin: { readOnly: true } },
+                  { name: 'giftWrapAmount', type: 'number', label: 'Gift Wrap Fee (Paise)', admin: { readOnly: true } },
+                  { name: 'shippingAmount', type: 'number', label: 'Shipping Fee (Paise)', admin: { readOnly: true } },
+                  { name: 'gstAmount', type: 'number', label: 'GST 18% (Paise)', admin: { readOnly: true } },
+                ],
+              },
             ],
           },
           {
@@ -303,41 +324,45 @@ export const plugins: Plugin[] = [
             ],
           },
           {
-            type: 'row',
+            type: 'collapsible',
+            label: 'Payment Gateway & Technical IDs',
+            admin: {
+              position: 'sidebar',
+              initCollapsed: true,
+            },
             fields: [
               {
                 name: 'razorpayOrderId',
                 type: 'text',
                 index: true,
-                admin: { position: 'sidebar', readOnly: true },
+                admin: { readOnly: true },
               },
               {
                 name: 'razorpayPaymentId',
                 type: 'text',
                 index: true,
-                admin: { position: 'sidebar', readOnly: true },
+                admin: { readOnly: true },
+              },
+              {
+                name: 'accessToken',
+                type: 'text',
+                unique: true,
+                index: true,
+                admin: {
+                  readOnly: true,
+                },
+                hooks: {
+                  beforeValidate: [
+                    ({ value }) => {
+                      if (!value) {
+                        return crypto.randomUUID()
+                      }
+                      return value
+                    },
+                  ],
+                },
               },
             ],
-          },
-          {
-            name: 'accessToken',
-            type: 'text',
-            unique: true,
-            index: true,
-            admin: {
-              position: 'sidebar',
-              readOnly: true,
-            },
-            hooks: {
-              beforeValidate: [
-                ({ value }) => {
-                  if (!value) {
-                    return crypto.randomUUID()
-                  }
-                  return value
-                },
-              ],
-            },
           },
         ],
       }),

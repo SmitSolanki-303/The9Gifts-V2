@@ -14,6 +14,8 @@ export const LandingConfig: GlobalConfig = {
   },
   admin: {
     group: 'Website & Content',
+    description:
+      'Controls the Quick Navigation Categories and Shop By Occasion showcase on the storefront landing page. Full page sections are edited under Pages -> Home.',
   },
   fields: [
     {

@@ -20,6 +20,7 @@ import { Categories } from '@/collections/Categories'
 import { Coupons } from '@/collections/Coupons'
 import { CronLogs } from '@/collections/CronLogs'
 import { Media } from '@/collections/Media'
+import { Notifications } from '@/collections/Notifications'
 import { Pages } from '@/collections/Pages'
 import { Users } from '@/collections/Users'
 import { Quotes } from '@/collections/Quotes'
@@ -66,6 +67,7 @@ export default buildConfig({
       beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
       // Dashboard link in the sidebar nav
       beforeNavLinks: ['@/components/DashboardNavLink#DashboardNavLink'],
+      actions: ['@/components/AdminNotificationBell#AdminNotificationBell'],
       graphics: {
         Logo: '@/components/Logo/Logo#Logo',
         Icon: '@/components/icons/logo#LogoIcon',
@@ -73,7 +75,19 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, CronLogs, Coupons, Quotes, Occasions, Reviews, Subscribers],
+  collections: [
+    Users,
+    Pages,
+    Categories,
+    Media,
+    CronLogs,
+    Coupons,
+    Quotes,
+    Occasions,
+    Reviews,
+    Subscribers,
+    Notifications,
+  ],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',

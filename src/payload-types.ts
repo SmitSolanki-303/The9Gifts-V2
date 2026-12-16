@@ -82,6 +82,7 @@ export interface Config {
     occasions: Occasion;
     reviews: Review;
     subscribers: Subscriber;
+    notifications: Notification;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -100,8 +101,8 @@ export interface Config {
   collectionsJoins: {
     users: {
       orders: 'orders';
-      cart: 'carts';
       addresses: 'addresses';
+      cart: 'carts';
     };
     variantTypes: {
       options: 'variantOptions';
@@ -121,6 +122,7 @@ export interface Config {
     occasions: OccasionsSelect<false> | OccasionsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -209,13 +211,13 @@ export interface User {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  cart?: {
-    docs?: (number | Cart)[];
+  addresses?: {
+    docs?: (number | Address)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  addresses?: {
-    docs?: (number | Address)[];
+  cart?: {
+    docs?: (number | Cart)[];
     hasNextPage?: boolean;
     totalDocs?: number;
   };
@@ -311,9 +313,19 @@ export interface Product {
   id: number;
   title: string;
   /**
-   * Concise catalogue summary shown on product cards, search results, and PDP.
+   * 1–2 lines shown on /shop product cards and search results.
    */
   shortDescription?: string | null;
+  /**
+   * First image is used as the main thumbnail on the storefront and in admin lists.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        variantOption?: (number | null) | VariantOption;
+        id?: string | null;
+      }[]
+    | null;
   description?: {
     root: {
       type: string;
@@ -329,25 +341,8 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  gallery?:
-    | {
-        image: number | Media;
-        variantOption?: (number | null) | VariantOption;
-        id?: string | null;
-      }[]
-    | null;
   layout?: (CallToActionBlock | ContentBlock | MediaBlock)[] | null;
   inventory?: number | null;
-  /**
-   * Enable this for products with standard options like Size (S, M, L) or Color. Do NOT use this for custom name printing or file uploads (use the Customization tab instead).
-   */
-  enableVariants?: boolean | null;
-  variantTypes?: (number | VariantType)[] | null;
-  variants?: {
-    docs?: (number | Variant)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   priceInINREnabled?: boolean | null;
   priceInINR?: number | null;
   /**
@@ -371,32 +366,42 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Enable only for products with standard options like Size (S, M, L) or Color. For custom text or logo uploads, use the Customization tab.
+   */
+  enableVariants?: boolean | null;
+  variantTypes?: (number | VariantType)[] | null;
+  variants?: {
+    docs?: (number | Variant)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   relatedProducts?: (number | Product)[] | null;
   /**
    * Enable custom printing, engraving, or logo upload options on this product page.
    */
   enableCustomization?: boolean | null;
   /**
+   * Allow customers to add Luxury Gift Packaging & Wax-Sealed Note (+₹199) for this product.
+   */
+  enableGiftWrap?: boolean | null;
+  /**
    * Allow customers to enter a single custom name or engraving text.
    */
   enableNameInput?: boolean | null;
-  nameInputLabel?: string | null;
-  nameInputMaxLength?: number | null;
-  nameInputRequired?: boolean | null;
   /**
    * Allow customers to upload a single logo or artwork file.
    */
   enableLogoUpload?: boolean | null;
-  logoUploadLabel?: string | null;
-  logoUploadRequired?: boolean | null;
   /**
    * Show Font Style and Logo/Text Placement selectors on the product page.
    */
   enableFontAndPlacement?: boolean | null;
-  /**
-   * Allow customers to add Luxury Gift Packaging & Wax-Sealed Note (+₹199) for this product.
-   */
-  enableGiftWrap?: boolean | null;
+  nameInputLabel?: string | null;
+  nameInputMaxLength?: number | null;
+  nameInputRequired?: boolean | null;
+  logoUploadLabel?: string | null;
+  logoUploadRequired?: boolean | null;
   meta?: {
     title?: string | null;
     /**
@@ -407,21 +412,21 @@ export interface Product {
   };
   categories?: (number | Category)[] | null;
   occasions?: (number | Occasion)[] | null;
+  listingStatus?: ('active' | 'out_of_stock' | 'proposed') | null;
   /**
-   * Controls whether this product shows Enquiry/Quote or Add to Cart on the storefront.
+   * Controls whether this product shows Add to Cart or Enquiry/Quote.
    */
-  primaryCta?: ('enquiry_quote' | 'add_to_cart' | 'both') | null;
-  listingStatus?: ('proposed' | 'active' | 'out_of_stock') | null;
+  primaryCta?: ('add_to_cart' | 'enquiry_quote' | 'both') | null;
   /**
    * e.g. "Confirm with supplier" or "Min. 25 units"
    */
   moqNote?: string | null;
   /**
-   * Summary of customisation options (e.g. "Logo printing; name engraving").
+   * Short note e.g. "Logo printing; name engraving".
    */
   customisationSummary?: string | null;
   /**
-   * Comma-separated search keywords (e.g. "executive, pen, client gift").
+   * Comma-separated search keywords (e.g. "executive, pen, gift").
    */
   searchTags?: string | null;
   /**
@@ -440,7 +445,10 @@ export interface Product {
  */
 export interface Media {
   id: number;
-  alt: string;
+  /**
+   * Auto-filled from the filename if left blank.
+   */
+  alt?: string | null;
   caption?: {
     root: {
       type: string;
@@ -553,6 +561,32 @@ export interface Page {
   id: number;
   title: string;
   publishedOn?: string | null;
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | CarouselBlock
+    | ThreeItemGridBlock
+    | BannerBlock
+    | FormBlock
+    | FaqBlock
+    | FeatureBlock
+    | EcomHeroBlock
+    | OccasionsBlock
+    | PromoSliderBlock
+    | TestimonialsBlock
+    | MarqueeBlock
+    | ProcessStepsBlock
+    | TabbedProductGridBlock
+    | SplitPromoBlock
+    | ClientLogosBlock
+    | ContactBlock
+    | FounderBlock
+    | TimelineBlock
+    | StatsBlock
+    | CategoriesBlock
+  )[];
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
@@ -591,32 +625,6 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (
-    | CallToActionBlock
-    | ContentBlock
-    | MediaBlock
-    | ArchiveBlock
-    | CarouselBlock
-    | ThreeItemGridBlock
-    | BannerBlock
-    | FormBlock
-    | FaqBlock
-    | FeatureBlock
-    | EcomHeroBlock
-    | OccasionsBlock
-    | PromoSliderBlock
-    | TestimonialsBlock
-    | MarqueeBlock
-    | ProcessStepsBlock
-    | TabbedProductGridBlock
-    | SplitPromoBlock
-    | ClientLogosBlock
-    | ContactBlock
-    | FounderBlock
-    | TimelineBlock
-    | StatsBlock
-    | CategoriesBlock
-  )[];
   meta?: {
     title?: string | null;
     /**
@@ -724,6 +732,8 @@ export interface ArchiveBlock {
   blockType: 'archive';
 }
 /**
+ * Product types & main shop navigation (e.g., Drinkware, Apparel, Gift Hampers).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -1380,6 +1390,8 @@ export interface Variant {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Gifting events & seasonal filters (e.g., Diwali, Onboarding, Anniversary).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "occasions".
  */
@@ -1586,7 +1598,7 @@ export interface Coupon {
   /**
    * Enter percentage number (e.g., 10 for 10%) or fixed INR amount (e.g., 500 for ₹500).
    */
-  discountValue: number;
+  discountValue?: number | null;
   /**
    * Minimum cart subtotal in INR required to apply this coupon (0 for no minimum).
    */
@@ -1633,7 +1645,7 @@ export interface Quote {
   product: number | Product;
   quantity: number;
   /**
-   * Estimated budget per unit in INR (optional)
+   * Est. budget/unit (INR)
    */
   budgetPerUnit?: number | null;
   targetDeliveryDate?: string | null;
@@ -1680,6 +1692,20 @@ export interface Subscriber {
   email: string;
   status?: ('subscribed' | 'unsubscribed') | null;
   source?: ('footer' | 'checkout' | 'admin') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  type: 'out_of_stock' | 'low_stock' | 'new_order' | 'new_quote' | 'system';
+  title: string;
+  message?: string | null;
+  href: string;
+  isRead?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1763,6 +1789,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: number | Notification;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1854,8 +1884,8 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
   orders?: T;
-  cart?: T;
   addresses?: T;
+  cart?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1880,28 +1910,6 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   publishedOn?: T;
-  hero?:
-    | T
-    | {
-        type?: T;
-        richText?: T;
-        links?:
-          | T
-          | {
-              link?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                    appearance?: T;
-                  };
-              id?: T;
-            };
-        media?: T;
-      };
   layout?:
     | T
     | {
@@ -1929,6 +1937,28 @@ export interface PagesSelect<T extends boolean = true> {
         timelineBlock?: T | TimelineBlockSelect<T>;
         statsBlock?: T | StatsBlockSelect<T>;
         categoriesBlock?: T | CategoriesBlockSelect<T>;
+      };
+  hero?:
+    | T
+    | {
+        type?: T;
+        richText?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                  };
+              id?: T;
+            };
+        media?: T;
       };
   meta?:
     | T
@@ -2475,6 +2505,19 @@ export interface SubscribersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  type?: T;
+  title?: T;
+  message?: T;
+  href?: T;
+  isRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2690,7 +2733,6 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   shortDescription?: T;
-  description?: T;
   gallery?:
     | T
     | {
@@ -2698,6 +2740,7 @@ export interface ProductsSelect<T extends boolean = true> {
         variantOption?: T;
         id?: T;
       };
+  description?: T;
   layout?:
     | T
     | {
@@ -2706,9 +2749,6 @@ export interface ProductsSelect<T extends boolean = true> {
         mediaBlock?: T | MediaBlockSelect<T>;
       };
   inventory?: T;
-  enableVariants?: T;
-  variantTypes?: T;
-  variants?: T;
   priceInINREnabled?: T;
   priceInINR?: T;
   enableBulkPricing?: T;
@@ -2720,17 +2760,20 @@ export interface ProductsSelect<T extends boolean = true> {
         discountPercentage?: T;
         id?: T;
       };
+  enableVariants?: T;
+  variantTypes?: T;
+  variants?: T;
   relatedProducts?: T;
   enableCustomization?: T;
+  enableGiftWrap?: T;
   enableNameInput?: T;
+  enableLogoUpload?: T;
+  enableFontAndPlacement?: T;
   nameInputLabel?: T;
   nameInputMaxLength?: T;
   nameInputRequired?: T;
-  enableLogoUpload?: T;
   logoUploadLabel?: T;
   logoUploadRequired?: T;
-  enableFontAndPlacement?: T;
-  enableGiftWrap?: T;
   meta?:
     | T
     | {
@@ -2740,8 +2783,8 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   categories?: T;
   occasions?: T;
-  primaryCta?: T;
   listingStatus?: T;
+  primaryCta?: T;
   moqNote?: T;
   customisationSummary?: T;
   searchTags?: T;
@@ -2989,6 +3032,8 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Controls the Quick Navigation Categories and Shop By Occasion showcase on the storefront landing page. Full page sections are edited under Pages -> Home.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "landing-config".
  */
@@ -3055,7 +3100,40 @@ export interface WebsiteSetting {
   /**
    * Orders shipped to this state use CGST (9%) + SGST (9%); other states use IGST (18%).
    */
-  sellerHomeState?: string | null;
+  sellerHomeState?:
+    | (
+        | 'Andhra Pradesh'
+        | 'Arunachal Pradesh'
+        | 'Assam'
+        | 'Bihar'
+        | 'Chhattisgarh'
+        | 'Delhi'
+        | 'Goa'
+        | 'Gujarat'
+        | 'Haryana'
+        | 'Himachal Pradesh'
+        | 'Jammu and Kashmir'
+        | 'Jharkhand'
+        | 'Karnataka'
+        | 'Kerala'
+        | 'Madhya Pradesh'
+        | 'Maharashtra'
+        | 'Manipur'
+        | 'Meghalaya'
+        | 'Mizoram'
+        | 'Nagaland'
+        | 'Odisha'
+        | 'Punjab'
+        | 'Rajasthan'
+        | 'Sikkim'
+        | 'Tamil Nadu'
+        | 'Telangana'
+        | 'Tripura'
+        | 'Uttar Pradesh'
+        | 'Uttarakhand'
+        | 'West Bengal'
+      )
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
