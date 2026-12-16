@@ -17,6 +17,9 @@ import React, { Suspense, useCallback, useEffect, useState, useMemo } from 'reac
 import { cssVariables } from '@/cssVariables'
 import { CheckoutForm } from '@/components/forms/CheckoutForm'
 import { useAddresses, useCart, useCurrency, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCartUI } from '@/providers/CartUI'
+import { EditItemQuantityButton } from '@/components/Cart/EditItemQuantityButton'
+import { DeleteItemButton } from '@/components/Cart/DeleteItemButton'
 import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 import { Address, Product } from '@/payload-types'
@@ -25,7 +28,7 @@ import { AddressItem } from '@/components/addresses/AddressItem'
 import { FormItem } from '@/components/forms/FormItem'
 import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
-import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2 } from 'lucide-react'
+import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2, Building2, User as UserIcon } from 'lucide-react'
 import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
 
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''}`
@@ -53,7 +56,9 @@ const loadRazorpayScript = (): Promise<boolean> => {
 export const CheckoutPage: React.FC = () => {
   const { user, setUser } = useAuth()
   const router = useRouter()
-  const { cart, clearCart } = useCart()
+  const { cart: serverCart, clearCart } = useCart()
+  const { displayCart } = useCartUI()
+  const cart = displayCart ?? serverCart
   const { formatCurrency, currency } = useCurrency()
   const [error, setError] = useState<null | string>(null)
   const { theme } = useTheme()
@@ -84,7 +89,10 @@ export const CheckoutPage: React.FC = () => {
   const [billingAddress, setBillingAddress] = useState<Partial<Address>>()
   const [billingAddressSameAsShipping, setBillingAddressSameAsShipping] = useState(true)
 
-  // B2B Details
+  // Order Type & B2B Details
+  const [orderType, setOrderType] = useState<'personal' | 'corporate'>('personal')
+  const [hasSetOrderTypeManually, setHasSetOrderTypeManually] = useState(false)
+  const [needPersonalGstInvoice, setNeedPersonalGstInvoice] = useState(false)
   const [companyName, setCompanyName] = useState('')
   const [gstin, setGstin] = useState('')
 
@@ -189,6 +197,25 @@ export const CheckoutPage: React.FC = () => {
     ],
   )
   const grandTotal = breakdown.grandTotal
+
+  const totalItemCount = useMemo(
+    () => (cart?.items || []).reduce((sum: number, item: any) => sum + (item?.quantity || 0), 0),
+    [cart?.items],
+  )
+
+  useEffect(() => {
+    if (!hasSetOrderTypeManually) {
+      if (volumeDiscountAmount > 0 || totalItemCount >= 10) {
+        setOrderType('corporate')
+      } else {
+        setOrderType('personal')
+      }
+    }
+  }, [volumeDiscountAmount, totalItemCount, hasSetOrderTypeManually])
+
+  const showB2BInvoicing = orderType === 'corporate' || needPersonalGstInvoice
+  const effectiveCompanyName = showB2BInvoicing ? companyName.trim() : ''
+  const effectiveGstin = showB2BInvoicing ? gstin.trim() : ''
 
   // Pre-load Razorpay script on mount
   useEffect(() => {
@@ -340,8 +367,8 @@ export const CheckoutPage: React.FC = () => {
           couponDiscount: couponDiscountAmount,
           volumeDiscount: volumeDiscountAmount,
           totalAmount: grandTotal,
-          companyName,
-          gstin,
+          companyName: effectiveCompanyName,
+          gstin: effectiveGstin,
         }),
       })
 
@@ -396,8 +423,8 @@ export const CheckoutPage: React.FC = () => {
           customerPhone: (activeAddress as any)?.phone || '',
           notes: {
             volumeDiscountAmount,
-            companyName,
-            gstin,
+            companyName: effectiveCompanyName,
+            gstin: effectiveGstin,
           }
         }),
       })
@@ -520,6 +547,71 @@ export const CheckoutPage: React.FC = () => {
       <div className="flex flex-col items-stretch justify-stretch my-8 md:flex-row grow gap-10 md:gap-8 lg:gap-12">
         {/* Left Column: Customer Details, Addresses & Payment */}
         <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
+          {/* Order Type Selector: Personal vs Corporate / Bulk */}
+          <div className="border border-border/80 rounded-sm p-6 bg-card">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h2 className="font-serif italic text-2xl text-foreground">Order &amp; Delivery Type</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Choose whether this is a personal gift order or a corporate / bulk order.
+                </p>
+              </div>
+              {totalItemCount >= 10 && (
+                <span className="inline-flex items-center self-start px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-primary/10 text-primary rounded-sm">
+                  Bulk Quantity ({totalItemCount} pcs)
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setHasSetOrderTypeManually(true)
+                  setOrderType('personal')
+                }}
+                className={`flex items-start gap-3 p-4 border rounded-sm text-left transition-all cursor-pointer ${
+                  orderType === 'personal'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                    : 'border-border hover:border-primary/50'
+                }`}
+              >
+                <UserIcon className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold text-sm text-foreground block">
+                    Personal / Individual
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Standard doorstep delivery for individual gifts &amp; hampers.
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setHasSetOrderTypeManually(true)
+                  setOrderType('corporate')
+                }}
+                className={`flex items-start gap-3 p-4 border rounded-sm text-left transition-all cursor-pointer ${
+                  orderType === 'corporate'
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                    : 'border-border hover:border-primary/50'
+                }`}
+              >
+                <Building2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold text-sm text-foreground block">
+                    Corporate / Bulk Order
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Bulk dispatch coordination &amp; GST tax invoicing with Company/GSTIN.
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+
           {/* 1. Contact Section */}
           <div className="border border-border/80 rounded-sm p-6 bg-card">
             <h2 className="font-serif italic text-2xl text-foreground mb-4">1. Contact Information</h2>
@@ -546,7 +638,7 @@ export const CheckoutPage: React.FC = () => {
                       id="email"
                       name="email"
                       autoComplete="email"
-                      placeholder="name@company.com"
+                      placeholder={orderType === 'corporate' ? 'name@company.com' : 'name@example.com'}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -594,6 +686,14 @@ export const CheckoutPage: React.FC = () => {
           {/* 2. Shipping & Billing Address Section */}
           <div className="border border-border/80 rounded-sm p-6 bg-card">
             <h2 className="font-serif italic text-2xl text-foreground mb-4">2. Delivery Address</h2>
+            {orderType === 'corporate' && (
+              <div className="mb-4 flex items-start gap-2.5 rounded-sm border border-border/70 bg-muted/40 p-3 text-xs text-muted-foreground">
+                <Truck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <span>
+                  Bulk orders are dispatched with dedicated courier tracking. Ensure the office/warehouse PIN code and recipient phone number are accurate.
+                </span>
+              </div>
+            )}
             {!user ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5 md:col-span-2">
@@ -665,17 +765,11 @@ export const CheckoutPage: React.FC = () => {
               <div className="mb-4">
                 <AddressItem
                   actions={
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={isProcessingPayment}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        setShippingAddress(undefined)
-                      }}
-                    >
-                      Change Address
-                    </Button>
+                    <CheckoutAddresses
+                      heading="Shipping address"
+                      setAddress={setShippingAddress}
+                      triggerLabel="Change Address"
+                    />
                   }
                   address={shippingAddress}
                 />
@@ -734,42 +828,81 @@ export const CheckoutPage: React.FC = () => {
             )}
           </div>
 
-          {/* 3. Corporate B2B Invoicing */}
-          <div className="border border-border/80 rounded-sm p-6 bg-card">
-            <h2 className="font-serif italic text-2xl text-foreground mb-4">3. Corporate B2B Invoicing (Optional)</h2>
-            <div className="flex flex-col gap-4">
-              <p className="text-sm text-muted-foreground">
-                Enter your company details if you require a GST tax invoice for this order.
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="companyName">Company Name</Label>
-                  <Input 
-                    id="companyName" 
-                    value={companyName} 
-                    onChange={(e) => setCompanyName(e.target.value)} 
-                    placeholder="Acme Corp" 
-                  />
+          {/* 3. Corporate B2B Invoicing (shown for Corporate/Bulk or when opted in) */}
+          {orderType === 'personal' && !needPersonalGstInvoice ? (
+            <button
+              type="button"
+              onClick={() => setNeedPersonalGstInvoice(true)}
+              className="w-full flex items-center justify-between gap-4 border border-border/80 rounded-sm bg-card p-4 text-left hover:border-primary/60 hover:bg-accent/30 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border-2 border-foreground/40 bg-background group-hover:border-primary transition-colors" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    Need a GST tax invoice for a business?
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Optional — add your Company Name &amp; GSTIN to this order.
+                  </p>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="gstin">GSTIN</Label>
-                  <Input 
-                    id="gstin" 
-                    value={gstin} 
-                    onChange={(e) => setGstin(e.target.value.toUpperCase())} 
-                    placeholder="22AAAAA0000A1Z5" 
-                    className="uppercase"
-                  />
+              </div>
+              <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-primary group-hover:underline">
+                + Add GSTIN
+              </span>
+            </button>
+          ) : (
+            <div className="border border-border/80 rounded-sm p-6 bg-card">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h2 className="font-serif italic text-2xl text-foreground">
+                  3. Corporate B2B Invoicing {orderType === 'personal' ? '(Optional)' : ''}
+                </h2>
+                {orderType === 'personal' && (
+                  <button
+                    type="button"
+                    onClick={() => setNeedPersonalGstInvoice(false)}
+                    className="text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-col gap-4">
+                <p className="text-sm text-muted-foreground">
+                  Enter your company details to include your Business Name and GSTIN on the GST tax invoice.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="companyName">Company Name</Label>
+                    <Input
+                      id="companyName"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder="Acme Corp"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="gstin">GSTIN</Label>
+                    <Input
+                      id="gstin"
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                      placeholder="22AAAAA0000A1Z5"
+                      maxLength={15}
+                      className="uppercase"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
-          {/* 4. Payment Method Selection */}
+          {/* Payment Method Selection */}
           <div className="border border-border/80 rounded-sm p-6 bg-card">
-            <h2 className="font-serif italic text-2xl text-foreground mb-4">4. Payment Method</h2>
+            <h2 className="font-serif italic text-2xl text-foreground mb-4">
+              {showB2BInvoicing ? '4. Payment Method' : '3. Payment Method'}
+            </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
               {/* Razorpay Option */}
               <button
                 type="button"
@@ -902,7 +1035,7 @@ export const CheckoutPage: React.FC = () => {
             <h2 className="font-serif italic text-2xl text-foreground mb-6">Order Summary</h2>
 
             {/* Cart Items List */}
-            <div className="flex flex-col gap-4 max-h-[380px] overflow-y-auto pr-1 mb-6 divide-y divide-border/40">
+            <div className="flex flex-col gap-4 max-h-[380px] overflow-y-auto pr-1 mb-4 divide-y divide-border/40">
               {cart?.items?.map((item, index) => {
                 if (typeof item.product === 'object' && item.product) {
                   const {
@@ -923,14 +1056,14 @@ export const CheckoutPage: React.FC = () => {
                   }
 
                   return (
-                    <div className="flex items-center gap-4 pt-3 first:pt-0" key={index}>
+                    <div className="flex items-start gap-3 pt-3 first:pt-0" key={item.id || index}>
                       <div className="relative h-16 w-16 shrink-0 rounded-sm border border-border overflow-hidden bg-muted">
                         {image && typeof image !== 'string' && (
                           <Media fill size="80px" imgClassName="object-contain p-1" resource={image} />
                         )}
                       </div>
-                      <div className="flex grow justify-between items-start gap-2">
-                        <div className="flex flex-col">
+                      <div className="flex grow justify-between items-start gap-2 min-w-0">
+                        <div className="flex flex-col min-w-0">
                           <p className="font-medium text-sm text-foreground line-clamp-1">{title}</p>
                           {isVariant && (
                             <p className="text-xs text-muted-foreground">
@@ -940,7 +1073,37 @@ export const CheckoutPage: React.FC = () => {
                                 .join(', ')}
                             </p>
                           )}
-                          <span className="text-xs text-muted-foreground mt-0.5">Qty: {quantity}</span>
+                          {(item as any).customizationData && (
+                            <div className="mt-1 flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+                              {Object.entries((item as any).customizationData.fields || {}).map(
+                                ([key, val]) =>
+                                  val ? (
+                                    <span key={key}>
+                                      {key}: <strong className="text-foreground">{String(val)}</strong>
+                                    </span>
+                                  ) : null,
+                              )}
+                              {Object.entries((item as any).customizationData.uploadedFiles || {}).map(
+                                ([key, file]: [string, any]) =>
+                                  file?.filename ? (
+                                    <span key={key}>
+                                      {key}: <strong className="text-foreground">{file.filename}</strong>
+                                    </span>
+                                  ) : null,
+                              )}
+                              {(item as any).customizationData.giftWrap && (
+                                <span className="text-primary font-medium">+ Luxury Gift Wrap</span>
+                              )}
+                            </div>
+                          )}
+                          <div className="mt-2 flex items-center gap-2">
+                            <div className="inline-flex h-7 items-center rounded-sm border border-border bg-background">
+                              <EditItemQuantityButton item={item} type="minus" />
+                              <span className="w-6 text-center text-xs font-semibold">{quantity}</span>
+                              <EditItemQuantityButton item={item} type="plus" />
+                            </div>
+                            <DeleteItemButton item={item} />
+                          </div>
                         </div>
                         {typeof price === 'number' && (
                           <span className="text-sm font-semibold text-foreground shrink-0">
@@ -954,6 +1117,15 @@ export const CheckoutPage: React.FC = () => {
                 return null
               })}
             </div>
+
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-full mb-5 rounded-sm uppercase tracking-widest text-xs font-semibold"
+            >
+              <Link href="/shop">+ Add Another Product</Link>
+            </Button>
 
             {/* Promo Code Input Form */}
             <div className="pt-4 border-t border-border/60 mb-6">

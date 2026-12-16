@@ -20,40 +20,58 @@ type Props = {
   heading?: string
   description?: string
   setSubmit?: React.Dispatch<React.SetStateAction<() => void | Promise<void>>>
+  triggerLabel?: string
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export const CheckoutAddresses: React.FC<Props> = ({
   setAddress,
   heading = 'Addresses',
   description = 'Please select or add your shipping and billing addresses.',
+  triggerLabel = 'Select an address',
+  open,
+  onOpenChange,
 }) => {
   const { addresses } = useAddresses()
 
   if (!addresses || addresses.length === 0) {
     return (
-      <div>
-        <p>No addresses found. Please add an address.</p>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">No addresses found. Please add a delivery address.</p>
 
-        <CreateAddressModal />
+        <CreateAddressModal
+          buttonText="Add Delivery Address"
+          modalTitle="Add Delivery Address"
+          callback={(address) => setAddress(address)}
+        />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h3 className="text-xl font-medium mb-2">{heading}</h3>
-        <p className="text-muted-foreground">{description}</p>
-      </div>
-      <AddressesModal setAddress={setAddress} />
-    </div>
+    <AddressesModal
+      setAddress={setAddress}
+      triggerLabel={triggerLabel}
+      open={open}
+      onOpenChange={onOpenChange}
+    />
   )
 }
 
-const AddressesModal: React.FC<Props> = ({ setAddress }) => {
-  const [open, setOpen] = useState(false)
-  const handleOpenChange = (state: boolean) => {
-    setOpen(state)
+export const AddressesModal: React.FC<Props> = ({
+  setAddress,
+  triggerLabel = 'Change Address',
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+}) => {
+  const [internalOpen, setInternalOpen] = useState(false)
+  const isControlled = controlledOpen !== undefined
+  const open = isControlled ? controlledOpen : internalOpen
+
+  const setOpen = (state: boolean) => {
+    if (!isControlled) setInternalOpen(state)
+    controlledOnOpenChange?.(state)
   }
 
   const closeModal = () => {
@@ -61,43 +79,56 @@ const AddressesModal: React.FC<Props> = ({ setAddress }) => {
   }
   const { addresses } = useAddresses()
 
-  if (!addresses || addresses.length === 0) {
-    return <p>No addresses found. Please add an address.</p>
-  }
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={'outline'}>{'Select an address'}</Button>
+        <Button variant="outline" size="sm">
+          {triggerLabel}
+        </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{'Select an address'}</DialogTitle>
+          <DialogTitle>Select or Add Delivery Address</DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-12">
-          <ul className="flex flex-col gap-8">
-            {addresses.map((address) => (
-              <li key={address.id} className="border-b pb-8 last:border-none">
-                <AddressItem
-                  address={address}
-                  beforeActions={
-                    <Button
-                      onClick={(e) => {
-                        e.preventDefault()
-                        setAddress(address)
-                        closeModal()
-                      }}
-                    >
-                      Select
-                    </Button>
-                  }
-                />
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-6">
+          {addresses && addresses.length > 0 && (
+            <ul className="flex flex-col gap-4 divide-y divide-border">
+              {addresses.map((address) => (
+                <li key={address.id} className="pt-4 first:pt-0">
+                  <AddressItem
+                    address={address}
+                    onDeleted={(deletedId) => {
+                      setAddress((prev) => (prev?.id === deletedId ? undefined : prev))
+                    }}
+                    beforeActions={
+                      <Button
+                        size="sm"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          setAddress(address)
+                          closeModal()
+                        }}
+                      >
+                        Deliver Here
+                      </Button>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <CreateAddressModal />
+          <div className="pt-2 border-t border-border">
+            <CreateAddressModal
+              buttonText="Add New Delivery Address"
+              modalTitle="Add New Delivery Address"
+              callback={(address) => {
+                setAddress(address)
+                closeModal()
+              }}
+            />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -1,8 +1,12 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import type { Address } from '@/payload-types'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+import { Button } from '@/components/ui/button'
+import { Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 
 type Props = {
   address: Partial<Omit<Address, 'country'>> & { country?: string } // Allow address to be partial and entirely optional as this is entirely for display purposes
@@ -22,6 +26,7 @@ type Props = {
    * Hide all actions
    */
   hideActions?: boolean
+  onDeleted?: (addressId: Address['id']) => void
 }
 
 export const AddressItem: React.FC<Props> = ({
@@ -30,9 +35,38 @@ export const AddressItem: React.FC<Props> = ({
   hideActions = false,
   beforeActions,
   afterActions,
+  onDeleted,
 }) => {
-  if (!address) {
+  const router = useRouter()
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isDeleted, setIsDeleted] = useState(false)
+
+  if (!address || isDeleted) {
     return null
+  }
+
+  const handleDelete = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    if (!address.id || isDeleting) return
+
+    setIsDeleting(true)
+    try {
+      const res = await fetch(`/api/addresses/${address.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      if (!res.ok) {
+        throw new Error('Failed to delete address')
+      }
+      setIsDeleted(true)
+      toast.success('Address removed.')
+      onDeleted?.(address.id)
+      router.refresh()
+    } catch {
+      toast.error('Could not remove address. Please try again.')
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   return (
@@ -62,12 +96,26 @@ export const AddressItem: React.FC<Props> = ({
             <>
               {beforeActions}
               {address.id && (
-                <CreateAddressModal
-                  addressID={address.id}
-                  initialData={address}
-                  buttonText={'Edit'}
-                  modalTitle={'Edit address'}
-                />
+                <div className="flex items-center gap-2">
+                  <CreateAddressModal
+                    addressID={address.id}
+                    initialData={address}
+                    buttonText={'Edit'}
+                    modalTitle={'Edit address'}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="Delete address"
+                    title="Delete address"
+                    disabled={isDeleting}
+                    onClick={handleDelete}
+                    className="text-muted-foreground hover:text-destructive hover:border-destructive/50"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               )}
               {afterActions}
             </>
