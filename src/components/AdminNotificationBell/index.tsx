@@ -58,6 +58,33 @@ function formatTimeAgo(iso?: string): string {
   return `${days}d ago`
 }
 
+const READ_LIVE_ALERTS_KEY = 'the9gifts_admin_read_live_alerts'
+
+function getReadLiveAlerts(): Record<string, string> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(READ_LIVE_ALERTS_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function markLiveAlertsRead(alerts: NotificationItem[]) {
+  if (typeof window === 'undefined' || alerts.length === 0) return
+  try {
+    const current = getReadLiveAlerts()
+    for (const item of alerts) {
+      if (!item.persisted) {
+        current[item.id] = item.createdAt || 'read'
+      }
+    }
+    window.localStorage.setItem(READ_LIVE_ALERTS_KEY, JSON.stringify(current))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const AdminNotificationBell: React.FC = () => {
   const router = useRouter()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -65,6 +92,37 @@ export const AdminNotificationBell: React.FC = () => {
   const [items, setItems] = useState<NotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
+
+  const applyReadState = useCallback((rawItems: NotificationItem[]): NotificationItem[] => {
+    const readLive = getReadLiveAlerts()
+    return rawItems.map((item) => {
+      if (item.persisted) return item
+      const seenVersion = readLive[item.id]
+      const isLiveRead = Boolean(seenVersion && seenVersion === (item.createdAt || 'read'))
+      return { ...item, isRead: item.isRead || isLiveRead }
+    })
+  }, [])
+
+  const markAllNotificationsRead = useCallback(async (currentItems: NotificationItem[]) => {
+    const hasPersistedUnread = currentItems.some((n) => n.persisted && !n.isRead)
+    const liveUnread = currentItems.filter((n) => !n.persisted && !n.isRead)
+
+    if (liveUnread.length > 0) {
+      markLiveAlertsRead(liveUnread)
+    }
+
+    setItems((prev) => prev.map((n) => ({ ...n, isRead: true })))
+    setUnreadCount(0)
+
+    if (hasPersistedUnread) {
+      await fetch('/api/admin/notifications', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAll: true }),
+      }).catch(() => undefined)
+    }
+  }, [])
 
   const fetchNotifications = useCallback(async () => {
     try {
@@ -75,14 +133,16 @@ export const AdminNotificationBell: React.FC = () => {
       })
       if (!res.ok) return
       const data = await res.json()
-      setItems(Array.isArray(data.items) ? data.items : [])
-      setUnreadCount(typeof data.unreadCount === 'number' ? data.unreadCount : 0)
+      const rawItems = Array.isArray(data.items) ? (data.items as NotificationItem[]) : []
+      const hydrated = applyReadState(rawItems)
+      setItems(hydrated)
+      setUnreadCount(hydrated.filter((i) => !i.isRead).length)
     } catch {
       // ignore background fetch failure
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [applyReadState])
 
   useEffect(() => {
     void fetchNotifications()
@@ -104,32 +164,26 @@ export const AdminNotificationBell: React.FC = () => {
 
   const handleItemClick = async (item: NotificationItem) => {
     setOpen(false)
-    if (item.persisted && item.docId && !item.isRead) {
+    if (!item.isRead) {
       setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)))
       setUnreadCount((prev) => Math.max(0, prev - 1))
-      fetch('/api/admin/notifications', {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ docId: item.docId }),
-      }).catch(() => undefined)
+
+      if (item.persisted && item.docId) {
+        fetch('/api/admin/notifications', {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ docId: item.docId }),
+        }).catch(() => undefined)
+      } else {
+        markLiveAlertsRead([item])
+      }
     }
     router.push(item.href || '/admin')
   }
 
   const handleMarkAllRead = async () => {
-    setItems((prev) => prev.map((n) => (n.persisted ? { ...n, isRead: true } : n)))
-    setUnreadCount((prev) => {
-      const persistedUnread = items.filter((n) => n.persisted && !n.isRead).length
-      return Math.max(0, prev - persistedUnread)
-    })
-    await fetch('/api/admin/notifications', {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ markAll: true }),
-    }).catch(() => undefined)
-    void fetchNotifications()
+    await markAllNotificationsRead(items)
   }
 
   return (
@@ -205,6 +259,9 @@ export const AdminNotificationBell: React.FC = () => {
             right: 0,
             width: '360px',
             maxWidth: 'calc(100vw - 24px)',
+            maxHeight: 'min(480px, calc(100vh - 80px))',
+            display: 'flex',
+            flexDirection: 'column',
             background: 'var(--theme-elevation-0)',
             border: '1px solid var(--theme-border-color)',
             borderRadius: '8px',
@@ -245,7 +302,7 @@ export const AdminNotificationBell: React.FC = () => {
               )}
             </div>
 
-            {items.some((n) => n.persisted && !n.isRead) && (
+            {items.some((n) => !n.isRead) && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
@@ -260,13 +317,22 @@ export const AdminNotificationBell: React.FC = () => {
                   textDecoration: 'underline',
                 }}
               >
-                Mark all read
+                Mark all as read
               </button>
             )}
           </div>
 
           {/* List */}
-          <div style={{ maxHeight: '380px', overflowY: 'auto' }}>
+          <div
+            style={{
+              flex: '1 1 auto',
+              minHeight: 0,
+              maxHeight: '360px',
+              overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              scrollbarWidth: 'thin',
+            }}
+          >
             {loading && items.length === 0 ? (
               <div
                 style={{

@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const [notifRes, outOfStockRes, lowStockRes, openQuotesRes] = await Promise.all([
       payload.find({
         collection: 'notifications' as any,
-        limit: 15,
+        limit: 50,
         sort: '-createdAt',
         depth: 0,
         overrideAccess: true,
@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
 
     const items = [...persisted, ...liveAlerts]
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 20)
+      .slice(0, 50)
 
     const unreadCount = items.filter((i) => !i.isRead).length
 
