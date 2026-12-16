@@ -13,7 +13,7 @@ export const LandingConfig: GlobalConfig = {
     afterChange: [revalidateGlobal('landing-config')],
   },
   admin: {
-    group: 'Content',
+    group: 'Website & Content',
   },
   fields: [
     {

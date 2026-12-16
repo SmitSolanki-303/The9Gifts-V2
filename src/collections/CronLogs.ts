@@ -14,6 +14,7 @@ export const CronLogs: CollectionConfig = {
     update: adminOnly,
   },
   admin: {
+    hidden: true,
     useAsTitle: 'executedAt',
     group: 'System',
     defaultColumns: ['executedAt', 'status', 'source', 'durationMs', 'message'],

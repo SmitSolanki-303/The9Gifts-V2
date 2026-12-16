@@ -13,7 +13,7 @@ export const Categories: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    group: 'Content',
+    group: 'Store & Orders',
     defaultColumns: ['title', 'parent', 'slug'],
   },
   fields: [

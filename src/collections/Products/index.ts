@@ -24,7 +24,8 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
   ...defaultCollection,
   admin: {
     ...defaultCollection?.admin,
-    defaultColumns: ['title', 'categories', 'primaryCta', 'listingStatus', '_status'],
+    group: 'Store & Orders',
+    defaultColumns: ['title', 'gallery', 'categories', 'primaryCta', 'listingStatus', '_status'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -91,8 +92,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             },
             {
               name: 'gallery',
+              label: 'Image',
               type: 'array',
               minRows: 1,
+              admin: {
+                components: {
+                  Cell: '@/components/ProductThumbnailCell#ProductThumbnailCell',
+                },
+              },
               fields: [
                 {
                   name: 'image',

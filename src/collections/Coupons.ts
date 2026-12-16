@@ -15,7 +15,7 @@ export const Coupons: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'code',
-    group: 'E-Commerce',
+    group: 'Store & Orders',
     defaultColumns: ['code', 'discountType', 'discountValue', 'isActive', 'usageCount', 'endDate'],
   },
   fields: [

@@ -20,7 +20,7 @@ export const Users: CollectionConfig = {
     update: adminOrSelf,
   },
   admin: {
-    group: 'Users',
+    group: 'Customers & Marketing',
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
   },

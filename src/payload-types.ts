@@ -249,6 +249,18 @@ export interface Order {
         product?: (number | null) | Product;
         variant?: (number | null) | Variant;
         quantity: number;
+        /**
+         * Custom text, uploaded logo, font, placement, and gift wrap options.
+         */
+        customizationData?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2774,6 +2786,7 @@ export interface OrdersSelect<T extends boolean = true> {
         product?: T;
         variant?: T;
         quantity?: T;
+        customizationData?: T;
         id?: T;
       };
   shippingAddress?:

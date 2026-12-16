@@ -14,7 +14,7 @@ export const WebsiteSettings: GlobalConfig = {
     afterChange: [revalidateGlobal('website-settings')],
   },
   admin: {
-    group: 'Settings',
+    group: 'Website & Content',
     description:
       'Centralized store identity, theme mode, contact details, and Seller GST / Invoice configuration.',
   },

@@ -49,7 +49,7 @@ export const plugins: Plugin[] = [
         update: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: 'Customers & Marketing',
       },
       hooks: {
         afterChange: [
@@ -86,7 +86,7 @@ export const plugins: Plugin[] = [
         create: isAdmin,
       },
       admin: {
-        group: 'Content',
+        group: 'Customers & Marketing',
       },
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
@@ -132,6 +132,10 @@ export const plugins: Plugin[] = [
       },
       cartsCollectionOverride: ({ defaultCollection }) => ({
         ...defaultCollection,
+        admin: {
+          ...defaultCollection?.admin,
+          hidden: true,
+        },
         fields: defaultCollection.fields.map((field) => {
           if ('name' in field && field.name === 'items' && field.type === 'array') {
             return {
@@ -155,6 +159,10 @@ export const plugins: Plugin[] = [
     orders: {
       ordersCollectionOverride: ({ defaultCollection }) => ({
         ...defaultCollection,
+        admin: {
+          ...defaultCollection?.admin,
+          group: 'Store & Orders',
+        },
         hooks: {
           ...defaultCollection.hooks,
           afterChange: [
@@ -186,19 +194,49 @@ export const plugins: Plugin[] = [
         },
         fields: [
           ...defaultCollection.fields.map((field) => {
-            if ('name' in field && field.name === 'items' && field.type === 'array') {
+            if (field.type === 'tabs' && Array.isArray(field.tabs)) {
               return {
                 ...field,
-                fields: [
-                  ...field.fields,
-                  {
-                    name: 'customizationData',
-                    type: 'json' as const,
-                    admin: {
-                      description: 'Custom text, uploaded logo, font, placement, and gift wrap options.',
-                    },
-                  },
-                ],
+                tabs: field.tabs.map((tab, tabIdx) => {
+                  if (tabIdx === 0 && Array.isArray(tab.fields)) {
+                    const updatedTabFields = tab.fields.map((tf: any) => {
+                      if ('name' in tf && tf.name === 'items' && tf.type === 'array') {
+                        return {
+                          ...tf,
+                          fields: [
+                            ...tf.fields,
+                            {
+                              name: 'customizationData',
+                              type: 'json' as const,
+                              admin: {
+                                description:
+                                  'Custom text, uploaded logo, font, placement, and gift wrap options.',
+                              },
+                            },
+                          ],
+                        }
+                      }
+                      return tf
+                    })
+                    return {
+                      ...tab,
+                      fields: [
+                        {
+                          name: 'orderItemsPreview',
+                          type: 'ui' as const,
+                          admin: {
+                            disableListColumn: true,
+                            components: {
+                              Field: '@/components/OrderItemsPreview#OrderItemsPreview',
+                            },
+                          },
+                        },
+                        ...updatedTabFields,
+                      ],
+                    }
+                  }
+                  return tab
+                }),
               }
             }
             return field
@@ -313,8 +351,49 @@ export const plugins: Plugin[] = [
         }),
       ],
     },
+    addresses: {
+      addressesCollectionOverride: ({ defaultCollection }) => ({
+        ...defaultCollection,
+        admin: {
+          ...defaultCollection?.admin,
+          hidden: true,
+        },
+      }),
+    },
+    transactions: {
+      transactionsCollectionOverride: ({ defaultCollection }) => ({
+        ...defaultCollection,
+        admin: {
+          ...defaultCollection?.admin,
+          hidden: true,
+        },
+      }),
+    },
     products: {
       productsCollectionOverride: ProductsCollection,
+      variants: {
+        variantsCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          admin: {
+            ...defaultCollection?.admin,
+            hidden: true,
+          },
+        }),
+        variantTypesCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          admin: {
+            ...defaultCollection?.admin,
+            hidden: true,
+          },
+        }),
+        variantOptionsCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          admin: {
+            ...defaultCollection?.admin,
+            hidden: true,
+          },
+        }),
+      },
     },
     currencies: {
       defaultCurrency: 'INR',

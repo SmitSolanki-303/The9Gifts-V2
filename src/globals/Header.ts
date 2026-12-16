@@ -6,6 +6,9 @@ import { revalidateGlobal } from './hooks/revalidateGlobal'
 
 export const Header: GlobalConfig = {
   slug: 'header',
+  admin: {
+    group: 'Website & Content',
+  },
   access: {
     read: () => true,
     update: adminOnly,

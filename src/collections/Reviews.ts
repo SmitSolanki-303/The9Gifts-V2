@@ -8,7 +8,7 @@ export const Reviews: CollectionConfig = {
   admin: {
     useAsTitle: 'headline',
     defaultColumns: ['product', 'rating', 'authorName', 'isApproved', 'createdAt'],
-    group: 'Shop',
+    group: 'Store & Orders',
   },
   access: {
     read: ({ req: { user } }) => {

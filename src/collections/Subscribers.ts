@@ -5,7 +5,7 @@ export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
   admin: {
     useAsTitle: 'email',
-    group: 'Marketing',
+    group: 'Customers & Marketing',
     defaultColumns: ['email', 'status', 'source', 'createdAt'],
   },
   access: {

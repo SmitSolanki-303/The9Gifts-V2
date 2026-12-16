@@ -4,7 +4,12 @@ import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 
 export const Quotes: CollectionConfig = {
   slug: 'quotes',
+  labels: {
+    singular: 'B2B Quote',
+    plural: 'B2B Quotes',
+  },
   admin: {
+    group: 'Store & Orders',
     useAsTitle: 'quoteNumber',
     defaultColumns: ['quoteNumber', 'customerName', 'companyName', 'status', 'createdAt'],
   },
