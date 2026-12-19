@@ -62,9 +62,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AdminBar />
           {isDraft && <LivePreviewListener />}
 
-          <Header />
           <main className="flex-1">{children}</main>
-          <Footer />
         </Providers>
       </body>
     </html>
