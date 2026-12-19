@@ -21,12 +21,12 @@ import { Coupons } from '@/collections/Coupons'
 import { CronLogs } from '@/collections/CronLogs'
 import { Media } from '@/collections/Media'
 import { Notifications } from '@/collections/Notifications'
-import { Pages } from '@/collections/Pages'
-import { Users } from '@/collections/Users'
-import { Quotes } from '@/collections/Quotes'
 import { Occasions } from '@/collections/Occasions'
+import { Pages } from '@/collections/Pages'
+import { Quotes } from '@/collections/Quotes'
 import { Reviews } from '@/collections/Reviews'
 import { Subscribers } from '@/collections/Subscribers'
+import { Users } from '@/collections/Users'
 import { Footer } from '@/globals/Footer'
 import { Header } from '@/globals/Header'
 import { LandingConfig } from '@/globals/LandingConfig'
@@ -47,6 +47,8 @@ const allowedOrigins = Array.from(
     configuredServerURL,
     'https://www.the9gifts.com',
     'https://the9gifts.com',
+    'https://www.staging.the9gifts.com',
+    'https://staging.the9gifts.com',
     ...(process.env.NODE_ENV !== 'production'
       ? ['http://localhost:3000', 'http://127.0.0.1:3000']
       : []),
@@ -135,7 +137,8 @@ export default buildConfig({
   ...(process.env.SMTP_HOST && process.env.SMTP_USER
     ? {
         email: nodemailerAdapter({
-          defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'info@the9gifts.com',
+          defaultFromAddress:
+            process.env.SMTP_FROM || process.env.SMTP_USER || 'info@the9gifts.com',
           defaultFromName: 'The9Gifts',
           transportOptions: {
             host: process.env.SMTP_HOST,
