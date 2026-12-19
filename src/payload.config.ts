@@ -47,7 +47,6 @@ const allowedOrigins = Array.from(
     configuredServerURL,
     'https://www.the9gifts.com',
     'https://the9gifts.com',
-    'https://www.staging.the9gifts.com',
     'https://staging.the9gifts.com',
     ...(process.env.NODE_ENV !== 'production'
       ? ['http://localhost:3000', 'http://127.0.0.1:3000']
