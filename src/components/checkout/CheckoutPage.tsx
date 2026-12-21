@@ -28,6 +28,7 @@ import { AddressItem } from '@/components/addresses/AddressItem'
 import { FormItem } from '@/components/forms/FormItem'
 import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { PhoneInput, isValidPhoneNumber } from '@/components/ui/phone-input'
 import { CreditCard, QrCode, Truck, Tag, Check, X, ShieldCheck, Smartphone, CheckCircle2, Building2, User as UserIcon } from 'lucide-react'
 import { calculateGiftWrapFee, calculateOrderBreakdown } from '@/lib/pricing'
 
@@ -114,8 +115,7 @@ export const CheckoutPage: React.FC = () => {
   const activeBillingAddress = billingAddressSameAsShipping ? shippingAddress : billingAddress
 
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail.trim())
-  const guestPhoneDigits = guestPhone.replace(/\D/g, '')
-  const isGuestPhoneValid = guestPhoneDigits.length === 10
+  const isGuestPhoneValid = Boolean(guestPhone && isValidPhoneNumber(guestPhone))
   const isGuestPincodeValid = /^\d{6}$/.test(guestPostalCode.trim())
 
   const emailError =
@@ -124,7 +124,7 @@ export const CheckoutPage: React.FC = () => {
       : null
   const phoneError =
     !user && guestPhone.trim().length > 0 && !isGuestPhoneValid
-      ? 'Please enter a valid 10-digit mobile number.'
+      ? 'Please enter a valid phone number for the selected country.'
       : null
   const pincodeError =
     !user && guestPostalCode.trim().length > 0 && !isGuestPincodeValid
@@ -141,36 +141,8 @@ export const CheckoutPage: React.FC = () => {
 
   const subtotal = cart?.subtotal || 0
   
-  // Calculate volume discount from cart items
-  const volumeDiscountAmount = useMemo(() => {
-    let discount = 0
-    if (!cart?.items) return 0
-    cart.items.forEach((item: any) => {
-      if (typeof item.product === 'object' && item.product?.enableBulkPricing && item.product?.bulkPricingTiers) {
-        const qty = item.quantity || 1
-        const tiers = item.product.bulkPricingTiers
-        let activeDiscountPct = 0
-        tiers.forEach((tier: any) => {
-          if (qty >= tier.minQuantity) {
-            if (!tier.maxQuantity || qty <= tier.maxQuantity) {
-              activeDiscountPct = tier.discountPercentage
-            }
-          }
-        })
-
-        if (activeDiscountPct > 0) {
-          const price = typeof item.variant === 'object' && item.variant?.priceInINR 
-            ? item.variant.priceInINR 
-            : item.product.priceInINR
-          
-          if (price) {
-            discount += (price * qty) * (activeDiscountPct / 100)
-          }
-        }
-      }
-    })
-    return discount
-  }, [cart?.items])
+  // Bulk quantity pricing is handled manually outside the website.
+  const volumeDiscountAmount = 0
 
   const couponDiscountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0
   const giftWrapFee = useMemo(
@@ -602,10 +574,10 @@ export const CheckoutPage: React.FC = () => {
                 <Building2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold text-sm text-foreground block">
-                    Corporate / Bulk Order
+                    Corporate / Business (B2B)
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Bulk dispatch coordination &amp; GST tax invoicing with Company/GSTIN.
+                    Company orders &amp; GST tax invoicing with Company Name / GSTIN.
                   </span>
                 </div>
               </button>
@@ -649,16 +621,11 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="guestPhone">Phone Number *</Label>
-                    <Input
+                    <PhoneInput
                       id="guestPhone"
-                      name="guestPhone"
-                      autoComplete="tel"
-                      placeholder="10-digit mobile number"
                       value={guestPhone}
-                      onChange={(e) => setGuestPhone(e.target.value)}
+                      onChange={setGuestPhone}
                       required
-                      type="tel"
-                      aria-invalid={Boolean(phoneError)}
                     />
                     {phoneError && <p className="text-xs text-destructive">{phoneError}</p>}
                   </div>
@@ -960,6 +927,17 @@ export const CheckoutPage: React.FC = () => {
                     `Pay ${formatCurrency(grandTotal)} with UPI / Cards`
                   )}
                 </Button>
+                {(totalItemCount >= 10 || orderType === 'corporate') && (
+                  <div className="rounded-sm border border-primary/30 bg-primary/5 p-3.5 text-xs text-muted-foreground space-y-1">
+                    <p className="font-semibold text-foreground">
+                      Note: For bulk orders, our team will contact you.
+                    </p>
+                    <p>
+                      100% payment is required upfront to confirm your order. Your invoice will be
+                      available immediately once payment is complete.
+                    </p>
+                  </div>
+                )}
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   <span>100% Encrypted & Bank-Grade Secure Payment</span>

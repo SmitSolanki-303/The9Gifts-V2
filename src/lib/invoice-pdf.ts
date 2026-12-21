@@ -121,7 +121,11 @@ export function generateOrderInvoicePDF(
     const variant = typeof item.variant === 'object' ? item.variant : null
     const title = product?.title || `Product #${item.product || index + 1}`
     const unitPrice = variant?.priceInINR ?? product?.priceInINR ?? 0
-    const lineTotal = unitPrice * (item.quantity || 1)
+    const defaultLineTotal = unitPrice * (item.quantity || 1)
+    const lineTotal =
+      items.length === 1 && typeof order.subtotalAmount === 'number' && order.subtotalAmount > 0
+        ? order.subtotalAmount
+        : defaultLineTotal
 
     doc.text(String(index + 1), margin + 6, y)
     const titleLines = doc.splitTextToSize(title, 260)

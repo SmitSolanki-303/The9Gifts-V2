@@ -175,28 +175,7 @@ export function AddToCart({ product, customizationData }: Props) {
         (productPrice > 0 ? productPrice : lowestVariantPrice))
     : productPrice
 
-  // Calculate active discount based on quantity
-  const activeDiscountPercentage = useMemo(() => {
-    // @ts-ignore (in case Payload types aren't perfectly synced yet)
-    if (!product.enableBulkPricing || !product.bulkPricingTiers) return 0
-    // @ts-ignore
-    const tiers = product.bulkPricingTiers || []
-    
-    let discount = 0
-    tiers.forEach((tier: any) => {
-      if (quantity >= tier.minQuantity) {
-        if (!tier.maxQuantity || quantity <= tier.maxQuantity) {
-          discount = tier.discountPercentage
-        } else if (quantity > tier.maxQuantity) {
-           // Wait, if quantity is greater than this tier's max, we should look for the next tier
-           // Assuming tiers are processed in order, we let the loop continue
-        }
-      }
-    })
-    return discount
-  }, [product, quantity])
-
-  const finalUnitPrice = baseUnitPrice * (1 - (activeDiscountPercentage / 100))
+  const finalUnitPrice = baseUnitPrice
   const giftWrapAddon = customizationData?.giftWrap ? GIFT_WRAP_FEE_PAISE : 0
   const totalPrice = finalUnitPrice * quantity + giftWrapAddon
 
@@ -205,36 +184,6 @@ export function AddToCart({ product, customizationData }: Props) {
 
   return (
     <div className="flex flex-col gap-6 mt-6">
-      
-      {/* Dynamic Tiered Pricing Table */}
-      {/* @ts-ignore */}
-      {product.enableBulkPricing && product.bulkPricingTiers && product.bulkPricingTiers.length > 0 && (
-        <div className="border border-border rounded-sm overflow-hidden bg-accent/20">
-          <div className="bg-accent/40 p-2 border-b border-border text-center">
-            <span className="text-xs uppercase tracking-widest font-semibold text-foreground">Bulk Volume Pricing</span>
-          </div>
-          <div className="flex divide-x divide-border overflow-x-auto">
-            {/* @ts-ignore */}
-            {product.bulkPricingTiers.map((tier: any, idx: number) => {
-              const isActive = activeDiscountPercentage === tier.discountPercentage && quantity >= tier.minQuantity && (!tier.maxQuantity || quantity <= tier.maxQuantity)
-              return (
-                <div key={idx} className={clsx("flex flex-col items-center justify-center p-3 grow text-center transition-colors min-w-[90px]", {
-                  "bg-primary/10": isActive
-                })}>
-                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
-                    {tier.maxQuantity ? `${tier.minQuantity} - ${tier.maxQuantity}` : `${tier.minQuantity}+`} pcs
-                  </span>
-                  <span className="text-sm font-semibold text-foreground">
-                    {tier.discountPercentage}% OFF
-                  </span>
-                  {isActive && <Check className="w-3 h-3 text-primary mt-1" />}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       <div className="flex flex-col gap-2">
         <label htmlFor="quantity" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Quantity</label>
         
@@ -279,21 +228,9 @@ export function AddToCart({ product, customizationData }: Props) {
               <span className="text-xl font-bold text-foreground leading-none">
                 {formatCurrency(totalPrice)}
               </span>
-              {activeDiscountPercentage > 0 && (
-                <span className="text-sm line-through text-muted-foreground/60 leading-none mb-[2px]">
-                  {formatCurrency(baseUnitPrice * quantity)}
-                </span>
-              )}
             </div>
             <span className="text-xs text-muted-foreground mt-1">
-              {activeDiscountPercentage > 0 ? (
-                <>
-                  <span className="text-primary font-semibold">{formatCurrency(finalUnitPrice)}</span> per unit 
-                  <span className="text-primary/70"> (Saved {activeDiscountPercentage}%)</span>
-                </>
-              ) : (
-                `${formatCurrency(baseUnitPrice)} per unit`
-              )}
+              {`${formatCurrency(baseUnitPrice)} per unit`}
             </span>
           </div>
         </div>
@@ -314,13 +251,13 @@ export function AddToCart({ product, customizationData }: Props) {
           {maxQuantity === 0 ? 'Out of Stock' : 'Add To Cart'}
         </Button>
         <Button
-          aria-label="Request Bulk Quote"
+          aria-label="Request Bulk Order"
           variant="outline"
           className="w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12 border-primary text-primary hover:bg-primary hover:!text-primary-foreground transition-all"
           onClick={() => setIsQuoteModalOpen(true)}
           type="button"
         >
-          Request Bulk Quote
+          Request Bulk Order
         </Button>
       </div>
 

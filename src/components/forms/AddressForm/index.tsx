@@ -1,7 +1,8 @@
 'use client'
 import React, { useCallback } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
+import { PhoneInput, isValidPhoneNumber } from '@/components/ui/phone-input'
 import { Label } from '@/components/ui/label'
 import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
 import { defaultCountries as supportedCountries } from '@payloadcms/plugin-ecommerce/client/react'
@@ -53,6 +54,7 @@ export const AddressForm: React.FC<Props> = ({
 }) => {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
     setValue,
@@ -168,7 +170,21 @@ export const AddressForm: React.FC<Props> = ({
 
         <FormItem>
           <Label htmlFor="phone">Phone</Label>
-          <Input type="tel" id="phone" autoComplete="mobile tel" {...register('phone')} />
+          <Controller
+            name="phone"
+            control={control}
+            rules={{
+              validate: (val) =>
+                !val || isValidPhoneNumber(val) || 'Please enter a valid phone number.',
+            }}
+            render={({ field }) => (
+              <PhoneInput
+                id="phone"
+                value={field.value || ''}
+                onChange={field.onChange}
+              />
+            )}
+          />
           {errors.phone && <FormError message={errors.phone.message} />}
         </FormItem>
 

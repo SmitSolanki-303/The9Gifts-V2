@@ -14,8 +14,10 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const {
+      customerType: rawCustomerType,
       customerName,
       companyName,
+      gstin,
       email,
       phone,
       product,
@@ -24,6 +26,11 @@ export async function POST(req: NextRequest) {
       targetDeliveryDate,
       customizationNotes,
     } = body
+
+    const customerType =
+      rawCustomerType === 'corporate' || (!rawCustomerType && companyName)
+        ? 'corporate'
+        : 'personal'
 
     if (!customerName || !email || !phone || !product || !quantity) {
       return NextResponse.json(
@@ -40,10 +47,11 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const phoneRegex = /^[0-9]{10}$/
-    if (typeof phone !== 'string' || !phoneRegex.test(phone.replace(/\s+/g, ''))) {
+    const rawPhone = typeof phone === 'string' ? phone.replace(/\s+/g, '') : ''
+    const normalizedPhone = /^[0-9]{10}$/.test(rawPhone) ? `+91${rawPhone}` : rawPhone
+    if (!normalizedPhone || !/^\+[1-9]\d{6,14}$/.test(normalizedPhone)) {
       return NextResponse.json(
-        { success: false, message: 'Please provide a valid 10-digit phone number.' },
+        { success: false, message: 'Please provide a valid phone number with country code.' },
         { status: 400 },
       )
     }
@@ -57,15 +65,19 @@ export async function POST(req: NextRequest) {
     }
 
     const payload = await getPayload({ config: configPromise })
+    const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
 
     const createdQuote = await payload.create({
       collection: 'quotes',
       data: {
         status: 'new',
+        ...(user ? { customer: user.id } : {}),
+        customerType,
         customerName,
-        companyName,
+        companyName: customerType === 'corporate' ? companyName : undefined,
+        gstin: customerType === 'corporate' && gstin ? String(gstin).trim().toUpperCase() : undefined,
         email,
-        phone: phone.replace(/\s+/g, ''),
+        phone: normalizedPhone,
         product,
         quantity: parsedQuantity,
         budgetPerUnit: budgetPerUnit ? parseFloat(budgetPerUnit) : undefined,
@@ -75,12 +87,13 @@ export async function POST(req: NextRequest) {
     } as any)
 
     const quoteNumber = (createdQuote as any).quoteNumber || `QT-${createdQuote.id}`
+    const typeLabel = customerType === 'corporate' ? 'B2B' : 'B2C'
     await payload
       .create({
         collection: 'notifications' as any,
         data: {
           type: 'new_quote',
-          title: `New B2B Quote: ${companyName || customerName || quoteNumber}`,
+          title: `New Bulk Inquiry (${typeLabel}): ${companyName || customerName || quoteNumber}`,
           message: `${quoteNumber} · Qty ${parsedQuantity}`,
           href: `/admin/collections/quotes/${createdQuote.id}`,
           isRead: false,

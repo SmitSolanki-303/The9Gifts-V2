@@ -1,20 +1,40 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
+import { checkRole } from '@/access/utilities'
+import { buildBulkQuotePaymentEmail, sendEmailSafe } from '@/lib/emails'
 
 export const Quotes: CollectionConfig = {
   slug: 'quotes',
   labels: {
-    singular: 'B2B Quote',
-    plural: 'B2B Quotes',
+    singular: 'Bulk Inquiry',
+    plural: 'Bulk Inquiries',
   },
   admin: {
     group: 'Store & Orders',
     useAsTitle: 'quoteNumber',
-    defaultColumns: ['quoteNumber', 'customerName', 'companyName', 'status', 'createdAt'],
+    defaultColumns: ['quoteNumber', 'customerType', 'customerName', 'companyName', 'status', 'createdAt'],
   },
   access: {
-    read: adminOnly,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (checkRole(['admin'], user)) return true
+      const where: Where = {
+        or: [
+          {
+            customer: {
+              equals: user.id,
+            },
+          },
+          {
+            email: {
+              equals: user.email,
+            },
+          },
+        ],
+      }
+      return where
+    },
     create: () => true, // Allows public submission from the storefront
     update: adminOnly,
     delete: adminOnly,
@@ -45,11 +65,40 @@ export const Quotes: CollectionConfig = {
       },
     },
     {
+      name: 'statusGuide',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/Admin/QuoteStatusGuide#QuoteStatusGuide',
+        },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {
           label: 'Inquiry Details',
           fields: [
+            {
+              name: 'customer',
+              label: 'Customer Account (Optional)',
+              type: 'relationship',
+              relationTo: 'users',
+              admin: {
+                position: 'sidebar',
+              },
+            },
+            {
+              name: 'customerType',
+              label: 'Order Category',
+              type: 'select',
+              defaultValue: 'personal',
+              options: [
+                { label: 'Personal / Individual (B2C)', value: 'personal' },
+                { label: 'Corporate / Business (B2B)', value: 'corporate' },
+              ],
+            },
             {
               type: 'row',
               fields: [
@@ -62,9 +111,20 @@ export const Quotes: CollectionConfig = {
                 {
                   name: 'companyName',
                   type: 'text',
-                  admin: { width: '50%' },
+                  admin: {
+                    width: '50%',
+                    condition: (data) => data?.customerType === 'corporate',
+                  },
                 },
               ],
+            },
+            {
+              name: 'gstin',
+              label: 'GSTIN (Optional)',
+              type: 'text',
+              admin: {
+                condition: (data) => data?.customerType === 'corporate',
+              },
             },
             {
               type: 'row',
@@ -136,7 +196,90 @@ export const Quotes: CollectionConfig = {
             },
           ],
         },
+        {
+          label: 'Final Quote & Payment',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'finalQuantity',
+                  label: 'Final Confirmed Quantity',
+                  type: 'number',
+                  min: 1,
+                  admin: {
+                    width: '33%',
+                    description: 'Confirmed quantity agreed with the customer.',
+                  },
+                },
+                {
+                  name: 'finalUnitPrice',
+                  label: 'Final Price / Unit (INR)',
+                  type: 'number',
+                  min: 0,
+                  admin: {
+                    width: '33%',
+                    description: 'Price per 1 pc in ₹. Auto-calculates Total = Qty × Price.',
+                  },
+                },
+                {
+                  name: 'finalTotalAmount',
+                  label: 'Final 100% Total Amount (INR)',
+                  type: 'number',
+                  min: 1,
+                  admin: {
+                    width: '34%',
+                    description:
+                      'Auto-calculated from Qty × Unit Price (or enter directly) before setting status to Quote Sent.',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'bulkTotalAutoCalculator',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '@/components/Admin/BulkTotalAutoCalculator#BulkTotalAutoCalculator',
+                },
+              },
+            },
+          ],
+        },
       ],
+    },
+    {
+      name: 'paymentStatus',
+      label: 'Payment Status',
+      type: 'select',
+      defaultValue: 'unpaid',
+      options: [
+        { label: 'Unpaid', value: 'unpaid' },
+        { label: 'Paid (100%)', value: 'paid' },
+      ],
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'razorpayPaymentId',
+      label: 'Razorpay Payment ID',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'linkedOrder',
+      label: 'Linked Order & Invoice',
+      type: 'relationship',
+      relationTo: 'orders',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+      },
     },
     {
       name: 'internalNotes',
@@ -163,7 +306,41 @@ export const Quotes: CollectionConfig = {
             data.quoteNumber = `QT-${timestamp}-${random}`
           }
         }
+        if (data && typeof data.finalUnitPrice === 'number' && data.finalUnitPrice > 0) {
+          const qty = Number(data.finalQuantity || data.quantity || 1)
+          data.finalTotalAmount = Math.round(data.finalUnitPrice * qty * 100) / 100
+        }
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        const becameQuoteSent = doc?.status === 'quote_sent' && previousDoc?.status !== 'quote_sent'
+        const amountUpdatedWhileQuoteSent =
+          doc?.status === 'quote_sent' &&
+          doc?.finalTotalAmount !== previousDoc?.finalTotalAmount
+
+        if (
+          (becameQuoteSent || amountUpdatedWhileQuoteSent) &&
+          typeof doc.finalTotalAmount === 'number' &&
+          doc.finalTotalAmount > 0 &&
+          doc.email
+        ) {
+          const baseUrl = (
+            process.env.NEXT_PUBLIC_SERVER_URL ||
+            process.env.PAYLOAD_PUBLIC_SERVER_URL ||
+            'http://localhost:3000'
+          ).replace(/\/+$/, '')
+          const { subject, html } = buildBulkQuotePaymentEmail({
+            quoteNumber: doc.quoteNumber,
+            customerName: doc.customerName || 'Customer',
+            finalQuantity: doc.finalQuantity || doc.quantity,
+            finalTotalAmount: doc.finalTotalAmount,
+            ordersUrl: `${baseUrl}/orders`,
+          })
+          void sendEmailSafe(req.payload, { to: doc.email, subject, html })
+        }
+        return doc
       },
     ],
   },

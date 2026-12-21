@@ -1672,8 +1672,11 @@ export interface Quote {
   id: number;
   quoteNumber: string;
   status?: ('new' | 'under_review' | 'quote_sent' | 'approved' | 'closed') | null;
+  customer?: (number | null) | User;
+  customerType?: ('personal' | 'corporate') | null;
   customerName: string;
   companyName?: string | null;
+  gstin?: string | null;
   email: string;
   phone: string;
   product: number | Product;
@@ -1691,6 +1694,21 @@ export interface Quote {
    * Optional logo or artwork file uploaded by the customer.
    */
   logoAttachment?: (number | null) | Media;
+  /**
+   * Confirmed quantity agreed with the customer.
+   */
+  finalQuantity?: number | null;
+  /**
+   * Price per 1 pc in ₹. Auto-calculates Total = Qty × Price.
+   */
+  finalUnitPrice?: number | null;
+  /**
+   * Auto-calculated from Qty × Unit Price (or enter directly) before setting status to Quote Sent.
+   */
+  finalTotalAmount?: number | null;
+  paymentStatus?: ('unpaid' | 'paid') | null;
+  razorpayPaymentId?: string | null;
+  linkedOrder?: (number | null) | Order;
   /**
    * Private notes for the sales team. Customer will not see this.
    */
@@ -2529,8 +2547,11 @@ export interface CouponsSelect<T extends boolean = true> {
 export interface QuotesSelect<T extends boolean = true> {
   quoteNumber?: T;
   status?: T;
+  customer?: T;
+  customerType?: T;
   customerName?: T;
   companyName?: T;
+  gstin?: T;
   email?: T;
   phone?: T;
   product?: T;
@@ -2539,6 +2560,12 @@ export interface QuotesSelect<T extends boolean = true> {
   targetDeliveryDate?: T;
   customizationNotes?: T;
   logoAttachment?: T;
+  finalQuantity?: T;
+  finalUnitPrice?: T;
+  finalTotalAmount?: T;
+  paymentStatus?: T;
+  razorpayPaymentId?: T;
+  linkedOrder?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;

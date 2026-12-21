@@ -175,15 +175,52 @@ export function buildQuoteConfirmationEmail({
   companyName?: string | null
   quantity: number
 }) {
-  const subject = `Corporate Quote Request Received (${quoteNumber}) — The9Gifts`
+  const subject = `Bulk Order Inquiry Received (${quoteNumber}) — The9Gifts`
   const html = wrapEmailLayout(
-    `Quote Request ${quoteNumber} Received`,
+    `Bulk Order Inquiry ${quoteNumber} Received`,
     `<p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
-      Dear ${escapeHtml(customerName)}, thank you for contacting The9Gifts Corporate Concierge${companyName ? ` on behalf of <strong>${escapeHtml(companyName)}</strong>` : ''}.
+      Dear ${escapeHtml(customerName)}, thank you for contacting The9Gifts${companyName ? ` on behalf of <strong>${escapeHtml(companyName)}</strong>` : ''}.
     </p>
     <p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
-      We have logged your bulk inquiry for <strong>${escapeHtml(quantity)} units</strong> under reference <strong>${escapeHtml(quoteNumber)}</strong>. Our corporate gifting specialist will send you a tailored quotation and Proforma Invoice within 24 business hours.
+      We have logged your bulk inquiry for <strong>${escapeHtml(quantity)} units</strong> under reference <strong>${escapeHtml(quoteNumber)}</strong>.
+    </p>
+    <p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
+      <strong>Note:</strong> For bulk orders, our team will contact you to confirm final quantity, pricing, and delivery timelines. 100% payment is required to confirm the order, and your invoice will be issued once payment is complete.
     </p>`,
+  )
+  return { subject, html }
+}
+
+export function buildBulkQuotePaymentEmail({
+  quoteNumber,
+  customerName,
+  finalQuantity,
+  finalTotalAmount,
+  ordersUrl,
+}: {
+  quoteNumber: string
+  customerName: string
+  finalQuantity: number
+  finalTotalAmount: number
+  ordersUrl: string
+}) {
+  const formattedAmount = `₹${Number(finalTotalAmount).toLocaleString('en-IN')}`
+  const subject = `Final Quote Ready for Payment (${quoteNumber}) — The9Gifts`
+  const html = wrapEmailLayout(
+    `Your Bulk Quote ${quoteNumber} Is Ready`,
+    `<p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
+      Dear ${escapeHtml(customerName)}, your bulk order quote <strong>${escapeHtml(quoteNumber)}</strong> has been finalized.
+    </p>
+    <p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
+      <strong>Confirmed Quantity:</strong> ${escapeHtml(finalQuantity)} units<br/>
+      <strong>Final 100% Payable Amount:</strong> ${escapeHtml(formattedAmount)}
+    </p>
+    <p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 24px;">
+      Please complete the 100% advance payment from your <strong>My Orders</strong> dashboard. Once payment is complete, your order will be confirmed and your Tax Invoice (PDF) will be available immediately.
+    </p>
+    <div style="text-align:center;margin:24px 0;">
+      <a href="${escapeHtml(ordersUrl)}" style="display:inline-block;background:#1a1a1a;color:#ffffff;text-decoration:none;padding:12px 28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;">Pay 100% Now</a>
+    </div>`,
   )
   return { subject, html }
 }

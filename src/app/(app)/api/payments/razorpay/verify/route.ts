@@ -177,17 +177,7 @@ async function calculateServerTotals(
     const lineSubtotal = unitPrice * quantity
     subtotal += lineSubtotal
 
-    if (product.enableBulkPricing && Array.isArray(product.bulkPricingTiers)) {
-      let activeDiscountPct = 0
-      for (const tier of product.bulkPricingTiers) {
-        if (quantity >= tier.minQuantity && (!tier.maxQuantity || quantity <= tier.maxQuantity)) {
-          activeDiscountPct = tier.discountPercentage || 0
-        }
-      }
-      if (activeDiscountPct > 0) {
-        volumeDiscount += lineSubtotal * (activeDiscountPct / 100)
-      }
-    }
+    // Bulk quantity pricing is handled manually outside the website.
 
     validatedItems.push({
       product: product.id,
