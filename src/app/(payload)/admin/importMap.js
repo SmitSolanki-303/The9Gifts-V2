@@ -29,6 +29,7 @@ import { OrderItemsPreview as OrderItemsPreview_45f6e91d4c1b91a3f426d05d12fda03b
 import { OrderAmountSummary as OrderAmountSummary_7d34c18ab404b1b7112c826553094c8f } from '@/components/OrderAmountSummary'
 import { LogoIcon as LogoIcon_713a2ad2ad5f0029771972a392db3e7f } from '@/components/icons/logo'
 import { Logo as Logo_a0bd5f2fa532ef2166f77171a2b9828a } from '@/components/Logo/Logo'
+import { AdminRefreshButton as AdminRefreshButton_e43833556540657ab66558a9bcf9d5c2 } from '@/components/AdminRefreshButton'
 import { AdminNotificationBell as AdminNotificationBell_7a13f297bb3c83d08fff022908f3bc0d } from '@/components/AdminNotificationBell'
 import { BeforeDashboard as BeforeDashboard_1a7510af427896d367a49dbf838d2de6 } from '@/components/BeforeDashboard'
 import { BeforeLogin as BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
@@ -69,6 +70,7 @@ export const importMap = {
   "@/components/OrderAmountSummary#OrderAmountSummary": OrderAmountSummary_7d34c18ab404b1b7112c826553094c8f,
   "@/components/icons/logo#LogoIcon": LogoIcon_713a2ad2ad5f0029771972a392db3e7f,
   "@/components/Logo/Logo#Logo": Logo_a0bd5f2fa532ef2166f77171a2b9828a,
+  "@/components/AdminRefreshButton#AdminRefreshButton": AdminRefreshButton_e43833556540657ab66558a9bcf9d5c2,
   "@/components/AdminNotificationBell#AdminNotificationBell": AdminNotificationBell_7a13f297bb3c83d08fff022908f3bc0d,
   "@/components/BeforeDashboard#BeforeDashboard": BeforeDashboard_1a7510af427896d367a49dbf838d2de6,
   "@/components/BeforeLogin#BeforeLogin": BeforeLogin_8a7ab0eb7ab5c511aba12e68480bfe5e,

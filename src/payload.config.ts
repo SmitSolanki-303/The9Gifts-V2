@@ -68,7 +68,10 @@ export default buildConfig({
       beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
       // Dashboard link in the sidebar nav
       beforeNavLinks: ['@/components/DashboardNavLink#DashboardNavLink'],
-      actions: ['@/components/AdminNotificationBell#AdminNotificationBell'],
+      actions: [
+        '@/components/AdminRefreshButton#AdminRefreshButton',
+        '@/components/AdminNotificationBell#AdminNotificationBell',
+      ],
       graphics: {
         Logo: '@/components/Logo/Logo#Logo',
         Icon: '@/components/icons/logo#LogoIcon',
