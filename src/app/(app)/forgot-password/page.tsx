@@ -10,7 +10,7 @@ export default async function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Account Recovery"
       title="Reset Password"
-      subtitle="Enter your registered email address and we will send you a secure password reset link."
+      subtitle="Enter your registered email address and we will send you a 6-digit verification code."
     >
       <ForgotPasswordForm />
     </AuthShell>

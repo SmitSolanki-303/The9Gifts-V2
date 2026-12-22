@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import {
   buildAdminNewQuoteEmail,
   buildQuoteConfirmationEmail,
@@ -12,6 +13,18 @@ export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    const limit = checkRateLimit(`b2b-quote:${ip}`, 5, 10 * 60 * 1000)
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many quote requests. Please wait ${limit.retryAfterSec}s before trying again.`,
+        },
+        { status: 429 },
+      )
+    }
+
     const body = await req.json()
     const {
       customerType: rawCustomerType,

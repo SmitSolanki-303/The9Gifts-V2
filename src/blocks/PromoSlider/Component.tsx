@@ -29,7 +29,7 @@ const SliderNavigation = () => {
     <>
       <button
         onClick={() => swiper.slidePrev()}
-        className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
+        className="absolute bottom-3 right-14 md:bottom-auto md:right-auto md:left-3 md:top-1/2 md:-translate-y-1/2 z-10 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
         aria-label="Previous slide"
       >
         <svg
@@ -48,7 +48,7 @@ const SliderNavigation = () => {
       </button>
       <button
         onClick={() => swiper.slideNext()}
-        className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
+        className="absolute bottom-3 right-3 md:bottom-auto md:right-3 md:top-1/2 md:-translate-y-1/2 z-10 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-none border border-border bg-background/95 text-foreground backdrop-blur transition-colors duration-200 hover:bg-foreground hover:text-background cursor-pointer"
         aria-label="Next slide"
       >
         <svg

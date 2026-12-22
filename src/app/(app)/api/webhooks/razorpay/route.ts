@@ -4,6 +4,7 @@ import crypto from 'crypto'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { buildPaymentFailedEmail, buildRefundProcessedEmail, sendEmailSafe } from '@/lib/emails'
+import { finalizeOrderAfterPayment } from '@/lib/order-fulfillment'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,14 +70,33 @@ export async function POST(req: NextRequest) {
         }
 
         if (event.event === 'payment.captured' || event.event === 'order.paid') {
-          await payload.update({
-            collection: 'orders' as any,
-            id: order.id,
-            data: {
-              status: 'processing',
-              ...(razorpayPaymentId && !order.razorpayPaymentId ? { razorpayPaymentId } : {}),
-            } as any,
-          })
+          const method = String(paymentEntity?.method || '').toLowerCase()
+          const paymentMethod = method
+            ? method.charAt(0).toUpperCase() + method.slice(1)
+            : 'Online (Razorpay)'
+
+          if (order.status === 'pending') {
+            await finalizeOrderAfterPayment({
+              payload,
+              existingOrder: order,
+              razorpayOrderId: razorpayOrderId || order.razorpayOrderId,
+              razorpayPaymentId: razorpayPaymentId || order.razorpayPaymentId,
+              paymentMethod,
+              paymentStatus: 'Payment Complete (Captured)',
+              cartId: paymentEntity?.notes?.cartId || undefined,
+              customerEmail: customerEmail || undefined,
+            })
+          } else {
+            await payload.update({
+              collection: 'orders' as any,
+              id: order.id,
+              overrideAccess: true,
+              data: {
+                status: 'processing',
+                ...(razorpayPaymentId && !order.razorpayPaymentId ? { razorpayPaymentId } : {}),
+              } as any,
+            })
+          }
         } else if (event.event === 'payment.failed') {
           if (order.status !== 'processing' && order.status !== 'completed' && order.status !== 'refunded') {
             await payload.update({

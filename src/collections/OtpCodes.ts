@@ -20,6 +20,13 @@ export const OtpCodes: CollectionConfig = {
       index: true,
     },
     {
+      name: 'purpose',
+      type: 'select',
+      defaultValue: 'login',
+      options: ['login', 'reset_password'],
+      index: true,
+    },
+    {
       name: 'codeHash',
       type: 'text',
       required: true,

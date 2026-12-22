@@ -30,11 +30,13 @@ export async function POST(req: NextRequest) {
 
     const payload = await getPayload({ config: configPromise })
 
-    // Fetch OTP and existing user in parallel
+    // Fetch OTP (scoped to login purpose) and existing user in parallel
     const [otpResult, existingUsers] = await Promise.all([
       payload.find({
         collection: 'otp-codes' as any,
-        where: { email: { equals: rawEmail } },
+        where: {
+          and: [{ email: { equals: rawEmail } }, { purpose: { equals: 'login' } }],
+        },
         sort: '-createdAt',
         limit: 1,
         depth: 0,
@@ -91,6 +93,13 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       )
     }
+
+    // Consume OTP synchronously to prevent concurrent double-use
+    await payload.delete({
+      collection: 'otp-codes' as any,
+      id: otpDoc.id,
+      overrideAccess: true,
+    })
 
     let user = existingUsers.docs[0] as any
 

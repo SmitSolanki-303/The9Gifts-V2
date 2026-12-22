@@ -1725,6 +1725,7 @@ export interface Quote {
 export interface OtpCode {
   id: number;
   email: string;
+  purpose?: ('login' | 'reset_password') | null;
   codeHash: string;
   expiresAt: string;
   attempts?: number | null;
@@ -2607,6 +2608,7 @@ export interface OccasionsSelect<T extends boolean = true> {
  */
 export interface OtpCodesSelect<T extends boolean = true> {
   email?: T;
+  purpose?: T;
   codeHash?: T;
   expiresAt?: T;
   attempts?: T;

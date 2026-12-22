@@ -81,7 +81,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       },
       index: canIndex,
     },
-    title: product.meta?.title || product.title,
+    title:
+      (product.meta?.title || product.title || 'Product')
+        .replace(/\s*\|\s*the\s*9\s*gifts\s*$/i, '')
+        .trim() || product.title,
   }
 }
 

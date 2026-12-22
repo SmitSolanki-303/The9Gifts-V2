@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const payload = await getPayload({ config: configPromise })
 
     // Find active coupon
-    let couponsResult = await payload.find({
+    const couponsResult = await payload.find({
       collection: 'coupons',
       where: {
         and: [
@@ -38,38 +38,6 @@ export async function POST(req: NextRequest) {
       },
       limit: 1,
     })
-
-    // If no coupon found in database, check for default starter promo codes and auto-seed
-    if (!couponsResult.docs || couponsResult.docs.length === 0) {
-      if (cleanCode === 'WELCOME10') {
-        const newCoupon = await payload.create({
-          collection: 'coupons',
-          data: {
-            code: 'WELCOME10',
-            description: '10% off for first order',
-            discountType: 'percentage',
-            discountValue: 10,
-            minimumOrderValue: 0,
-            maxDiscountAmount: 1500,
-            isActive: true,
-          },
-        })
-        couponsResult = { docs: [newCoupon] } as any
-      } else if (cleanCode === 'LUXURY500') {
-        const newCoupon = await payload.create({
-          collection: 'coupons',
-          data: {
-            code: 'LUXURY500',
-            description: 'Flat ₹500 off on luxury orders above ₹2,000',
-            discountType: 'fixed_amount',
-            discountValue: 500,
-            minimumOrderValue: 2000,
-            isActive: true,
-          },
-        })
-        couponsResult = { docs: [newCoupon] } as any
-      }
-    }
 
     if (!couponsResult.docs || couponsResult.docs.length === 0) {
       return NextResponse.json(

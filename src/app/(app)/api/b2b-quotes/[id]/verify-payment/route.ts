@@ -57,16 +57,13 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
       })
     }
 
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
     const keySecret = process.env.RAZORPAY_KEY_SECRET
     const isProduction = process.env.NODE_ENV === 'production'
+    const hasLiveKeys = Boolean(keyId && keySecret && !keyId.includes('placeholder'))
 
-    if (isMock) {
-      if (isProduction) {
-        return NextResponse.json(
-          { success: false, message: 'Mock payments are disabled in production.' },
-          { status: 400 },
-        )
-      }
+    if (isMock && !hasLiveKeys && !isProduction) {
+      // Allowed only in non-production when live keys are not configured
     } else {
       if (!keySecret || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
         return NextResponse.json(
@@ -79,11 +76,40 @@ export async function POST(req: NextRequest, { params }: RouteProps) {
         .update(`${razorpay_order_id}|${razorpay_payment_id}`)
         .digest('hex')
 
-      if (expectedSignature !== razorpay_signature) {
+      const expectedBuf = Buffer.from(expectedSignature, 'utf8')
+      const receivedBuf = Buffer.from(String(razorpay_signature), 'utf8')
+      if (expectedBuf.length !== receivedBuf.length || !crypto.timingSafeEqual(expectedBuf, receivedBuf)) {
         return NextResponse.json(
           { success: false, message: 'Invalid payment signature.' },
           { status: 400 },
         )
+      }
+
+      if (hasLiveKeys) {
+        const authHeader = 'Basic ' + Buffer.from(`${keyId}:${keySecret}`).toString('base64')
+        const payRes = await fetch(
+          `https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`,
+          { headers: { Authorization: authHeader } },
+        )
+        if (!payRes.ok) {
+          return NextResponse.json(
+            { success: false, message: 'Unable to verify payment with Razorpay.' },
+            { status: 502 },
+          )
+        }
+        const payData = (await payRes.json()) as any
+        const rzpStatus = String(payData?.status || '').toLowerCase()
+        const expectedPaise = Math.round(Number(quote.finalTotalAmount || 0) * 100)
+        if (
+          (rzpStatus !== 'captured' && rzpStatus !== 'authorized') ||
+          (payData?.order_id && payData.order_id !== razorpay_order_id) ||
+          (typeof payData?.amount === 'number' && Math.round(payData.amount) !== expectedPaise)
+        ) {
+          return NextResponse.json(
+            { success: false, message: 'Payment verification mismatch with Razorpay.' },
+            { status: 400 },
+          )
+        }
       }
     }
 

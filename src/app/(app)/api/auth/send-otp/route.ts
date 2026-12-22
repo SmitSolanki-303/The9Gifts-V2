@@ -10,6 +10,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const rawEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+    const purpose = body?.purpose === 'reset_password' ? 'reset_password' : 'login'
 
     if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
       return NextResponse.json(
@@ -23,7 +24,10 @@ export async function POST(req: NextRequest) {
     const [existingOtps, existingUser] = await Promise.all([
       payload.find({
         collection: 'otp-codes' as any,
-        where: { email: { equals: rawEmail } },
+        where: {
+          and: [{ email: { equals: rawEmail } }, { purpose: { equals: purpose } }],
+        },
+        sort: '-createdAt',
         limit: 20,
         depth: 0,
         overrideAccess: true,
@@ -37,7 +41,23 @@ export async function POST(req: NextRequest) {
       }),
     ])
 
-    const otp = String(crypto.randomInt(100000, 999999))
+    // Rate-limit / cooldown: 45s between OTP requests per email + purpose
+    const latestOtp = existingOtps.docs[0] as any
+    if (latestOtp?.createdAt) {
+      const elapsedMs = Date.now() - new Date(latestOtp.createdAt).getTime()
+      if (elapsedMs < 45_000) {
+        const waitSec = Math.ceil((45_000 - elapsedMs) / 1000)
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Please wait ${waitSec}s before requesting another verification code.`,
+          },
+          { status: 429 },
+        )
+      }
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000))
     const codeHash = crypto.createHash('sha256').update(otp).digest('hex')
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString()
 
@@ -47,6 +67,7 @@ export async function POST(req: NextRequest) {
         collection: 'otp-codes' as any,
         data: {
           email: rawEmail,
+          purpose,
           codeHash,
           expiresAt,
           attempts: 0,

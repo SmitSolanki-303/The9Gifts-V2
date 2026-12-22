@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -13,22 +14,28 @@ export async function POST(req: NextRequest) {
       cart,
       couponCode,
       shippingState,
+      shippingAddress,
+      billingAddress,
+      companyName,
+      gstin,
       receipt,
       notes = {},
       customerEmail,
       customerPhone,
     } = body
 
+    const payload = await getPayload({ config: configPromise })
     let amountInPaise = 0
+    let serverTotals: Awaited<ReturnType<typeof calculateServerTotals>> | null = null
+
     if (cart?.items && Array.isArray(cart.items) && cart.items.length > 0) {
-      const payload = await getPayload({ config: configPromise })
-      const { breakdown } = await calculateServerTotals(
+      serverTotals = await calculateServerTotals(
         payload,
         cart.items,
         couponCode,
-        shippingState,
+        shippingState || shippingAddress?.state || billingAddress?.state,
       )
-      amountInPaise = breakdown.grandTotal
+      amountInPaise = serverTotals.breakdown.grandTotal
     } else if (typeof amount === 'number' && amount > 0) {
       amountInPaise = Math.round(amount)
     }
@@ -63,6 +70,8 @@ export async function POST(req: NextRequest) {
     const keySecret = process.env.RAZORPAY_KEY_SECRET
 
     const orderReceipt = receipt || `order_rcpt_${Date.now()}`
+    let createdRazorpayOrderId = ''
+    let isMockOrder = false
 
     // 1. Live Razorpay API Call if credentials are configured
     if (keyId && keySecret && !keyId.includes('placeholder')) {
@@ -80,6 +89,7 @@ export async function POST(req: NextRequest) {
           receipt: orderReceipt,
           notes: {
             ...notes,
+            cartId: cart?.id ? String(cart.id) : '',
             customerEmail: customerEmail || '',
             customerPhone: customerPhone || '',
           },
@@ -96,32 +106,70 @@ export async function POST(req: NextRequest) {
       }
 
       const orderData = await response.json()
-      return NextResponse.json({
-        success: true,
-        orderId: orderData.id,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        keyId,
-        isMock: false,
-      })
+      createdRazorpayOrderId = orderData.id
+    } else {
+      // 2. Safe Fallback / Dev Mode (strictly disallowed in production)
+      if (process.env.NODE_ENV === 'production') {
+        return NextResponse.json(
+          { success: false, message: 'Payment gateway is not configured.' },
+          { status: 503 },
+        )
+      }
+      createdRazorpayOrderId = `order_mock_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
+      isMockOrder = true
     }
 
-    // 2. Safe Fallback / Dev Mode (strictly disallowed in production)
-    if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json(
-        { success: false, message: 'Payment gateway is not configured.' },
-        { status: 503 },
-      )
+    // 3. Persist a pending order snapshot so webhook recovery works even if client drops before /verify
+    let localOrderId: string | number | undefined
+    let accessToken: string | undefined
+    if (serverTotals && customerEmail) {
+      try {
+        const { user: sessionUser } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
+        accessToken = crypto.randomUUID()
+        const normalizedEmail = String(customerEmail).trim().toLowerCase()
+        const pendingOrder = await payload.create({
+          collection: 'orders' as any,
+          overrideAccess: true,
+          data: {
+            items: serverTotals.validatedItems.map(
+              ({ inventoryTarget: _inv, productTitle: _title, ...item }) => item,
+            ),
+            amount: serverTotals.breakdown.grandTotal,
+            subtotalAmount: serverTotals.breakdown.subtotal,
+            discountAmount:
+              serverTotals.breakdown.volumeDiscount + serverTotals.breakdown.couponDiscount,
+            giftWrapAmount: serverTotals.breakdown.giftWrapFee,
+            shippingAmount: serverTotals.breakdown.shippingAmount,
+            gstAmount: serverTotals.breakdown.gstAmount,
+            couponCode: serverTotals.appliedCouponDoc?.code || undefined,
+            currency,
+            status: 'pending',
+            customer: sessionUser?.id || undefined,
+            customerEmail: normalizedEmail,
+            shippingAddress: shippingAddress || billingAddress,
+            accessToken,
+            companyName: companyName || undefined,
+            gstin: gstin ? String(gstin).trim().toUpperCase() : undefined,
+            fulfillmentStatus: 'pending',
+            paymentStatus: 'Payment Pending',
+            razorpayOrderId: createdRazorpayOrderId,
+          } as any,
+        })
+        localOrderId = pendingOrder.id
+      } catch (pendingErr) {
+        console.error('Warning: failed to pre-create pending order:', pendingErr)
+      }
     }
 
-    const mockOrderId = `order_mock_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
     return NextResponse.json({
       success: true,
-      orderId: mockOrderId,
+      orderId: createdRazorpayOrderId,
+      localOrderId,
+      accessToken,
       amount: amountInPaise,
       currency,
       keyId: keyId || 'rzp_test_1DP5mmOlF5G5ag',
-      isMock: true,
+      isMock: isMockOrder,
     })
   } catch (error: any) {
     console.error('Error in create-order route:', error)

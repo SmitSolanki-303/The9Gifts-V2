@@ -10,7 +10,7 @@ export const Coupons: CollectionConfig = {
   access: {
     create: adminOnly,
     delete: adminOnly,
-    read: () => true,
+    read: adminOnly,
     update: adminOnly,
   },
   admin: {

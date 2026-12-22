@@ -42,7 +42,9 @@ export async function POST(req: NextRequest) {
       payload.auth({ headers: req.headers }).catch(() => ({ user: null })),
       payload.find({
         collection: 'otp-codes' as any,
-        where: { email: { equals: rawEmail } },
+        where: {
+          and: [{ email: { equals: rawEmail } }, { purpose: { equals: 'reset_password' } }],
+        },
         sort: '-createdAt',
         limit: 1,
         depth: 0,
@@ -100,11 +102,18 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // Consume OTP synchronously to prevent concurrent double-use
+    await payload.delete({
+      collection: 'otp-codes' as any,
+      id: otpDoc.id,
+      overrideAccess: true,
+    })
+
     const targetUser = existingUsers.docs[0] as any
     if (!targetUser) {
       return NextResponse.json(
-        { success: false, message: 'No account found with this email address.' },
-        { status: 404 },
+        { success: false, message: 'Unable to reset password for this email address.' },
+        { status: 400 },
       )
     }
 

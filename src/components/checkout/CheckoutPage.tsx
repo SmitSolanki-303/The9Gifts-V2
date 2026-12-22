@@ -82,6 +82,26 @@ export const CheckoutPage: React.FC = () => {
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false)
   const [showSimulatedModal, setShowSimulatedModal] = useState(false)
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null)
+  const [pendingPaymentProof, setPendingPaymentProof] = useState<{
+    razorpay_order_id?: string
+    razorpay_payment_id?: string
+    razorpay_signature?: string
+    isMock?: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem('the9gifts_pending_payment')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (parsed?.razorpay_payment_id) {
+          setPendingPaymentProof(parsed)
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [])
 
   // Address states
   const { initiatePayment } = usePayments()
@@ -324,6 +344,13 @@ export const CheckoutPage: React.FC = () => {
     razorpay_signature?: string
     isMock?: boolean
   }) => {
+    setPendingPaymentProof(paymentDetails)
+    try {
+      sessionStorage.setItem('the9gifts_pending_payment', JSON.stringify(paymentDetails))
+    } catch {
+      // Ignore storage errors
+    }
+
     setIsVerifyingPayment(true)
     try {
       const verifyRes = await fetch('/api/payments/razorpay/verify', {
@@ -347,6 +374,12 @@ export const CheckoutPage: React.FC = () => {
       const verifyData = await verifyRes.json()
       toast.dismiss()
       if (verifyRes.ok && verifyData.success) {
+        setPendingPaymentProof(null)
+        try {
+          sessionStorage.removeItem('the9gifts_pending_payment')
+        } catch {
+          // Ignore storage errors
+        }
         toast.success('Payment verified! Order placed successfully.')
         if (clearCart) clearCart()
         const queryParams = new URLSearchParams()
@@ -366,7 +399,7 @@ export const CheckoutPage: React.FC = () => {
       }
     } catch (err: any) {
       toast.dismiss()
-      toast.error(err.message || 'Payment verification failed.')
+      toast.error(err.message || 'Payment verification failed. Use "Retry Order Confirmation" below.')
       setIsVerifyingPayment(false)
       setProcessingPayment(false)
     }
@@ -374,6 +407,11 @@ export const CheckoutPage: React.FC = () => {
 
   // --- 1. Razorpay Payment Handler ---
   const handleRazorpayPayment = async () => {
+    if (pendingPaymentProof?.razorpay_payment_id) {
+      await completePaymentVerification(pendingPaymentProof)
+      return
+    }
+
     if (!canGoToPayment) {
       toast.error('Please provide your contact email and delivery address.')
       return
@@ -383,7 +421,7 @@ export const CheckoutPage: React.FC = () => {
     setError(null)
 
     try {
-      // 1. Create order on backend
+      // 1. Create order on backend (also persists pending order snapshot for webhook recovery)
       const orderRes = await fetch('/api/payments/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -391,13 +429,17 @@ export const CheckoutPage: React.FC = () => {
           cart,
           couponCode: appliedCoupon?.code,
           shippingState: activeAddress?.state,
+          shippingAddress: activeAddress,
+          billingAddress: activeBillingAddress,
+          companyName: effectiveCompanyName,
+          gstin: effectiveGstin,
           customerEmail: effectiveEmail,
           customerPhone: (activeAddress as any)?.phone || '',
           notes: {
             volumeDiscountAmount,
             companyName: effectiveCompanyName,
             gstin: effectiveGstin,
-          }
+          },
         }),
       })
 
@@ -408,47 +450,52 @@ export const CheckoutPage: React.FC = () => {
 
       setPendingOrderId(orderData.orderId)
 
-      // 2. Ensure Razorpay script is loaded
-      const isScriptLoaded = await loadRazorpayScript()
-
-      // 3. If live Razorpay keys are configured and script loaded, open standard modal
-      if (isScriptLoaded && typeof window !== 'undefined' && window.Razorpay && !orderData.isMock) {
-        const options = {
-          key: orderData.keyId,
-          amount: orderData.amount,
-          currency: orderData.currency || 'INR',
-          name: 'The 9 Gifts',
-          description: 'Luxury Bespoke Gifting & Merchandise',
-          order_id: orderData.orderId,
-          prefill: {
-            email: effectiveEmail,
-            contact: (activeAddress as any)?.phone || '',
-            name: `${(activeAddress as any)?.firstName || ''} ${(activeAddress as any)?.lastName || ''}`.trim(),
-          },
-          theme: {
-            color: '#c79a42', // The9Gifts Gold
-          },
-          handler: async function (response: any) {
-            await completePaymentVerification({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            })
-          },
-          modal: {
-            ondismiss: function () {
-              setProcessingPayment(false)
-              toast.info('Payment cancelled.')
-            },
-          },
-        }
-
-        const rzp = new window.Razorpay(options)
-        rzp.open()
-      } else {
-        // Mock / Sandbox mode: Open Interactive Luxury UPI & Card Modal
+      // 2. Sandbox / Dev Mock Mode (never triggered in production)
+      if (orderData.isMock) {
         setShowSimulatedModal(true)
+        return
       }
+
+      // 3. Load Razorpay Checkout Script
+      const isScriptLoaded = await loadRazorpayScript()
+      if (!isScriptLoaded || typeof window === 'undefined' || !window.Razorpay) {
+        throw new Error(
+          'Unable to load Razorpay checkout. Please check your internet connection or disable script blockers and try again.',
+        )
+      }
+
+      const options = {
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: 'The 9 Gifts',
+        description: 'Luxury Bespoke Gifting & Merchandise',
+        order_id: orderData.orderId,
+        prefill: {
+          email: effectiveEmail,
+          contact: (activeAddress as any)?.phone || '',
+          name: `${(activeAddress as any)?.firstName || ''} ${(activeAddress as any)?.lastName || ''}`.trim(),
+        },
+        theme: {
+          color: '#c79a42', // The9Gifts Gold
+        },
+        handler: async function (response: any) {
+          await completePaymentVerification({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          })
+        },
+        modal: {
+          ondismiss: function () {
+            setProcessingPayment(false)
+            toast.info('Payment cancelled.')
+          },
+        },
+      }
+
+      const rzp = new window.Razorpay(options)
+      rzp.open()
     } catch (err: any) {
       const msg = err.message || 'Payment processing failed.'
       setError(msg)
@@ -913,6 +960,16 @@ export const CheckoutPage: React.FC = () => {
             {/* Payment Action Buttons */}
             {paymentMethod === 'razorpay' && (
               <div className="flex flex-col gap-3">
+                {pendingPaymentProof?.razorpay_payment_id && (
+                  <div className="rounded-sm border border-warning/40 bg-warning/10 p-3.5 text-xs text-foreground space-y-1">
+                    <p className="font-semibold text-warning">
+                      Payment Received — Confirmation Pending
+                    </p>
+                    <p className="text-muted-foreground">
+                      Your payment (<span className="font-mono">{pendingPaymentProof.razorpay_payment_id}</span>) was captured, but confirmation was interrupted. Click below to finish confirming your order without being charged again.
+                    </p>
+                  </div>
+                )}
                 <Button
                   size="lg"
                   disabled={!canGoToPayment || isProcessingPayment}
@@ -923,6 +980,8 @@ export const CheckoutPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <LoadingSpinner /> Processing...
                     </div>
+                  ) : pendingPaymentProof?.razorpay_payment_id ? (
+                    'Retry Order Confirmation'
                   ) : (
                     `Pay ${formatCurrency(grandTotal)} with UPI / Cards`
                   )}
@@ -939,8 +998,8 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 )}
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>100% Encrypted & Bank-Grade Secure Payment</span>
+                  <ShieldCheck className="w-4 h-4 text-success" />
+                  <span>100% Encrypted &amp; Bank-Grade Secure Payment</span>
                 </div>
               </div>
             )}

@@ -19,7 +19,8 @@ export const generateMeta = async (args: { doc: Page | Product }): Promise<Metad
         : `${serverUrl}${doc.meta.image.url}`
       : undefined
 
-  const title = doc?.meta?.title || doc?.title || 'The9Gifts'
+  const rawTitle = doc?.meta?.title || doc?.title || 'The9Gifts'
+  const title = rawTitle.replace(/\s*\|\s*the\s*9\s*gifts\s*$/i, '').trim() || 'The9Gifts'
   const description =
     doc?.meta?.description ||
     'A private atelier of curated gifts — bespoke corporate gifting, hampers, and custom merchandise.'

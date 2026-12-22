@@ -48,7 +48,7 @@ export async function calculateServerTotals(
       depth: 0,
     })) as any
 
-    if (!product) {
+    if (!product || product._status !== 'published') {
       throw new Error('One or more products in your cart are no longer available.')
     }
 

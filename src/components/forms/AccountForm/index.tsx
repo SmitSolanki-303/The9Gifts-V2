@@ -54,7 +54,7 @@ export const AccountForm: React.FC = () => {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user.email }),
+        body: JSON.stringify({ email: user.email, purpose: 'reset_password' }),
       })
       const data = await res.json()
       if (!res.ok || !data.success) {

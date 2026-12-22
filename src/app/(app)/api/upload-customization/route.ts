@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,18 @@ function matchesMagicBytes(buf: Buffer, mimeType: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req)
+    const limit = checkRateLimit(`upload:${ip}`, 15, 10 * 60 * 1000)
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Too many uploads. Please wait ${limit.retryAfterSec}s before trying again.`,
+        },
+        { status: 429 },
+      )
+    }
+
     const formData = await req.formData()
     const file = formData.get('file')
 
