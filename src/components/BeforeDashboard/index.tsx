@@ -102,7 +102,7 @@ export const BeforeDashboard: React.FC = async () => {
   }
 
   const validOrders = orders.filter(
-    (o) => o.status !== 'cancelled' && o.status !== 'refunded',
+    (o) => o.status !== 'pending' && o.status !== 'cancelled' && o.status !== 'refunded',
   )
   const totalRevenuePaise = validOrders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0)
   const avgOrderValuePaise =

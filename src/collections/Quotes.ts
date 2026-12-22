@@ -35,7 +35,7 @@ export const Quotes: CollectionConfig = {
       }
       return where
     },
-    create: () => true, // Allows public submission from the storefront
+    create: adminOnly, // Public submissions go through /api/b2b-quotes (validated + rate-limited)
     update: adminOnly,
     delete: adminOnly,
   },

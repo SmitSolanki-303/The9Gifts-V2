@@ -10,7 +10,7 @@ export const Subscribers: CollectionConfig = {
   },
   access: {
     read: adminOnly,
-    create: () => true,
+    create: adminOnly, // Public subscriptions go through /api/newsletter/subscribe (validated + rate-limited)
     update: adminOnly,
     delete: adminOnly,
   },
