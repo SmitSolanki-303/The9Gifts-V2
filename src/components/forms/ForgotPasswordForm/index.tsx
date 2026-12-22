@@ -249,8 +249,8 @@ export const ForgotPasswordForm: React.FC = () => {
       )}
 
       {success && (
-        <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-none space-y-3">
-          <div className="flex items-center gap-2.5 text-emerald-700">
+        <div className="p-6 bg-success/10 border border-success/30 rounded-none space-y-3">
+          <div className="flex items-center gap-2.5 text-success">
             <Check className="w-5 h-5" />
             <h2 className="font-serif italic text-xl text-foreground">Password Updated</h2>
           </div>

@@ -259,7 +259,7 @@ export const AdminNotificationBell: React.FC = () => {
             right: 0,
             width: '360px',
             maxWidth: 'calc(100vw - 24px)',
-            maxHeight: 'min(480px, calc(100vh - 80px))',
+            maxHeight: 'min(480px, calc(100svh - 80px))',
             display: 'flex',
             flexDirection: 'column',
             background: 'var(--theme-elevation-0)',

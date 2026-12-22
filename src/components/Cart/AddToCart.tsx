@@ -209,7 +209,7 @@ export function AddToCart({ product, customizationData }: Props) {
                 if (val > maxQuantity) val = maxQuantity
                 setQuantity(val)
               }}
-              className="grow h-full w-full bg-transparent text-center text-sm font-semibold focus:outline-none appearance-none"
+              className="grow h-full w-full bg-transparent text-center text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/60 appearance-none"
               style={{ MozAppearance: 'textfield' }}
               disabled={disabled}
             />
@@ -253,7 +253,7 @@ export function AddToCart({ product, customizationData }: Props) {
         <Button
           aria-label="Request Bulk Order"
           variant="outline"
-          className="w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12 border-primary text-primary hover:bg-primary hover:!text-primary-foreground transition-all"
+          className="w-full sm:w-1/2 rounded-sm font-semibold tracking-widest uppercase h-12 border-primary text-primary hover:bg-primary hover:!text-primary-foreground transition-colors"
           onClick={() => setIsQuoteModalOpen(true)}
           type="button"
         >
@@ -266,7 +266,7 @@ export function AddToCart({ product, customizationData }: Props) {
         className={clsx(
           "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border p-4 flex items-center justify-between transition-transform duration-300",
           {
-            "translate-y-0 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]": showStickyBar,
+            "translate-y-0 shadow-[0_-10px_32px_rgba(34,28,18,0.12)]": showStickyBar,
             "translate-y-full": !showStickyBar
           }
         )}

@@ -10,10 +10,23 @@ import { getPayload } from 'payload'
 import { Suspense } from 'react'
 import { PRICE_BRACKET_MAP } from '@/lib/shop-filters'
 import type { Category, Occasion } from '@/payload-types'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import type { Metadata } from 'next'
 
-export const metadata = {
+export const metadata: Metadata = {
   description: 'Explore our curated corporate gifting, hampers, and customisable merchandise.',
   title: 'Shop Collection',
+  openGraph: mergeOpenGraph({
+    title: 'Shop Collection | The9Gifts',
+    description: 'Explore our curated corporate gifting, hampers, and customisable merchandise.',
+    url: '/shop',
+  }),
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Shop Collection | The9Gifts',
+    description: 'Explore our curated corporate gifting, hampers, and customisable merchandise.',
+    images: ['/opengraph-image'],
+  },
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined }
@@ -154,12 +167,12 @@ export default async function ShopPage({ searchParams }: Props) {
   const occasions = occasionsRes.docs as Occasion[]
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-background min-h-svh">
       {/* Editorial Shop Header */}
       <section className="border-b border-border bg-muted/40">
         <div className="container mx-auto px-4 py-12 md:py-16">
           <div className="text-center max-w-2xl mx-auto">
-            <p className="text-[11px] uppercase tracking-[0.25em] font-semibold text-muted-foreground mb-3">
+            <p className="text-xs uppercase tracking-[0.25em] font-semibold text-muted-foreground mb-3">
               The9Gifts Catalogue
             </p>
             <h1 className="text-4xl md:text-5xl font-serif italic text-foreground mb-3">
@@ -177,7 +190,7 @@ export default async function ShopPage({ searchParams }: Props) {
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row gap-10 lg:gap-12 items-start">
           {/* Desktop Sidebar */}
-          <aside className="w-full lg:w-1/4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border hidden lg:block">
+          <aside className="w-full lg:w-1/4 lg:sticky lg:top-24 lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:pr-2 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-border hidden lg:block">
             <Suspense fallback={<div className="h-96 animate-pulse bg-muted" />}>
               <FiltersSidebar categories={categories} occasions={occasions} />
             </Suspense>

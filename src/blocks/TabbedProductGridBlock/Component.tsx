@@ -44,7 +44,7 @@ export const TabbedProductGridBlock: React.FC<Props> = ({ title, tabs }) => {
               <button
                 key={tab.id || idx}
                 onClick={() => setActiveTab(idx)}
-                className={`relative pb-3 text-sm font-medium uppercase tracking-widest transition-colors ${
+                className={`relative whitespace-nowrap pb-3 text-sm font-medium uppercase tracking-widest transition-colors ${
                   activeTab === idx ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -69,8 +69,8 @@ export const TabbedProductGridBlock: React.FC<Props> = ({ title, tabs }) => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8"
+              transition={{ duration: 0.25 }}
+              className="fade-group grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8"
             >
               {activeProducts.map((product, pIdx) => {
                 const imageUrl = typeof product.image === 'object' && product.image?.url ? product.image.url : product.image
@@ -82,7 +82,7 @@ export const TabbedProductGridBlock: React.FC<Props> = ({ title, tabs }) => {
                   >
                     <div className="relative aspect-[3/4] w-full mb-4 bg-muted overflow-hidden">
                       {product.badge && (
-                        <div className="absolute top-3 left-3 z-10 bg-background text-foreground text-[10px] font-bold uppercase tracking-wider px-2 py-1 shadow-sm">
+                        <div className="absolute top-3 left-3 z-10 bg-background text-foreground text-xs font-bold uppercase tracking-wider px-2 py-1 shadow-tinted-surface">
                           {product.badge}
                         </div>
                       )}

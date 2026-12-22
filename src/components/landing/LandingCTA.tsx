@@ -18,13 +18,17 @@ export function LandingCTA({
 }: Props) {
   return (
     <section className="container pb-24 md:pb-32">
-      <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-card via-background to-card glow-gold-sm">
+      <Card className="overflow-hidden border-primary/30 bg-card shadow-tinted-gold">
         <CardContent className="relative flex flex-col items-center px-6 py-16 text-center md:px-12 md:py-20">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(199,154,66,0.15),transparent_60%)]"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse at center, rgba(199,154,66,0.14) 0%, rgba(199,154,66,0.06) 35%, rgba(199,154,66,0.015) 65%, transparent 88%)',
+            }}
           />
-          <p className="relative mb-3 text-[11px] uppercase tracking-atelier text-primary">
+          <p className="relative mb-3 text-xs uppercase tracking-atelier text-primary">
             Invitation
           </p>
           <h2 className="relative font-serif max-w-2xl text-3xl text-foreground md:text-5xl">

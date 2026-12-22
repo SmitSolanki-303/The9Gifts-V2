@@ -85,18 +85,18 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
         {!isEnquiryOnly && (
           <div className="absolute top-3 left-3 z-10">
             {isOutOfStock ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-destructive text-destructive-foreground shadow-sm">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-widest font-semibold bg-destructive text-destructive-foreground shadow-tinted-surface">
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
                 Out of Stock
               </span>
             ) : isLowStock ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-amber-600 text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-widest font-semibold bg-warning text-warning-foreground shadow-tinted-surface">
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                Only {stockCount} Left
+                Low Stock · {stockCount} Left
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-widest font-semibold bg-background/90 text-foreground border border-border/80 backdrop-blur-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs uppercase tracking-widest font-semibold bg-background/90 text-foreground border border-border/80 backdrop-blur-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-success" />
                 In Stock
               </span>
             )}
@@ -107,11 +107,11 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
       <div className="flex flex-col flex-grow justify-between p-5 md:p-6 bg-background">
         <div>
           {primaryCategory && (
-            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground mb-1.5">
+            <p className="text-xs uppercase tracking-[0.2em] font-semibold text-muted-foreground mb-1.5">
               {primaryCategory}
             </p>
           )}
-          <h2 className="font-serif text-lg md:text-xl text-foreground mb-1.5 group-hover:text-primary transition-colors leading-snug">
+          <h2 className="font-serif text-xl text-foreground mb-1.5 group-hover:text-primary transition-colors leading-snug">
             {title}
           </h2>
           {(product as any).shortDescription && (
@@ -127,12 +127,12 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
               <Price amount={price} />
             </div>
           ) : (
-            <span className="text-[11px] uppercase tracking-widest font-semibold text-primary">
+            <span className="text-xs uppercase tracking-widest font-semibold text-primary">
               Enquiry / Quote
             </span>
           )}
 
-          <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-widest font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+          <span className="inline-flex items-center gap-1 text-xs uppercase tracking-widest font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
             View
             <ArrowRight className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>

@@ -47,90 +47,49 @@ export const AnimatedTestimonials = ({
     <div className="relative z-0 mx-auto max-w-sm px-4 py-20 font-sans antialiased md:max-w-4xl md:px-8 lg:px-12">
       <div className="relative grid grid-cols-1 gap-20 md:grid-cols-2">
         <div>
-          <div className="relative h-80 w-full">
-            <AnimatePresence>
-              {testimonials.map((testimonial, index) => (
-                <motion.div
-                  key={testimonial.src}
-                  initial={{
-                    opacity: 0,
-                    x: 20,
-                  }}
-                  animate={{
-                    opacity: isActive(index) ? 1 : 0,
-                    x: isActive(index) ? 0 : -20,
-                    zIndex: isActive(index) ? 10 : 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    x: -20,
-                  }}
-                  transition={{
-                    duration: 0.6,
-                    ease: 'easeInOut',
-                  }}
-                  className="absolute inset-0 origin-bottom"
-                >
-                  <Image
-                    src={testimonial.src}
-                    alt={testimonial.name}
-                    width={500}
-                    height={500}
-                    draggable={false}
-                    className="h-full w-full rounded-3xl object-cover object-center"
-                  />
-                </motion.div>
-              ))}
+          <div className="fade-group relative h-80 w-full bg-muted/40 rounded-sm overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={testimonials[active].src}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={testimonials[active].src}
+                  alt={testimonials[active].name}
+                  width={500}
+                  height={500}
+                  draggable={false}
+                  className="h-full w-full object-cover object-center"
+                />
+              </motion.div>
             </AnimatePresence>
           </div>
         </div>
         <div className="flex flex-col justify-between py-4">
           <motion.div
             key={active}
-            initial={{
-              y: 20,
-              opacity: 0,
-            }}
-            animate={{
-              y: 0,
-              opacity: 1,
-            }}
-            exit={{
-              y: -20,
-              opacity: 0,
-            }}
-            transition={{
-              duration: 0.2,
-              ease: 'easeInOut',
-            }}
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -12, opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
           >
             <h3 className="text-2xl font-serif text-foreground">{testimonials[active].name}</h3>
-            <p className="text-sm uppercase tracking-widest text-muted-foreground mt-1">{testimonials[active].designation}</p>
-            <motion.p className="mt-8 text-lg font-light italic text-foreground/80 leading-relaxed">
-              {testimonials[active].quote.split(' ').map((word, index) => (
-                <motion.span
-                  key={index}
-                  initial={{
-                    filter: 'blur(10px)',
-                    opacity: 0,
-                    y: 5,
-                  }}
-                  animate={{
-                    filter: 'blur(0px)',
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                    ease: 'easeInOut',
-                    delay: 0.02 * index,
-                  }}
-                  className="inline-block"
-                >
-                  {word}&nbsp;
-                </motion.span>
-              ))}
-            </motion.p>
+            <p className="text-sm uppercase tracking-widest text-muted-foreground mt-1">
+              {testimonials[active].designation}
+            </p>
+            <blockquote className="quote-hanging relative mt-8 pl-4 text-base font-normal italic text-foreground/85 leading-relaxed">
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-0 select-none font-serif text-2xl leading-none text-primary/70"
+              >
+                &ldquo;
+              </span>
+              {testimonials[active].quote}&rdquo;
+            </blockquote>
           </motion.div>
           <div className="flex gap-3 pt-12 md:pt-0">
             <button

@@ -100,9 +100,9 @@ export const AccountNav: React.FC<Props> = ({ className, variant = 'sidebar' }) 
 
   return (
     <>
-      <aside className={clsx('border border-border bg-card rounded-none p-3', className)}>
-        <div className="px-3 py-2 mb-1">
-          <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
+      <aside className={clsx('border border-border bg-card rounded-none p-4', className)}>
+        <div className="py-2 mb-1">
+          <p className="text-xs uppercase tracking-[0.2em] font-semibold text-muted-foreground">
             Account Menu
           </p>
         </div>
@@ -117,7 +117,7 @@ export const AccountNav: React.FC<Props> = ({ className, variant = 'sidebar' }) 
                   <Link
                     href={item.href}
                     className={clsx(
-                      'flex items-center gap-3 px-3 py-2.5 text-sm transition-colors border-l-2',
+                      '-mx-2 flex items-center gap-3 px-2 py-2.5 text-sm transition-colors border-l-2 rounded-sm',
                       active
                         ? 'bg-muted text-foreground font-medium border-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/50 border-transparent',
@@ -136,7 +136,7 @@ export const AccountNav: React.FC<Props> = ({ className, variant = 'sidebar' }) 
           <button
             type="button"
             onClick={() => setConfirmLogoutOpen(true)}
-            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors border-l-2 border-transparent cursor-pointer text-left"
+            className="-mx-2 w-[calc(100%+1rem)] flex items-center gap-3 px-2 py-2.5 text-sm whitespace-nowrap text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors border-l-2 border-transparent rounded-sm cursor-pointer text-left"
           >
             <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span>Sign Out</span>

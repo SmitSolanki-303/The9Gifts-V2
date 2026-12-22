@@ -39,7 +39,7 @@ export const ContentBlock: React.FC<
                 >
                   {richText && (
                     <RichText
-                      className="prose-headings:font-display prose-headings:font-light prose-p:font-body"
+                      className="prose-headings:font-display prose-headings:font-normal prose-p:font-body"
                       data={richText}
                       enableGutter={false}
                     />

@@ -18,19 +18,19 @@ export const dynamic = 'force-dynamic'
 const BULK_STATUS_META: Record<string, { label: string; className: string }> = {
   new: {
     label: 'New Inquiry',
-    className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
+    className: 'bg-warning/10 text-warning border-warning/30',
   },
   under_review: {
     label: 'Under Review',
-    className: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30',
+    className: 'bg-accent text-accent-foreground border-primary/30',
   },
   quote_sent: {
-    label: 'Quote Sent',
-    className: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30',
+    label: 'Quote Sent · Action Needed',
+    className: 'bg-primary/15 text-foreground border-primary/40',
   },
   approved: {
     label: 'Approved',
-    className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
+    className: 'bg-success/10 text-success border-success/30',
   },
   closed: {
     label: 'Closed',

@@ -44,8 +44,8 @@ export function PhoneInput({
   return (
     <div
       className={cn(
-        'border-border bg-transparent selection:bg-primary selection:text-primary-foreground flex w-full min-w-0 items-center rounded-sm border px-4 py-2 text-base shadow-sm transition-[color,box-shadow,border-color] outline-none md:text-sm',
-        'focus-within:border-primary focus-within:ring-0',
+        'border-border bg-transparent selection:bg-primary selection:text-primary-foreground flex w-full min-w-0 items-center rounded-sm border px-4 py-2 text-base shadow-sm transition-[color,box-shadow,border-color] md:text-sm',
+        'focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/60 focus-within:ring-offset-1',
         disabled && 'pointer-events-none cursor-not-allowed opacity-50',
         className,
       )}

@@ -65,17 +65,28 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
         onMouseMove={handleMouseMove}
       >
         <div
-          className={`w-full h-full transition-transform duration-200 ease-out ${isHovering ? 'scale-[1.85]' : 'scale-100'}`}
+          className={`relative w-full h-full transition-transform duration-200 ease-out ${isHovering ? 'scale-[1.85]' : 'scale-100'}`}
           style={{ transformOrigin: `${mousePos.x}% ${mousePos.y}%` }}
         >
-          <Media
-            resource={gallery[current].image}
-            className="w-full h-full"
-            imgClassName="w-full h-full object-cover"
-          />
+          {gallery.map((item, i) => (
+            <div
+              key={`${typeof item.image === 'object' && item.image ? item.image.id : 'img'}-${i}`}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-200 ${
+                i === current ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+              aria-hidden={i !== current}
+            >
+              <Media
+                resource={item.image}
+                className="w-full h-full"
+                imgClassName="w-full h-full object-cover"
+                priority={i === 0}
+              />
+            </div>
+          ))}
         </div>
         {!isHovering && (
-          <span className="hidden md:inline-block absolute bottom-3 right-3 px-2.5 py-1 bg-background/85 backdrop-blur-sm border border-border text-[10px] uppercase tracking-widest text-muted-foreground pointer-events-none">
+          <span className="hidden md:inline-block absolute bottom-3 right-3 z-20 px-2.5 py-1 bg-background/85 backdrop-blur-sm border border-border text-xs uppercase tracking-widest text-muted-foreground pointer-events-none">
             Hover to zoom
           </span>
         )}

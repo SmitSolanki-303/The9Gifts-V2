@@ -30,7 +30,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
         <div className="max-w-4xl text-center">
           {richText && (
             <RichText
-              className="mb-12 prose-headings:font-display prose-headings:font-light prose-headings:text-5xl md:prose-headings:text-7xl lg:prose-headings:text-[96px] prose-headings:leading-none prose-headings:tracking-[2.4px] prose-headings:text-foreground prose-p:font-body prose-p:text-lg prose-p:text-muted-foreground"
+              className="mb-12 prose-headings:font-display prose-headings:font-normal prose-headings:text-5xl prose-headings:leading-none prose-headings:tracking-[2.4px] prose-headings:text-foreground prose-p:font-body prose-p:text-base prose-p:text-muted-foreground"
               data={richText}
               enableGutter={false}
             />
@@ -50,7 +50,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
       </div>
       
       {media && typeof media === 'object' && (
-        <div className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden select-none">
+        <div className="relative w-full h-[60svh] md:h-[80svh] overflow-hidden select-none">
           <Media fill imgClassName="object-cover" priority resource={media} />
         </div>
       )}

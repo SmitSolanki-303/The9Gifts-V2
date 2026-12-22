@@ -46,25 +46,20 @@ export const MarqueeBlock: React.FC<MarqueeBlockProps> = ({
     primary: 'bg-primary text-primary-foreground border-primary/20',
   }[theme || 'accent']
 
-  // Fade gradient colors matching current theme
-  const fadeGradientClasses = {
-    accent: {
-      left: 'from-accent to-transparent',
-      right: 'from-transparent to-accent',
-    },
-    background: {
-      left: 'from-background to-transparent',
-      right: 'from-transparent to-background',
-    },
-    muted: {
-      left: 'from-muted to-transparent',
-      right: 'from-transparent to-muted',
-    },
-    primary: {
-      left: 'from-primary to-transparent',
-      right: 'from-transparent to-primary',
-    },
+  // Eased multi-stop fade gradient colors matching current theme (no hard stop line)
+  const themeColorVar = {
+    accent: 'var(--accent)',
+    background: 'var(--background)',
+    muted: 'var(--muted)',
+    primary: 'var(--primary)',
   }[theme || 'accent']
+
+  const leftMaskStyle: React.CSSProperties = {
+    backgroundImage: `linear-gradient(to right, ${themeColorVar} 0%, color-mix(in srgb, ${themeColorVar} 72%, transparent) 28%, color-mix(in srgb, ${themeColorVar} 34%, transparent) 58%, color-mix(in srgb, ${themeColorVar} 10%, transparent) 82%, transparent 100%)`,
+  }
+  const rightMaskStyle: React.CSSProperties = {
+    backgroundImage: `linear-gradient(to left, ${themeColorVar} 0%, color-mix(in srgb, ${themeColorVar} 72%, transparent) 28%, color-mix(in srgb, ${themeColorVar} 34%, transparent) 58%, color-mix(in srgb, ${themeColorVar} 10%, transparent) 82%, transparent 100%)`,
+  }
 
   // --- TYPE 2: PARTNER LOGO / ICON MARQUEE ---
   if (type === 'logos') {
@@ -86,13 +81,15 @@ export const MarqueeBlock: React.FC<MarqueeBlockProps> = ({
           )}
 
           <div className="relative w-full overflow-hidden">
-            {/* Left & Right gradient fade masks for smooth infinite feel */}
+            {/* Left & Right eased gradient fade masks for smooth infinite feel */}
             <div
-              className={`pointer-events-none absolute left-0 top-0 z-10 h-full w-16 md:w-32 bg-gradient-to-r ${fadeGradientClasses.left}`}
+              className="pointer-events-none absolute left-0 top-0 z-10 h-full w-16 md:w-32"
+              style={leftMaskStyle}
               aria-hidden="true"
             />
             <div
-              className={`pointer-events-none absolute right-0 top-0 z-10 h-full w-16 md:w-32 bg-gradient-to-r ${fadeGradientClasses.right}`}
+              className="pointer-events-none absolute right-0 top-0 z-10 h-full w-16 md:w-32"
+              style={rightMaskStyle}
               aria-hidden="true"
             />
 
@@ -115,7 +112,7 @@ export const MarqueeBlock: React.FC<MarqueeBlockProps> = ({
 
                 const content = (
                   <div
-                    className="group relative flex h-16 sm:h-20 w-36 sm:w-44 shrink-0 items-center justify-center px-2 sm:px-4 transition-all duration-300 opacity-90 md:opacity-60 md:hover:opacity-100 grayscale-0 md:grayscale md:hover:grayscale-0"
+                    className="fade-group group relative flex h-16 sm:h-20 w-36 sm:w-44 shrink-0 items-center justify-center px-2 sm:px-4 transition-[opacity,filter] duration-300 opacity-90 md:opacity-60 md:hover:opacity-100 grayscale-0 md:grayscale md:hover:grayscale-0"
                     title={item.name}
                   >
                     {logoUrl ? (
@@ -167,13 +164,15 @@ export const MarqueeBlock: React.FC<MarqueeBlockProps> = ({
   return (
     <div className={`w-full py-3.5 overflow-hidden border-y ${themeClasses}`}>
       <div className="relative w-full overflow-hidden">
-        {/* Left & Right subtle edge masks */}
+        {/* Left & Right eased subtle edge masks */}
         <div
-          className={`pointer-events-none absolute left-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-r ${fadeGradientClasses.left}`}
+          className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 md:w-24"
+          style={leftMaskStyle}
           aria-hidden="true"
         />
         <div
-          className={`pointer-events-none absolute right-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-r ${fadeGradientClasses.right}`}
+          className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 md:w-24"
+          style={rightMaskStyle}
           aria-hidden="true"
         />
 

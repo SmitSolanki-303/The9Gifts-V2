@@ -125,13 +125,13 @@ export function HeaderClient({
                             {item.label}
                           </NavigationMenuTrigger>
                           <NavigationMenuContent>
-                            <div className="min-w-[200px] p-2 bg-background/95 backdrop-blur-md border border-border shadow-sm flex flex-col gap-1 rounded-none">
+                            <div className="min-w-[200px] p-3 bg-background/95 backdrop-blur-md border border-border shadow-tinted-surface flex flex-col gap-1 rounded-none">
                               {item.subLinks?.map((subLink: any, subIdx: number) => (
                                 <NavigationMenuLink asChild key={subIdx}>
                                   <CMSLink
                                     {...subLink.link}
                                     size="clear"
-                                    className="block w-full px-4 py-3 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all duration-300 hover:pl-6"
+                                    className="-mx-2 block w-[calc(100%+1rem)] px-2 py-2.5 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors duration-200 rounded-sm"
                                   />
                                 </NavigationMenuLink>
                               ))}

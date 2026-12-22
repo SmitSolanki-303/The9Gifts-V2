@@ -101,7 +101,7 @@ export const OccasionsBlock: React.FC<Props> = async ({
                     <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
                       {occasion.description}
                     </p>
-                    <div className="mt-6 pt-4 border-t border-border/40 mx-auto w-12 group-hover:w-24 transition-all duration-300"></div>
+                    <div className="mt-6 pt-4 border-t border-border/40 mx-auto w-24 scale-x-50 group-hover:scale-x-100 transition-transform duration-300"></div>
                   </div>
                 </Link>
               )

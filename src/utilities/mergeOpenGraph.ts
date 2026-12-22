@@ -2,14 +2,18 @@ import type { Metadata } from 'next'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description: 'An open-source website built with Payload and Next.js.',
+  description:
+    'A private atelier of curated gifts — bespoke corporate gifting, hampers, and custom merchandise crafted for lasting memory.',
   images: [
     {
-      url: 'https://payloadcms.com/images/og-image.jpg',
+      url: '/opengraph-image',
+      width: 1200,
+      height: 630,
+      alt: 'The9Gifts — Bespoke Corporate Gifting & Custom Merchandise',
     },
   ],
-  siteName: 'Payload Website Template',
-  title: 'Payload Website Template',
+  siteName: 'The9Gifts',
+  title: 'The9Gifts | Premium Corporate Gifting & Custom Merchandise',
 }
 
 export const mergeOpenGraph = (og?: Partial<Metadata['openGraph']>): Metadata['openGraph'] => {

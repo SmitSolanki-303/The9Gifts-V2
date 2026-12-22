@@ -41,8 +41,8 @@ export const SplitPromoBlock: React.FC<Props> = ({ promos }) => {
                     className="object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-[1.05]"
                   />
                 )}
-                {/* Gradient overlay to ensure text readability */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none opacity-80 group-hover:opacity-90 transition-opacity"></div>
+                {/* Eased multi-stop scrim overlay for text readability without hard stop lines */}
+                <div className="absolute inset-0 bg-eased-scrim-t pointer-events-none opacity-85 group-hover:opacity-95 transition-opacity duration-300"></div>
                 
                 <div className="relative z-10 text-white translate-y-4 group-hover:translate-y-0 transition-transform duration-500 ease-out">
                   {promo.subtitle && (

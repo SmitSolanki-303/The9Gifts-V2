@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { toast } from 'sonner'
 import { Upload, X, FileCheck2, Loader2, Gift } from 'lucide-react'
 import type { CustomizationData } from '@/lib/pricing'
+import { truncateMiddle } from '@/utilities/truncateMiddle'
 
 const FONT_OPTIONS = ['Modern Sans', 'Classic Serif', 'Script Elegance']
 const PLACEMENT_OPTIONS = [
@@ -149,7 +150,7 @@ export function CustomizationFields({
                   }
                   required={Boolean(nameInputRequired)}
                   maxLength={nameInputMaxLength || undefined}
-                  className="rounded-none bg-transparent border-0 border-b border-border hover:border-foreground focus-visible:border-foreground focus-visible:ring-0 px-0 pb-2 shadow-none placeholder:text-muted-foreground/40 transition-colors"
+                  className="rounded-none bg-transparent border-0 border-b border-border hover:border-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50 px-0 pb-2 shadow-none placeholder:text-muted-foreground/40 transition-colors"
                 />
               </div>
             )}
@@ -166,8 +167,13 @@ export function CustomizationFields({
                 {uploadedFile ? (
                   <div className="flex items-center justify-between p-3 border border-border bg-muted/40 rounded-sm">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <FileCheck2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span className="text-xs font-medium truncate">{uploadedFile.filename}</span>
+                      <FileCheck2 className="w-4 h-4 text-success shrink-0" />
+                      <span
+                        className="text-xs font-medium whitespace-nowrap"
+                        title={uploadedFile.filename}
+                      >
+                        {truncateMiddle(uploadedFile.filename, 30)}
+                      </span>
                     </div>
                     <button
                       type="button"

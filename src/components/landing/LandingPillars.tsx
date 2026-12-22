@@ -53,10 +53,10 @@ const defaultOccasions: Occasion[] = [
 
 export function LandingPillars({ occasions = defaultOccasions }: { occasions?: Occasion[] }) {
   return (
-    <section className="container py-16 md:py-24 bg-accent/30 rounded-3xl mt-12 mb-12" id="occasions">
+    <section className="container py-16 md:py-24 bg-accent/30 rounded-sm mt-12 mb-12" id="occasions">
       <div className="mx-auto mb-12 max-w-2xl text-center">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Gifts by Occasion</p>
-        <h2 className="font-serif text-3xl text-foreground md:text-4xl lg:text-5xl">Find the Perfect Gift</h2>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">Gifts by Occasion</p>
+        <h2 className="font-serif text-2xl text-foreground md:text-5xl">Find the Perfect Gift</h2>
         <p className="mt-4 text-muted-foreground leading-relaxed">
           From birthdays to corporate milestones, discover customized printing and bespoke hampers crafted for every memorable moment.
         </p>
@@ -67,7 +67,7 @@ export function LandingPillars({ occasions = defaultOccasions }: { occasions?: O
           return (
             <Link key={occasion.title} href={occasion.href} className="block group">
               <Card
-                className="h-full border-border/60 bg-card transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 overflow-hidden p-0"
+                className="h-full border-border/60 bg-card transition-[transform,box-shadow,border-color] duration-300 hover:border-primary/50 hover:shadow-tinted-surface hover:-translate-y-1 overflow-hidden p-0"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                   <Image

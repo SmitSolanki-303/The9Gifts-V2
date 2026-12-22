@@ -10,6 +10,8 @@ import { Inter, Space_Grotesk, Playfair_Display } from 'next/font/google'
 import React from 'react'
 import { draftMode } from 'next/headers'
 import { getWebsiteSettings } from '@/lib/website-settings'
+import { getServerSideURL } from '@/utilities/getURL'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import './globals.css'
 
 const spaceGrotesk = Space_Grotesk({
@@ -31,12 +33,21 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getServerSideURL()),
   title: {
     default: 'The9Gifts | Premium Corporate Gifting & Custom Merchandise',
     template: '%s | The9Gifts',
   },
   description:
     'A private atelier of curated gifts — crafted for presence, ceremony, and lasting memory.',
+  openGraph: mergeOpenGraph(),
+  twitter: {
+    card: 'summary_large_image',
+    title: 'The9Gifts | Premium Corporate Gifting & Custom Merchandise',
+    description:
+      'A private atelier of curated gifts — crafted for presence, ceremony, and lasting memory.',
+    images: ['/opengraph-image'],
+  },
   icons: {
     icon: [{ url: '/images/the9gifts-logo.png', type: 'image/png' }],
     apple: [{ url: '/images/the9gifts-logo.png' }],

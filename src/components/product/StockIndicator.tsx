@@ -44,7 +44,7 @@ export const StockIndicator: React.FC<Props> = ({ product }) => {
 
   if (product.enableVariants && !selectedVariant) {
     return (
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-border bg-muted/40 text-[11px] uppercase tracking-widest font-semibold text-muted-foreground">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-border bg-muted/40 text-xs uppercase tracking-widest font-semibold text-muted-foreground">
         Select a variant to check availability
       </div>
     )
@@ -57,7 +57,7 @@ export const StockIndicator: React.FC<Props> = ({ product }) => {
           <span className="w-2 h-2 rounded-full bg-destructive shrink-0" />
           Out of Stock
         </div>
-        <span className="text-[11px] font-normal normal-case tracking-normal text-destructive/90">
+        <span className="text-xs font-normal normal-case tracking-normal text-destructive/90">
           Unavailable for immediate order · Bulk quote available
         </span>
       </div>
@@ -66,16 +66,16 @@ export const StockIndicator: React.FC<Props> = ({ product }) => {
 
   if (stockQuantity <= 10) {
     return (
-      <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs uppercase tracking-widest font-semibold">
-        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-        Only {stockQuantity} left in stock
+      <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-warning/40 bg-warning/10 text-warning text-xs uppercase tracking-widest font-semibold">
+        <span className="w-2 h-2 rounded-full bg-warning shrink-0" />
+        Low Stock · Only {stockQuantity} left
       </div>
     )
   }
 
   return (
-    <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 text-xs uppercase tracking-widest font-semibold">
-      <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
+    <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-success/30 bg-success/10 text-success text-xs uppercase tracking-widest font-semibold">
+      <span className="w-2 h-2 rounded-full bg-success shrink-0" />
       In Stock · Ready to Dispatch
     </div>
   )

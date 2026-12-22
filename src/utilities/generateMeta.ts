@@ -2,35 +2,49 @@ import type { Metadata } from 'next'
 
 import type { Page, Product } from '../payload-types'
 
+import { getServerSideURL } from './getURL'
 import { mergeOpenGraph } from './mergeOpenGraph'
 
 export const generateMeta = async (args: { doc: Page | Product }): Promise<Metadata> => {
   const { doc } = args || {}
 
+  const serverUrl = getServerSideURL()
   const ogImage =
     typeof doc?.meta?.image === 'object' &&
     doc.meta.image !== null &&
     'url' in doc.meta.image &&
-    `${process.env.NEXT_PUBLIC_SERVER_URL}${doc.meta.image.url}`
+    doc.meta.image.url
+      ? doc.meta.image.url.startsWith('http')
+        ? doc.meta.image.url
+        : `${serverUrl}${doc.meta.image.url}`
+      : undefined
+
+  const title = doc?.meta?.title || doc?.title || 'The9Gifts'
+  const description =
+    doc?.meta?.description ||
+    'A private atelier of curated gifts — bespoke corporate gifting, hampers, and custom merchandise.'
 
   return {
-    description: doc?.meta?.description,
+    description,
     openGraph: mergeOpenGraph({
-      ...(doc?.meta?.description
-        ? {
-            description: doc?.meta?.description,
-          }
-        : {}),
+      description,
       images: ogImage
         ? [
             {
               url: ogImage,
+              alt: title,
             },
           ]
         : undefined,
-      title: doc?.meta?.title || doc?.title || 'The9Gifts',
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      title,
+      url: Array.isArray(doc?.slug) ? `/${doc.slug.join('/')}` : doc?.slug ? `/${doc.slug}` : '/',
     }),
-    title: doc?.meta?.title || doc?.title || 'The9Gifts',
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage || '/opengraph-image'],
+    },
+    title,
   }
 }

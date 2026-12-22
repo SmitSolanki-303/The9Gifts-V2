@@ -1,6 +1,7 @@
 'use client'
 
 import { Price } from '@/components/Price'
+import { truncateMiddle } from '@/utilities/truncateMiddle'
 import {
   Sheet,
   SheetContent,
@@ -126,7 +127,7 @@ export function CartModal() {
                           className="z-30 flex flex-row space-x-4"
                           href={`/products/${(item.product as Product)?.slug}`}
                         >
-                          <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border border-neutral-300 bg-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800">
+                          <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-sm border border-border bg-muted">
                             {image?.url && (
                               <Image
                                 alt={image?.alt || product?.title || ''}
@@ -138,10 +139,10 @@ export function CartModal() {
                             )}
                           </div>
 
-                          <div className="flex flex-1 flex-col text-base">
+                          <div className="flex flex-1 flex-col text-base min-w-0">
                             <span className="leading-tight">{product?.title}</span>
                             {isVariant && variant ? (
-                              <p className="text-sm text-neutral-500 dark:text-neutral-400 capitalize">
+                              <p className="text-sm text-muted-foreground capitalize">
                                 {variant.options
                                   ?.map((option: { label?: string; id?: string | number } | string | number | null) => {
                                     if (typeof option === 'object' && option !== null) return option.label
@@ -151,7 +152,7 @@ export function CartModal() {
                               </p>
                             ) : null}
                             {(item as any).customizationData && (
-                              <div className="mt-1 flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+                              <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
                                 {Object.entries((item as any).customizationData.fields || {}).map(
                                   ([key, val]) =>
                                     val ? (
@@ -163,8 +164,11 @@ export function CartModal() {
                                 {Object.entries((item as any).customizationData.uploadedFiles || {}).map(
                                   ([key, file]: [string, any]) =>
                                     file?.filename ? (
-                                      <span key={key}>
-                                        {key}: <strong className="text-foreground">{file.filename}</strong>
+                                      <span key={key} title={file.filename}>
+                                        {key}:{' '}
+                                        <strong className="text-foreground">
+                                          {truncateMiddle(file.filename, 24)}
+                                        </strong>
                                       </span>
                                     ) : null,
                                 )}
@@ -184,7 +188,7 @@ export function CartModal() {
                               className="flex justify-end space-y-2 text-right text-sm"
                             />
                           )}
-                          <div className="ml-auto flex h-9 flex-row items-center rounded-lg border">
+                          <div className="ml-auto flex h-9 flex-row items-center rounded-sm border border-border">
                             <EditItemQuantityButton item={item} type="minus" />
                             <p className="w-6 text-center">
                               <span className="w-full text-sm">{item.quantity}</span>
@@ -199,13 +203,13 @@ export function CartModal() {
               </ul>
 
               <div className="px-4">
-                <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
+                <div className="py-4 text-sm text-muted-foreground">
                   {typeof cart?.subtotal === 'number' && (
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
+                    <div className="mb-3 flex items-center justify-between border-b border-border pb-1 pt-1">
                       <p>Total</p>
                       <Price
                         amount={cart?.subtotal}
-                        className="text-right text-base text-black dark:text-white"
+                        className="text-right text-base text-foreground"
                       />
                     </div>
                   )}
