@@ -22,6 +22,7 @@ import { CronLogs } from '@/collections/CronLogs'
 import { Media } from '@/collections/Media'
 import { Notifications } from '@/collections/Notifications'
 import { Occasions } from '@/collections/Occasions'
+import { OtpCodes } from '@/collections/OtpCodes'
 import { Pages } from '@/collections/Pages'
 import { Quotes } from '@/collections/Quotes'
 import { Reviews } from '@/collections/Reviews'
@@ -88,6 +89,7 @@ export default buildConfig({
     Coupons,
     Quotes,
     Occasions,
+    OtpCodes,
     Reviews,
     Subscribers,
     Notifications,

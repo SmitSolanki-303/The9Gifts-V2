@@ -80,6 +80,7 @@ export interface Config {
     coupons: Coupon;
     quotes: Quote;
     occasions: Occasion;
+    'otp-codes': OtpCode;
     reviews: Review;
     subscribers: Subscriber;
     notifications: Notification;
@@ -120,6 +121,7 @@ export interface Config {
     coupons: CouponsSelect<false> | CouponsSelect<true>;
     quotes: QuotesSelect<false> | QuotesSelect<true>;
     occasions: OccasionsSelect<false> | OccasionsSelect<true>;
+    'otp-codes': OtpCodesSelect<false> | OtpCodesSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
@@ -1718,6 +1720,19 @@ export interface Quote {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "otp-codes".
+ */
+export interface OtpCode {
+  id: number;
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reviews".
  */
 export interface Review {
@@ -1833,6 +1848,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'occasions';
         value: number | Occasion;
+      } | null)
+    | ({
+        relationTo: 'otp-codes';
+        value: number | OtpCode;
       } | null)
     | ({
         relationTo: 'reviews';
@@ -2579,6 +2598,18 @@ export interface OccasionsSelect<T extends boolean = true> {
   description?: T;
   generateSlug?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "otp-codes_select".
+ */
+export interface OtpCodesSelect<T extends boolean = true> {
+  email?: T;
+  codeHash?: T;
+  expiresAt?: T;
+  attempts?: T;
   updatedAt?: T;
   createdAt?: T;
 }

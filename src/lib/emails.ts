@@ -225,6 +225,33 @@ export function buildBulkQuotePaymentEmail({
   return { subject, html }
 }
 
+export function buildLoginOtpEmail({
+  otp,
+  name,
+}: {
+  otp: string
+  name?: string | null
+}) {
+  const subject = `${otp} is your The9Gifts login code`
+  const greeting = name ? `Hello ${escapeHtml(name)},` : 'Hello,'
+  const html = wrapEmailLayout(
+    'Your One-Time Login Code',
+    `<p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
+      ${greeting} use the 6-digit code below to sign in to your The9Gifts account. This code expires in <strong>10 minutes</strong>.
+    </p>
+    <div style="text-align:center;margin:24px 0;">
+      <div style="display:inline-block;padding:14px 32px;background:#f4f4f5;border:1px solid #e4e4e7;font-size:28px;font-weight:700;letter-spacing:8px;color:#18181b;font-family:monospace;">
+        ${escapeHtml(otp)}
+      </div>
+    </div>
+    <p style="font-size:12px;line-height:1.5;color:#71717a;margin:16px 0 0;">
+      If you did not request this code, you can safely ignore this email.
+    </p>`,
+    `Your The9Gifts login code is ${otp}.`,
+  )
+  return { subject, html }
+}
+
 export function buildPasswordResetEmail({
   resetUrl,
   name,
