@@ -237,7 +237,7 @@ export function buildLoginOtpEmail({
   const html = wrapEmailLayout(
     'Your One-Time Login Code',
     `<p style="font-size:14px;line-height:1.6;color:#3f3f46;margin:0 0 16px;">
-      ${greeting} use the 6-digit code below to sign in to your The9Gifts account. This code expires in <strong>10 minutes</strong>.
+      ${greeting} use the 6-digit code below to sign in to your The9Gifts account. This code expires in <strong>5 minutes</strong>.
     </p>
     <div style="text-align:center;margin:24px 0;">
       <div style="display:inline-block;padding:14px 32px;background:#f4f4f5;border:1px solid #e4e4e7;font-size:28px;font-weight:700;letter-spacing:8px;color:#18181b;font-family:monospace;">

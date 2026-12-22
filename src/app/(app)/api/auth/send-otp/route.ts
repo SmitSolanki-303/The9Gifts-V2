@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
 
     const otp = String(crypto.randomInt(100000, 999999))
     const codeHash = crypto.createHash('sha256').update(otp).digest('hex')
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString()
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString()
 
     // Create new OTP and clean up old ones in parallel
     await Promise.all([

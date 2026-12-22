@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getSafeRedirect, mergeGuestCartAfterLogin } from '@/lib/safe-redirect'
+import { useOtpCountdown } from '@/hooks/useOtpCountdown'
 import { useAuth } from '@/providers/Auth'
 import { Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
@@ -35,6 +36,8 @@ export const LoginForm: React.FC = () => {
   const [otpSent, setOtpSent] = useState(false)
   const [isSendingOtp, setIsSendingOtp] = useState(false)
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false)
+  const { resendCooldown, isExpired, formattedExpiry, startTimers, resetTimers } =
+    useOtpCountdown(otpSent)
 
   const {
     formState: { errors, isSubmitting },
@@ -75,6 +78,8 @@ export const LoginForm: React.FC = () => {
         throw new Error(data.message || 'Failed to send login code.')
       }
       setOtpSent(true)
+      setOtpCode('')
+      startTimers()
       toast.success('6-digit login code sent to your email!')
     } catch (err: any) {
       setError(err.message || 'Failed to send login code.')
@@ -181,6 +186,7 @@ export const LoginForm: React.FC = () => {
                     setOtpSent(false)
                     setOtpCode('')
                     setError(null)
+                    resetTimers()
                   }}
                   className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 cursor-pointer"
                 >
@@ -199,17 +205,35 @@ export const LoginForm: React.FC = () => {
                 placeholder="123456"
                 className="rounded-none h-11 tracking-[0.35em] font-mono text-center text-base"
               />
-              <p className="text-xs text-muted-foreground mt-1.5">
-                Guest checkout orders placed with this email will automatically link to your
-                account.
-              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                {isExpired ? (
+                  <>
+                    <span className="text-destructive font-medium">This code has expired.</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSendingOtp}
+                      onClick={(e) => void handleSendOtp(e)}
+                      className="h-7 px-3 rounded-none uppercase tracking-wider text-[10px] font-semibold"
+                    >
+                      {isSendingOtp ? 'Resending...' : 'Resend Code'}
+                    </Button>
+                  </>
+                ) : (
+                  <span>
+                    Code expires in <span className="font-mono font-semibold">{formattedExpiry}</span>
+                    . Guest orders placed with this email will automatically link to your account.
+                  </span>
+                )}
+              </div>
             </FormItem>
           )}
 
           <div className="pt-2 flex flex-col gap-3">
             <Button
               className="w-full rounded-none h-11 uppercase tracking-widest text-xs font-semibold"
-              disabled={isSendingOtp || isVerifyingOtp}
+              disabled={isSendingOtp || isVerifyingOtp || (otpSent && isExpired)}
               type="submit"
               variant="default"
             >
@@ -221,18 +245,6 @@ export const LoginForm: React.FC = () => {
                   ? 'Sending Code...'
                   : 'Send 6-Digit Code'}
             </Button>
-
-            {otpSent && (
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSendingOtp}
-                onClick={(e) => void handleSendOtp(e)}
-                className="w-full rounded-none h-10 uppercase tracking-widest text-xs font-semibold"
-              >
-                {isSendingOtp ? 'Resending...' : 'Resend Code'}
-              </Button>
-            )}
           </div>
         </form>
       ) : (
